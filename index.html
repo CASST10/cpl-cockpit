@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v120</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v121</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v120</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v121</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2297,7 +2297,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=120;
+const APP_VERSION=121;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2459,6 +2459,7 @@ function mergeStates(local, remote){
   const lc=Object.assign({},sec.loConf||{}); Object.entries(prim.loConf||{}).forEach(([k,x])=>{ if(!lc[k]||(x.t||0)>=(lc[k].t||0)) lc[k]=x; }); M.loConf=lc;
   { const a=local.mrRun,b=remote.mrRun; M.mrRun=!a?b:!b?a:((b.t||0)>(a.t||0)?b:a); if(!M.mrRun) delete M.mrRun; }
   const csr=Object.assign({},sec.cardSR||{}); Object.entries(prim.cardSR||{}).forEach(([k,x])=>{ if(!csr[k]||(x.t||0)>=(csr[k].t||0)) csr[k]=x; }); M.cardSR=csr;
+  { const u=new Set([...(sec.cardLog||[]),...(prim.cardLog||[])]); const arr=[...u].sort((p,q)=>(+p.split('|')[0])-(+q.split('|')[0])); M.cardLog=arr.slice(-8000); }
   // Lernziele: Vereinigung, Abhaken/Entfernen per Zeitstempel
   const loT=Object.assign({},sec._loT||{});
   Object.entries(prim._loT||{}).forEach(([k,x])=>{ if(!loT[k]||x.t>=loT[k].t) loT[k]=x; });
@@ -3092,6 +3093,96 @@ function showGlossary(q0){
   };
   inp.addEventListener('input',draw); if(q0) inp.value=q0; draw(); setTimeout(()=>inp.focus(),50);
 }
+// v121: Lernziel-Text zur Karte (zum Nachlesen, was genau gefragt ist)
+function cardLoHTML(id,key,open){
+  try{
+    const [code,num]=String(key).split(':'); const d=(window.STAGE_LOS||STAGE_LOS||{})[id]; if(!d) return '';
+    const g=d.g.find(x=>x[0]===code); if(!g) return '';
+    const l=g[2].find(x=>x[0]===num); if(!l) return '';
+    return `<details ${open?'open':''} style="margin:-2px 0 8px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">📖 Learning objective ${loEsc(code)}.${loEsc(num)}</summary><div style="font-size:11.5px;margin-top:5px;padding:6px 10px;background:var(--bg3);border-radius:6px;color:var(--text2)"><b>${loEsc(g[1])}</b><br>${loAbbrify(loEsc(l[1]),id)}</div></details>`;
+  }catch(e){ return ''; }
+}
+// v121: Karten-Statistik (Anki/Retain-Stil)
+function cardStatsData(){
+  const today=new Date(); today.setHours(0,0,0,0); const tk=_keyOf(today);
+  const rows=[]; const per={};
+  Object.entries(window.STAGE_CARDS||{}).forEach(([sid,cards])=>{
+    const id=+sid; const p=per[id]={id,n:cards.length,seen:0,mature:0,young:0,learn:0,due:0,lapses:0};
+    cards.forEach(c=>{
+      const key=_cardKey(id,c), st=(S.cardSR||{})[key];
+      const o={id,c,key,st}; rows.push(o);
+      if(!st) return; p.seen++; p.lapses+=st.l||0;
+      if(st.iv>=21) p.mature++; else if(st.iv>=7) p.young++; else p.learn++;
+      if(st.d<=tk) p.due++;
+    });
+  });
+  const log=(S.cardLog||[]).map(e=>{ const a=e.split('|'); return {t:+a[0],id:+a[1],v:a[3]}; });
+  return {tk,today,rows,per,log};
+}
+function renderCardStats(){
+  const D=cardStatsData(), {tk,today,rows,per,log}=D;
+  const N=rows.length, seen=rows.filter(o=>o.st), mature=seen.filter(o=>o.st.iv>=21).length, young=seen.filter(o=>o.st.iv>=7&&o.st.iv<21).length, learn=seen.length-mature-young, fresh=N-seen.length;
+  const dueNow=seen.filter(o=>o.st.d<=tk).length, overdue=seen.filter(o=>o.st.d<tk).length;
+  const day=t=>_keyOf(new Date(t));
+  const byDay={}; log.forEach(e=>{ const k=day(e.t); const b=byDay[k]=byDay[k]||{s:0,h:0,n:0}; b[e.v]++; });
+  const tot=x=>x.s+x.h+x.n;
+  const tdy=byDay[tk]||{s:0,h:0,n:0};
+  // Streak
+  let streak=0; { let d=new Date(today); if(!byDay[_keyOf(d)]) d=_addDays(d,-1); while(byDay[_keyOf(d)]){ streak++; d=_addDays(d,-1); } }
+  const sumRange=(days)=>{ const r={s:0,h:0,n:0}; for(let i=0;i<days;i++){ const b=byDay[_keyOf(_addDays(today,-i))]; if(b){ r.s+=b.s; r.h+=b.h; r.n+=b.n; } } return r; };
+  const pct=(r)=>tot(r)?Math.round(r.s/tot(r)*100)+'%':'–';
+  const r7=sumRange(7), r30=sumRange(30), rAll=log.reduce((r,e)=>{r[e.v]++;return r;},{s:0,h:0,n:0});
+  const activeDays=Object.keys(byDay).length;
+  const avg=activeDays?Math.round(log.length/activeDays):0;
+  const box=(v,l,c)=>`<div style="flex:1;min-width:88px;background:var(--bg3);border-radius:8px;padding:8px 10px;text-align:center"><div style="font-size:19px;font-weight:700;color:${c||'var(--text)'}">${v}</div><div style="font-size:10.5px;color:var(--text3)">${l}</div></div>`;
+  let h=`<div class="card"><div class="card-title">🃏 Karteikarten – Überblick</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${box(N,'Karten gesamt')}${box(Object.keys(per).length,'Stages mit Karten')}${box((N/Math.max(1,Object.keys(per).length)).toFixed(1),'Ø Karten / Stage')}${box(avg,'Ø Karten / Lerntag')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${box(fresh,'Neu','#60a5fa')}${box(learn,'Lernend (<7 d)','#fbbf24')}${box(young,'Jung (7–20 d)','#34d399')}${box(mature,'Reif (≥21 d)','#16a34a')}</div>
+    ${(()=>{ const seg=(n,c)=>`<div style="width:${N?n/N*100:0}%;background:${c}"></div>`; return `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg3);margin-bottom:6px">${seg(mature,'#16a34a')}${seg(young,'#34d399')}${seg(learn,'#fbbf24')}${seg(fresh,'#3b82f6')}</div>`; })()}
+    <div style="font-size:11px;color:var(--text3)">Gesehen: ${seg2(seen.length,N)} · Reif: ${seg2(mature,N)} · Fällig jetzt: <b>${dueNow}</b>${overdue?` (davon überfällig: ${overdue})`:''}</div></div>`;
+  // Heute + Quoten + Streak
+  h+=`<div class="card"><div class="card-title">📅 Heute &amp; Quoten</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${box(tot(tdy),'Heute gelernt')}${box(pct(tdy),'Heute richtig','#16a34a')}${box(streak+' 🔥','Tage in Folge')}${box(log.length,'Wiederholungen gesamt')}</div>
+    <div style="font-size:12px;color:var(--text2);display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:3px 10px;align-items:center"><span></span><b>7 Tage</b><b>30 Tage</b><b>Gesamt</b><b></b>
+      <span>Richtig (sicher)</span><span>${r7.s}</span><span>${r30.s}</span><span>${rAll.s}</span><span></span>
+      <span>Geraten</span><span>${r7.h}</span><span>${r30.h}</span><span>${rAll.h}</span><span></span>
+      <span>Falsch</span><span>${r7.n}</span><span>${r30.n}</span><span>${rAll.n}</span><span></span>
+      <span><b>Trefferquote</b></span><b style="color:#16a34a">${pct(r7)}</b><b style="color:#16a34a">${pct(r30)}</b><b style="color:#16a34a">${pct(rAll)}</b><span></span></div>
+    <div style="font-size:10.5px;color:var(--text3);margin-top:6px">Protokoll startet mit v121 – ältere Wiederholungen sind nur im Kartenstand (oben) sichtbar.</div></div>`;
+  // Vorschau 14 Tage
+  const fc=[]; for(let i=0;i<14;i++) fc.push(0);
+  seen.forEach(o=>{ const dd=Math.round((_fromKey(o.st.d)-today)/86400000); fc[Math.max(0,Math.min(13,dd))]++; });
+  const fmax=Math.max(1,...fc);
+  h+=`<div class="card"><div class="card-title">🔮 Vorschau: fällige Karten (14 Tage)</div><div style="display:flex;align-items:flex-end;gap:3px;height:80px">${fc.map((n,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:9px;color:var(--text3)">${n||''}</span><div style="width:100%;height:${Math.round(n/fmax*58)}px;background:${i===0?'#f59e0b':'#3b82f6'};border-radius:3px 3px 0 0;min-height:${n?2:0}px"></div></div>`).join('')}</div>
+    <div style="display:flex;gap:3px;margin-top:2px">${fc.map((n,i)=>`<span style="flex:1;text-align:center;font-size:9px;color:var(--text3)">${i===0?'heute':'+'+i}</span>`).join('')}</div></div>`;
+  // Verlauf 30 Tage
+  const days=[]; for(let i=29;i>=0;i--){ const d=_addDays(today,-i), b=byDay[_keyOf(d)]||{s:0,h:0,n:0}; days.push({d,b}); }
+  const dmax=Math.max(1,...days.map(x=>tot(x.b)));
+  h+=`<div class="card"><div class="card-title">📈 Wiederholungen – letzte 30 Tage</div><div style="display:flex;align-items:flex-end;gap:2px;height:84px">${days.map(x=>{ const t=tot(x.b), H=Math.round(t/dmax*72); const seg=(n,c)=>n?`<div style="height:${Math.max(1,Math.round(n/t*H))}px;background:${c}"></div>`:''; return `<div title="${x.d.getDate()}.${x.d.getMonth()+1}: ${x.b.s}✓ ${x.b.h}~ ${x.b.n}✗" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%">${seg(x.b.n,'#dc2626')}${seg(x.b.h,'#f59e0b')}${seg(x.b.s,'#16a34a')}</div>`; }).join('')}</div>
+    <div style="font-size:10.5px;color:var(--text3);margin-top:4px">🟩 sicher · 🟧 geraten · 🟥 falsch (Max/Tag: ${dmax})</div></div>`;
+  // Heatmap 15 Wochen
+  { const start=_addDays(today,-((today.getDay()+6)%7)-14*7); const cells=[]; let mx=1; for(let i=0;i<15*7;i++){ const d=_addDays(start,i); const t=d>today?-1:tot(byDay[_keyOf(d)]||{s:0,h:0,n:0}); cells.push(t); if(t>mx) mx=t; }
+    h+=`<div class="card"><div class="card-title">🗓️ Aktivität (15 Wochen)</div><div style="display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;max-width:340px">${cells.map(t=>`<div style="width:100%;aspect-ratio:1;min-width:12px;border-radius:3px;background:${t<0?'transparent':t===0?'var(--bg3)':`rgba(22,163,74,${(.25+.75*t/mx).toFixed(2)})`}"></div>`).join('')}</div></div>`; }
+  // Intervalle
+  const bk=[['1 d',1,1],['2–3 d',2,3],['4–7 d',4,7],['8–14 d',8,14],['15–30 d',15,30],['31–60 d',31,60]];
+  const bc=bk.map(([l,a,b])=>seen.filter(o=>o.st.iv>=a&&o.st.iv<=b).length); const bm=Math.max(1,...bc);
+  const ease=seen.length?(seen.reduce((a,o)=>a+(o.st.ef||2.5),0)/seen.length).toFixed(2):'–';
+  h+=`<div class="card"><div class="card-title">⏱️ Intervalle (gesehene Karten)</div>${bk.map((b,i)=>`<div class="bar-row"><span class="bar-lbl" style="min-width:54px">${b[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(bc[i]/bm*100)}%;background:#3b82f6"></div></div><span class="bar-val">${bc[i]}</span></div>`).join('')}<div style="font-size:11px;color:var(--text3);margin-top:4px">Ø Leichtigkeit (Ease): ${ease} · Fehlversuche gesamt: ${seen.reduce((a,o)=>a+(o.st.l||0),0)}</div></div>`;
+  // Problemkarten
+  const leech=seen.filter(o=>(o.st.l||0)>=2).sort((a,b)=>b.st.l-a.st.l).slice(0,8);
+  h+=`<div class="card"><div class="card-title">🩸 Problemkarten (≥2 Fehlversuche)</div>${leech.length?leech.map(o=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#f87171">${o.st.l}×</b> <span style="color:var(--text3)">#${o.id}</span> ${loEsc(o.c[1]).slice(0,140)}</div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Noch keine – sobald Karten mehrfach falsch beantwortet werden, erscheinen sie hier.</div>'}</div>`;
+  // Pro Stage
+  const subj={}; ALL99.forEach(s=>{ if(per[s.id]) (subj[s.f]=subj[s.f]||[]).push(s); });
+  h+=`<div class="card"><div class="card-title">📚 Karten pro Stage</div><div style="font-size:11px;color:var(--text3);margin-bottom:6px">Karten · gesehen · reif · fällig</div>`;
+  Object.keys(subj).sort().forEach(f=>{
+    const L=subj[f]; const sn=L.reduce((a,s)=>a+per[s.id].n,0), ss=L.reduce((a,s)=>a+per[s.id].seen,0), sm=L.reduce((a,s)=>a+per[s.id].mature,0), sd=L.reduce((a,s)=>a+per[s.id].due,0);
+    h+=`<details style="margin-bottom:6px"><summary style="cursor:pointer;font-size:12.5px"><b>${loEsc((FN[f]||f))}</b> <span style="color:var(--text3)">– ${sn} Karten · ${ss} gesehen · ${sm} reif${sd?` · <span style="color:#f59e0b">${sd} fällig</span>`:''}</span></summary>
+      <div style="margin-top:4px">${L.map(s=>{ const p=per[s.id]; const w=x=>p.n?x/p.n*100:0; return `<div style="font-size:11.5px;display:grid;grid-template-columns:34px 1fr 74px;gap:6px;align-items:center;padding:2px 0"><span style="color:var(--text3)">#${s.id}</span><div title="${loEsc(s.t)}"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${loEsc(s.t)}</div><div style="display:flex;height:5px;border-radius:3px;overflow:hidden;background:var(--bg3)"><div style="width:${w(p.mature)}%;background:#16a34a"></div><div style="width:${w(p.young)}%;background:#34d399"></div><div style="width:${w(p.learn)}%;background:#fbbf24"></div></div></div><span style="text-align:right;color:var(--text2)">${p.n} · ${p.seen}${p.due?` · <b style="color:#f59e0b">${p.due}</b>`:''}</span></div>`; }).join('')}</div></details>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+function seg2(n,N){ return n+'/'+N+' ('+(N?Math.round(n/N*100):0)+'%)'; }
 function loBoxHTML(id){
   const d=STAGE_LOS[id]; if(!d) return '';
   const c=loDoneCount(id), pct=c.total?Math.round(c.done/c.total*100):0, open=!!LO_OPEN[id];
@@ -4847,6 +4938,7 @@ function renderStats(st){
   const subNav=`<div class="subnav">
     <button class="subbtn${S_stat==='overview'?' on':''}" onclick="S_stat='overview';document.getElementById('stat-sub').innerHTML=renderStatOverview()">📊 Übersicht</button>
     <button class="subbtn${S_stat==='fach'?' on':''}" onclick="S_stat='fach';document.getElementById('stat-sub').innerHTML=renderStatFach()">📚 Nach Fach</button>
+    <button class="subbtn${S_stat==='cards'?' on':''}" onclick="S_stat='cards';document.getElementById('stat-sub').innerHTML=renderCardStats()">🃏 Karten</button>
     <button class="subbtn${S_stat==='analytics'?' on':''}" onclick="S_stat='analytics';document.getElementById('stat-sub').innerHTML=renderAnalytics()">🧠 Analyse</button>
     <button class="subbtn${S_stat==='feynman'?' on':''}" onclick="S_stat='feynman';document.getElementById('stat-sub').innerHTML=renderFeynman()">✍️ Feynman</button>
     <button class="subbtn${S_stat==='log'?' on':''}" onclick="S_stat='log';document.getElementById('stat-sub').innerHTML=renderStatLog()">📓 Tagebuch</button>
@@ -4856,6 +4948,7 @@ function renderStats(st){
     if(!el) return;
     if(S_stat==='overview') el.innerHTML=renderStatOverview();
     else if(S_stat==='fach') el.innerHTML=renderStatFach();
+    else if(S_stat==='cards') el.innerHTML=renderCardStats();
     else if(S_stat==='analytics') el.innerHTML=renderAnalytics();
     else if(S_stat==='feynman') el.innerHTML=renderFeynman();
     else el.innerHTML=renderStatLog();
@@ -5387,7 +5480,7 @@ function mcqHTML(k,o){
     return `<button ${p!=null?'disabled':''} onclick="mcqPick('${k}',${i})" style="${st}"><b>${L[i]}</b><span>${loEsc(t)}</span></button>`; };
   let h=(c[5]?`<div style="max-width:260px">${c[5]}</div>`:'')+`<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${opts.map(btn).join('')}</div>`;
   if(p!=null){
-    h+=`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===ok?'✅ Correct':'❌ Wrong – correct is '+L[ok]}</b><div style="margin-top:4px">${cardAnsHTML(c[2])}</div></div>${cardAbbrHTML(c[1]+' '+opts.join(' '),c[2],o.id)}`;
+    h+=`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===ok?'✅ Correct':'❌ Wrong – correct is '+L[ok]}</b><div style="margin-top:4px">${cardAnsHTML(c[2])}</div></div>${cardLoHTML(o.id,c[0],p!==ok)}${cardAbbrHTML(c[1]+' '+opts.join(' '),c[2],o.id)}`;
     if(p===ok) h+=`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--text3)">Was it</span><button onclick="microAns('${k}','sure')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='sure'?'background:#16a34a;color:#fff;border-color:#16a34a':''}">✅ knew it</button><button onclick="microAns('${k}','shaky')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='shaky'?'background:#ca8a04;color:#fff;border-color:#ca8a04':''}">〰️ guessed</button></div>`;
   }
   return h;
@@ -5524,6 +5617,10 @@ function _srUpdate(key,v,tk){
   iv=Math.min(iv,60);
   let due=_addDays(_fromKey(tk),iv); if(typeof REVIEW_END!=='undefined'&&REVIEW_END&&due>REVIEW_END) due=REVIEW_END;
   x.iv=iv; x.d=_keyOf(due); x.last=tk; x.t=Date.now(); S.cardSR[key]=x;
+  // v121: Wiederholungs-Protokoll für Statistiken (t|Kartenschlüssel|s/h/n), synchronisiert & auf 8000 Einträge begrenzt
+  if(!Array.isArray(S.cardLog)) S.cardLog=[];
+  S.cardLog.push(x.t+'|'+key+'|'+(v==='sure'?'s':v==='shaky'?'h':'n'));
+  if(S.cardLog.length>8000) S.cardLog=S.cardLog.slice(-8000);
 }
 function _cardPool(onlyId){
   const today=new Date(); today.setHours(0,0,0,0); const out=[];
