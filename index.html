@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v123</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v124</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v123</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v124</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2297,7 +2297,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=123;
+const APP_VERSION=124;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3196,12 +3196,35 @@ function _theoryFor(id,key){
   if(!r.length&&g) r=best(T.s.map((_,i)=>i));
   return r;
 }
-// Tabellenzeilen (kurze Begriffe + Erklärung) wieder zusammenführen
-function _theoryParas(ps,sid){
+// v124: Theory übersichtlich strukturieren (Label-Überschriften, Stichpunkte, Traps-/Beispiel-Kästen, Zahlen hervorgehoben)
+function _thHL(x){
+  const e=loEsc(x).replace(/(^|[\s(≥≤<>~±])(\d[\d\s.,]*\d|\d)(\s?(?:%|°C|°|ft|NM|kt|kg|hPa|mb|min|h|s|km|m|l|mSv|G|×|MHz|kHz|nm))?(?=[\s,;.)\/]|$)/g,(m,a,n,u)=>`${a}<b style="color:#93c5fd">${n}${u||''}</b>`);
+  return loAbbrify(e,window._thSid);
+}
+function _thSplit(t){
+  let parts=String(t).split(/\s·\s|(?<!\b(?:e\.g|i\.e|approx|max|min|vs|ca|Cat|No|Fig|incl|esp|resp|Reg|Art|Doc)\.)(?<=[.;])\s+(?=[A-Z0-9„"(⚠])/).map(x=>x.trim().replace(/[;]$/,'')).filter(x=>x.length>1);
+  return parts;
+}
+function _thList(parts,col){
+  if(!parts.length) return '';
+  if(parts.length===1) return `<div style="margin:2px 0 0">${_thHL(parts[0])}</div>`;
+  return `<ul style="margin:3px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${parts.map(p=>`<li>${_thHL(p)}</li>`).join('')}</ul>`;
+}
+function _theoryParas(ps){
   const out=[]; const skip=/^(Abbr\.|Meaning|Term|Definition|Item|Content|Value|Example|Examples)$/;
-  for(let i=0;i<ps.length;i++){ const p=ps[i]; if(skip.test(p)) continue;
-    if(p.length<=18&&!/[.:;]$/.test(p)&&ps[i+1]&&ps[i+1].length>p.length){ out.push('<b>'+loEsc(p)+'</b> — '+loAbbrify(loEsc(ps[i+1]),window._thSid)); i++; }
-    else out.push(loAbbrify(loEsc(p),window._thSid)); }
+  for(let i=0;i<ps.length;i++){ let p=ps[i]; if(skip.test(p)) continue;
+    // Tabellenzeile: kurzer Begriff + Erklärung
+    if(p.length<=18&&!/[.:;]$/.test(p)&&ps[i+1]&&ps[i+1].length>p.length){
+      out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
+    let m;
+    if((m=p.match(/^⚠\s*Traps?:?\s*(.*)$/s))){
+      out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.10);border-radius:6px"><div style="font-weight:700;color:#fbbf24;margin-bottom:2px">⚠ Typische Fallen</div>${_thList(_thSplit(m[1]))}</div>`); continue; }
+    if((m=p.match(/^(Examples?|Calculations?|Beispiel)s?:\s*(.*)$/s))){
+      out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #3b82f6;background:rgba(59,130,246,.10);border-radius:6px"><div style="font-weight:700;color:#93c5fd;margin-bottom:2px">✏️ ${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
+    if((m=p.match(/^([A-Z][^:.]{1,48}):\s+(.+)$/s))&&!/^(http|e\.g|i\.e)/i.test(m[1])){
+      out.push(`<div style="margin:9px 0 2px"><div style="font-weight:700;color:var(--text)">${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
+    const parts=_thSplit(p); out.push(`<div style="margin:6px 0">${_thList(parts)}</div>`);
+  }
   return out;
 }
 function showTheory(k){
@@ -3210,7 +3233,7 @@ function showTheory(k){
   _theoryLoad(()=>{
     const T=window.THEORY; window._thSid=o.id; let idx=_theoryFor(o.id,o.c[0]); let note='';
     if(!idx.length){ idx=(T.st[o.id]||[]).slice(0,40); note='Kein direkter Treffer zu diesem Lernziel – hier die Zusammenfassung des ganzen Stages:'; }
-    const body=idx.length?idx.map(i=>{ const s=T.s[i]; return `<div style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:4px">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).map(p=>`<p style="margin:0 0 6px">${p}</p>`).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
+    const body=idx.length?idx.map(i=>{ const s=T.s[i]; return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
     document.getElementById('theory-modal')?.remove();
     const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='theory-modal'; ov.style.zIndex='10004';
     ov.innerHTML=`<div class="modal-box" style="max-width:600px;max-height:88vh;display:flex;flex-direction:column"><div class="modal-title">📘 Theory <span style="font-size:11px;color:var(--text3);font-weight:400">#${o.id} · ${loEsc(String(o.c[0]).split(':')[0])}</span></div>
