@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v147</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v148</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v147</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v148</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -520,6 +520,7 @@
 </div>
 
 <script src="cards.js"></script>
+<script src="bank.js"></script>
 <script>
 // ── DATA ──────────────────────────────────────────────────────────
 const FC={
@@ -2297,7 +2298,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=147;
+const APP_VERSION=148;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8146,11 +8147,12 @@ function renderTraining(){
     <button class="subbtn${S_sub==='rep'?' on':''}" onclick="S_sub='rep';document.getElementById('sub').innerHTML=renderRep()">🔁 Repetition</button>
     <button class="subbtn${S_sub==='java'?' on':''}" onclick="S_sub='java';document.getElementById('sub').innerHTML=renderJava()">☕ Java</button>
     <button class="subbtn${S_sub==='lhga'?' on':''}" onclick="S_sub='lhga';document.getElementById('sub').innerHTML=renderLhga()">🏫 LHGA</button>
+    <button class="subbtn${S_sub==='bank'?' on':''}" onclick="S_sub='bank';bankHome()">🏦 Fragenbank</button>
   </div><div id="sub"></div>`;
   // Render initial sub-page after DOM update
   setTimeout(()=>{
     const sub=document.getElementById('sub');
-    if(sub) sub.innerHTML=S_sub==='rep'?renderRep():S_sub==='java'?renderJava():renderLhga();
+    if(sub){ if(S_sub==='bank') bankHome(); else sub.innerHTML=S_sub==='rep'?renderRep():S_sub==='java'?renderJava():renderLhga(); }
   },0);
   return subNav;
 }
