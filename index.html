@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v170</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v171</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v170</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v171</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2298,7 +2298,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=170;
+const APP_VERSION=171;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2999,7 +2999,7 @@ function toggleLO(id,key,on){
 const ABBR_CTX={
  AC:{'021':'alternating current','081':'aerodynamic centre'},
  AD:{'010':'aerodrome','070':'aerodrome'},
- CAT:{'062':'ILS category (CAT I/II/III)','022':'ILS/autoland category (CAT I/II/III)','033':'commercial air transport','070':'commercial air transport','081':'commercial air transport','050':'clear-air turbulence'},
+ CAT:{'062':'ILS category (CAT I/II/III)','022':'ILS/autoland category (CAT I/II/III)','033':'commercial air transport; with I/II/III: ILS approach category','070':'commercial air transport','081':'commercial air transport','050':'clear-air turbulence'},
  CB:{'050':'cumulonimbus','033':'cumulonimbus','021':'circuit breaker'},
  DG:{'022':'directional gyro','010':'dangerous goods'},
  FCU:{'022':'flight control unit (Airbus)'},
@@ -3102,10 +3102,10 @@ function showGlossary(q0){
 // v121: Lernziel-Text zur Karte (zum Nachlesen, was genau gefragt ist)
 function cardLoHTML(id,key,open){
   try{
-    const [code,num]=String(key).split(':'); const d=(window.STAGE_LOS||STAGE_LOS||{})[id]; if(!d) return '';
+    const [code,num]=String(key).split(':'); if(!code) return ''; const sid=loStageOf(id,key); const d=(window.STAGE_LOS||STAGE_LOS||{})[sid]; if(!d) return '';
     const g=d.g.find(x=>x[0]===code); if(!g) return '';
-    const l=g[2].find(x=>x[0]===num); if(!l) return '';
-    return `<details ${open?'open':''} style="margin:-2px 0 8px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">📖 Lernziel ${loEsc(code)}.${loEsc(num)}</summary><div style="font-size:11.5px;margin-top:5px;padding:6px 10px;background:var(--bg3);border-radius:6px;color:var(--text2)"><b>${loEsc(g[1])}</b><br>${loAbbrify(loEsc(l[1]),id)}</div></details>`;
+    const l=num?g[2].find(x=>x[0]===num):null;
+    return `<details ${open?'open':''} style="margin:-2px 0 8px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">📖 Lernziel ${loEsc(code)}${l?'.'+loEsc(num):''}${sid!==id?' · Stage #'+sid:''}</summary><div style="font-size:11.5px;margin-top:5px;padding:6px 10px;background:var(--bg3);border-radius:6px;color:var(--text2)"><b>${loEsc(g[1])}</b>${l?'<br>'+loAbbrify(loEsc(l[1]),id):''}</div></details>`;
   }catch(e){ return ''; }
 }
 // v121: Karten-Statistik (Anki/Retain-Stil)
@@ -3227,7 +3227,7 @@ function _theoryParas(ps){
       out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.10);border-radius:6px"><div style="font-weight:700;color:#fbbf24;margin-bottom:2px">⚠ Typische Fallen</div>${_thList(_thSplit(m[1]))}</div>`); continue; }
     if((m=p.match(/^(Examples?|Calculations?|Beispiel)s?:\s*(.*)$/s))){
       out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #3b82f6;background:rgba(59,130,246,.10);border-radius:6px"><div style="font-weight:700;color:#93c5fd;margin-bottom:2px">✏️ ${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
-    if((m=p.match(/^([A-Z][^:.]{1,48}):\s+(.+)$/s))&&!/^(http|e\.g|i\.e)/i.test(m[1])){
+    if((m=p.match(/^([A-Z][^:.]{1,48}):\s+(.+)$/s))&&!/^(http|e\.g|i\.e)/i.test(m[1])&&(m[1].split('(').length===m[1].split(')').length)){
       out.push(`<div style="margin:9px 0 2px"><div style="font-weight:700;color:var(--text)">${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
     const parts=_thSplit(p); out.push(`<div style="margin:6px 0">${_thList(parts)}</div>`);
   }
@@ -3244,7 +3244,7 @@ function showTheory(k){
     const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='theory-modal'; ov.style.zIndex='10004';
     ov.innerHTML=`<div class="modal-box" style="max-width:600px;max-height:88vh;display:flex;flex-direction:column"><div class="modal-title">📘 Theorie <span style="font-size:11px;color:var(--text3);font-weight:400">#${o.id} · ${loEsc(String(o.c[0]).split(':')[0])}</span></div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${note||'Zusammenfassung zum Lernziel dieser Frage (Antwort danach selbst wählen – nachgeschlagen zählt nur als „geraten“).'}</div>
-      <div style="overflow:auto;flex:1;font-size:13px;line-height:1.5">${body}</div>
+      <div style="overflow:auto;flex:1;font-size:13px;line-height:1.5">${body}${idx.length?(()=>{ const ab=cardAbbrHTML(idx.map(i=>[].concat(T.s[i][4]||[]).join(' ')).join(' ')+' '+T.s[idx[0]][1],'',o.id,''); return ab?ab.replace('<details style="margin:-2px 0 8px">','<details open style="margin:4px 0 4px">'):''; })():''}</div>
       <div style="text-align:right;margin-top:8px"><button onclick="document.getElementById('theory-modal').remove()">Schließen</button></div></div>`;
     ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
     document.body.appendChild(ov);
@@ -5785,7 +5785,9 @@ function loText(id,key){
   if(!num) return g[1];
   const l=g[2].find(x=>x[0]===num); return l?l[1]:g[1];
 }
-function loTitle(id,key){ const d=STAGE_LOS[id]; const g=d&&d.g.find(x=>x[0]===key.split(':')[0]); return g?g[1]:''; }
+// v171: Lernziel kann auch aus einem anderen Stage stammen (passendere Zuordnung)
+function loStageOf(id,key){ const code=String(key||'').split(':')[0]; if(!code) return id; const has=sid=>{ const d=STAGE_LOS[sid]; return d&&d.g.some(x=>x[0]===code); }; if(has(id)) return id; const o=Object.keys(STAGE_LOS).find(has); return o?+o:id; }
+function loTitle(id,key){ const sid=loStageOf(id,key); const d=STAGE_LOS[sid]; const g=d&&d.g.find(x=>x[0]===String(key||'').split(':')[0]); return g?g[1]:''; }
 function renderMicroRep(){
   document.getElementById('micro-modal')?.remove();
   if(!MR) return;
@@ -5829,7 +5831,7 @@ function finishMicroRep(){
   const tk=_keyOf(new Date());
   if(MR.cards){   // Zeitplan pro Karte + pro Lernziel zählt die schlechteste Bewertung
     const W={no:0,shaky:1,sure:2}, byLo={};
-    Object.entries(MR.ans).forEach(([k,v])=>{ const o=MR.cards[k]; _srUpdate(o.key,v,tk); const lk=o.id+'|'+o.c[0]; if(!(lk in byLo)||W[v]<W[byLo[lk]]) byLo[lk]=v; });
+    Object.entries(MR.ans).forEach(([k,v])=>{ const o=MR.cards[k]; _srUpdate(o.key,v,tk); const lk=loStageOf(o.id,o.c[0])+'|'+o.c[0]; if(!(lk in byLo)||W[v]<W[byLo[lk]]) byLo[lk]=v; });
     Object.entries(byLo).forEach(([lk,v])=>{ S.loConf[lk]={v,date:tk,t:Date.now()}; });
     MR.loWeak=Object.entries(byLo).filter(([lk,v])=>v!=='sure'&&+lk.split('|')[0]===MR.id).map(([lk])=>lk.split('|')[1]);
   } else Object.entries(MR.ans).forEach(([k,v])=>{ S.loConf[MR.id+'|'+k]={v,date:tk,t:Date.now()}; });
