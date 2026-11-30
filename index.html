@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v171</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v172</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v171</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v172</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2298,7 +2298,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=171;
+const APP_VERSION=172;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3030,10 +3030,15 @@ function _abGet(m,subj){
   if(m.length>3&&m.endsWith('s')&&one(m.slice(0,-1))) return [m.slice(0,-1),one(m.slice(0,-1))];
   return null;
 }
-const _AB_RE=/(?<![A-Za-z0-9&#;])(CB-IR|[A-Z][A-Z0-9]{1,6}s?)(?![A-Za-z0-9])/g;
-function loAbbrify(t,sid){
+const _AB_RE=/(?<![A-Za-z0-9&#;])(CB-IR|[A-Z][A-Z0-9]{1,6}s?)(?![A-Za-z0-9₀-₉])/g;
+function loAbbrify(t,sid,seen){
   const subj=_abSubj(sid);
-  return t.replace(_AB_RE,m=>{ const r=_abGet(m,subj); return r?`<abbr title="${loEsc(r[1])}" style="text-decoration:underline dotted;cursor:help">${m}</abbr>`:m; });
+  return t.replace(_AB_RE,(m,_g,off,str)=>{ let r=_abGet(m,subj); if(!r) return m;
+    let mean=r[1]; if(m==='CAT'&&/^\s*(I|II|III)\b/.test(str.slice(off+3))) mean='ILS approach category';
+    const ab=`<abbr title="${loEsc(mean)}" style="text-decoration:underline dotted;cursor:help">${m}</abbr>`;
+    // v172: in der Theorie Abkürzung beim ersten Vorkommen pro Abschnitt ausschreiben
+    if(seen&&!seen.has(r[0])){ seen.add(r[0]); const near=str.slice(Math.max(0,off-60),off+80).toLowerCase(); if(!near.includes(mean.toLowerCase().split(' (')[0])) return ab+`<span style="color:var(--text3);font-size:.86em"> (${loEsc(mean)})</span>`; }
+    return ab; });
 }
 function _thTextFor(id,code){
   const T=window.THEORY; if(!T) return '';
@@ -3205,7 +3210,7 @@ function _theoryFor(id,key){
 // v124: Theory übersichtlich strukturieren (Label-Überschriften, Stichpunkte, Traps-/Beispiel-Kästen, Zahlen hervorgehoben)
 function _thHL(x){
   const e=loEsc(x).replace(/(^|[\s(≥≤<>~±])(\d[\d\s.,]*\d|\d)(\s?(?:%|°C|°|ft|NM|kt|kg|hPa|mb|min|h|s|km|m|l|mSv|G|×|MHz|kHz|nm))?(?=[\s,;.)\/]|$)/g,(m,a,n,u)=>`${a}<b style="color:#93c5fd">${n}${u||''}</b>`);
-  return loAbbrify(e,window._thSid);
+  return loAbbrify(e,window._thSid,window._thSeen);
 }
 function _thSplit(t){
   let parts=String(t).split(/\s·\s|(?<!\b(?:e\.g|i\.e|approx|max|min|vs|ca|Cat|No|Fig|incl|esp|resp|Reg|Art|Doc)\.)(?<=[.;])\s+(?=[A-Z0-9„"(⚠])/).map(x=>x.trim().replace(/[;]$/,'')).filter(x=>x.length>1);
@@ -3223,6 +3228,10 @@ function _theoryParas(ps){
     if(p.length<=18&&!/[.:;]$/.test(p)&&ps[i+1]&&ps[i+1].length>p.length){
       out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
     let m;
+    // v172: Prüfungswissen (pro Karte geprüfte Kernaussagen)
+    if((m=p.match(/^✅ Key facts:\s*(.*)$/s))){
+      const it=m[1].split(' ‖ ').map(x=>{ const k=x.indexOf(' → '); if(k<0) return _thHL(x); const q=x.slice(0,k), r=x.slice(k+3); const d=r.indexOf('. '); const a=d>0?r.slice(0,d):r.replace(/\.$/,''), rest=d>0?r.slice(d+2):''; return `<span style="color:var(--text2)">${_thHL(q)}</span> → <b>${_thHL(a)}</b>${rest?'<br><span style="font-size:.95em">'+_thHL(rest)+'</span>':''}`; });
+      out.push(`<div style="margin:10px 0 4px;padding:8px 10px;border-left:3px solid #22c55e;background:rgba(34,197,94,.09);border-radius:6px"><div style="font-weight:700;color:#4ade80;margin-bottom:4px">✅ Prüfungswissen</div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${it.map(x=>`<li>${x}</li>`).join('')}</ul></div>`); continue; }
     if((m=p.match(/^⚠\s*Traps?:?\s*(.*)$/s))){
       out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.10);border-radius:6px"><div style="font-weight:700;color:#fbbf24;margin-bottom:2px">⚠ Typische Fallen</div>${_thList(_thSplit(m[1]))}</div>`); continue; }
     if((m=p.match(/^(Examples?|Calculations?|Beispiel)s?:\s*(.*)$/s))){
@@ -3239,7 +3248,8 @@ function showTheory(k){
   _theoryLoad(()=>{
     const T=window.THEORY; window._thSid=o.id; let idx=_theoryFor(o.id,o.c[0]); let note='';
     if(!idx.length){ idx=(T.st[o.id]||[]).slice(0,40); note='Kein direkter Treffer zu diesem Lernziel – hier die Zusammenfassung des ganzen Stages:'; }
-    const body=idx.length?idx.map(i=>{ const s=T.s[i]; return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
+    const body=idx.length?idx.map(i=>{ const s=T.s[i]; window._thSid=s[0]||o.id; window._thSeen=new Set(); return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
+    window._thSeen=null; window._thSid=o.id;
     document.getElementById('theory-modal')?.remove();
     const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='theory-modal'; ov.style.zIndex='10004';
     ov.innerHTML=`<div class="modal-box" style="max-width:600px;max-height:88vh;display:flex;flex-direction:column"><div class="modal-title">📘 Theorie <span style="font-size:11px;color:var(--text3);font-weight:400">#${o.id} · ${loEsc(String(o.c[0]).split(':')[0])}</span></div>
