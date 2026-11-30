@@ -176,7 +176,7 @@
   .blk-lhga { border-left:3px solid #7C6FF7; }
   .blk-java { border-left:3px solid var(--amber); }
   .blk-rep  { border-left:3px solid var(--green); }
-  .week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:16px; }
+  .week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-bottom:16px; }
   .wday { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:8px 6px; min-height:100px; }
   .wday.today { border-color:var(--blue); }
   .wday-hdr { font-size:11px; font-weight:700; color:var(--text2); text-align:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--border); }
@@ -321,8 +321,8 @@
   .pomo-mode-btn{flex:1;text-align:center;padding:7px 6px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .15s}
   .pomo-mode-btn.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
   /* Calendar */
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
-  .cal-cell{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 5px;min-height:80px;font-size:10px;cursor:pointer;transition:background .1s;position:relative}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:16px}
+  .cal-cell{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 5px;min-height:80px;font-size:10px;cursor:pointer;transition:background .1s;position:relative;min-width:0;overflow:hidden}
   .cal-cell:hover{background:var(--bg3)}
   .cal-cell.today-c{border-color:var(--blue);background:var(--blue-bg)}
   .cal-cell.has-stage{border-color:#534AB7}
@@ -340,7 +340,7 @@
   .cal-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
   .cal-nav button{padding:5px 12px;font-size:13px}
   .cal-month{font-size:16px;font-weight:700;flex:1}
-  .cal-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+  .cal-hdr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px}
   .cal-hdr span{font-size:12px;font-weight:600;color:var(--text2);text-align:center;padding:6px 0}
   .replan-banner{background:var(--blue-bg);border:1px solid #1A3A80;border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 
@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v172</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v173</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v172</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v173</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2298,7 +2298,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=172;
+const APP_VERSION=173;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3229,6 +3229,9 @@ function _theoryParas(ps){
       out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
     let m;
     // v172: Prüfungswissen (pro Karte geprüfte Kernaussagen)
+    if((m=p.match(/^✏️ Worked examples:\s*(.*)$/s))){
+      const it=m[1].split(' ‖ ').map(x=>{ const k=x.indexOf(' → '); if(k<0) return _thHL(x); const q=x.slice(0,k), r=x.slice(k+3); const d=r.indexOf('. '); const a=d>0?r.slice(0,d):r.replace(/\.$/,''), rest=d>0?r.slice(d+2):''; return `${_thHL(q)} → <b>${_thHL(a)}</b>${rest?'<br><span style="font-size:.95em;color:var(--text2)">'+_thHL(rest)+'</span>':''}`; });
+      out.push(`<div style="margin:10px 0 4px;padding:8px 10px;border-left:3px solid #3b82f6;background:rgba(59,130,246,.10);border-radius:6px"><div style="font-weight:700;color:#93c5fd;margin-bottom:4px">✏️ Rechenbeispiele</div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${it.map(x=>`<li>${x}</li>`).join('')}</ul></div>`); continue; }
     if((m=p.match(/^✅ Key facts:\s*(.*)$/s))){
       const it=m[1].split(' ‖ ').map(x=>{ const k=x.indexOf(' → '); if(k<0) return _thHL(x); const q=x.slice(0,k), r=x.slice(k+3); const d=r.indexOf('. '); const a=d>0?r.slice(0,d):r.replace(/\.$/,''), rest=d>0?r.slice(d+2):''; return `<span style="color:var(--text2)">${_thHL(q)}</span> → <b>${_thHL(a)}</b>${rest?'<br><span style="font-size:.95em">'+_thHL(rest)+'</span>':''}`; });
       out.push(`<div style="margin:10px 0 4px;padding:8px 10px;border-left:3px solid #22c55e;background:rgba(34,197,94,.09);border-radius:6px"><div style="font-weight:700;color:#4ade80;margin-bottom:4px">✅ Prüfungswissen</div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${it.map(x=>`<li>${x}</li>`).join('')}</ul></div>`); continue; }
