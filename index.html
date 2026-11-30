@@ -501,11 +501,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v175</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v176</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v175</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v176</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2298,7 +2298,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=175;
+const APP_VERSION=176;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5542,16 +5542,45 @@ function cardAnsHTML(t){
   return `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">${parts.map(p=>`<li>${hl(p)}</li>`).join('')}</ul>`;
 }
 // v67: Abkürzungen einer Karte (separater Teil unter der Antwort)
+// v176: Formelzeichen (nur in Formeln erkannt, z. B. „M = V/a“)
+const _SYM_EL=new Set(['021','022']), _SYM_RAD=new Set(['062']);
+function _symMean(t,subj){
+  const el=_SYM_EL.has(subj), rad=_SYM_RAD.has(subj);
+  if(subj==='061'&&t==='n') return 'chart convergence factor (constant of the cone)';
+  if(subj==='031'){ if(t==='M') return 'total mass'; if(t==='m') return 'mass to be moved / added'; if(t==='d') return 'distance moved'; }
+  if(subj==='033'&&t==='D') return 'distance';
+  if(subj==='061'&&t==='W') return 'wind speed';
+  if(subj==='050'&&t==='T') return 'temperature';
+  if((subj==='081'||subj==='032')&&t==='γ') return 'flight path angle (climb/descent)';
+  if(['032','070','071'].includes(subj)&&t==='p') return 'tyre pressure (psi)';
+  if(rad&&t==='R') return 'range';
+  if((subj==='081'||subj==='032')&&t==='T') return 'thrust';
+  if(el&&t==='P') return 'power (watt) / pressure (hydraulics)';
+  const D={M:'Mach number',V:'speed (usually TAS)',a:'local speed of sound',T:'absolute temperature (kelvin)',K:'recovery factor (temperature probe)',ρ:'air density',q:'dynamic pressure (½ρV²)',S:'wing area',CL:'lift coefficient',CD:'drag coefficient',CDi:'induced drag coefficient',CLmax:'maximum lift coefficient',Cm:'pitching moment coefficient',L:'lift',D:'drag',W:'weight',n:'load factor',g:'gravitational acceleration (9.81 m/s²)',p:'static pressure',γ:'ratio of specific heats (1.4 for air)',φ:'bank angle (propeller: helix angle)',Ø:'bank angle',ω:'rate of turn',AR:'aspect ratio',e:'Oswald efficiency factor',b:'wing span',α:'angle of attack',λ:'wavelength',f:'frequency',h:'height',r:'radius',m:'mass',F:'force',I:'current (ampere)',U:'voltage (volt)',t:'time',d:'distance',v:'velocity'};
+  if(t==='R') return el?'resistance (ohm)':'specific gas constant (air) / radius';
+  if(t==='P') return el?'power (watt)':'power';
+  if(t==='c') return rad?'speed of light (3 × 10⁸ m/s)':'chord / speed of light';
+  if(t==='C') return el?'capacitance':'';
+  return D[t]||'';
+}
+function _symsIn(text,subj){
+  const out=[], seen=new Set();
+  String(text).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g,' ').replace(/[^.;:,!?]*[=∝][^.;,!?]*/g,f=>{
+    f.replace(/(^|[^A-Za-z0-9_])((?:C[LDm](?:max|i)?)|AR|[A-Za-zρσγαφωλØ])(?![A-Za-z])/g,(_m,_p,t,off,str)=>{ const pre=str.slice(0,off+_p.length); const OPS=/[=×·\/²³√∝+−*^½₀-₉]/, bf=pre.slice(0,-_p.length||undefined).trimEnd().slice(-1)||pre.trimEnd().slice(-1), af=str.slice(off+_m.length).trimStart().charAt(0); if(!(OPS.test(_p)||OPS.test(bf)||OPS.test(af))) return _m; const aft=str.slice(off+_m.length); if(/^\s*=\s*(?!(?:tan|cos|sin|log|sqrt)\b)[A-Za-z][A-Za-z-]+/.test(aft)||/^\/[A-Za-z]\s*=\s*[A-Za-z]{3,}/.test(aft)&&!/^\s*=\s*(?:C[LD]|AR)\b/.test(aft)) return _m; if(bf==='/'&&af==='/') return _m; if(/[°Δ-]$/.test(pre)||af==='-') return _m; if(t==='T'&&(bf==='√'||/^\(K\)/.test(aft.trimStart()))){ if(!seen.has('T')){ seen.add('T'); out.push(['T','absolute temperature (kelvin)']); } return _m; } if(/[\d⁰-⁹¹²³][\d.,]*\s*$/.test(pre)||/[A-Za-z°]\/$/.test(pre)||(_SYM_EL.has(subj)&&(t==='V'||t==='W'))) return _m; const r=_symMean(t,subj); if(r&&!seen.has(t)){ seen.add(t); out.push([t,r]); } return _m; }); return f; });
+  return out;
+}
 function cardAbbrHTML(q,a,sid,extra){
   const subj=_abSubj(sid); const seen=new Set(), out=[], out2=[];
   (String(q)+' '+String(a)).replace(_AB_RE,m=>{ const r=_abGet(m,subj); if(r&&!seen.has(r[0])){ seen.add(r[0]); out.push(r); } return m; });
   // v129: zusätzlich Abkürzungen aus der Zusammenfassung (Theory) zu diesem Lernziel-Abschnitt
   if(extra) String(extra).replace(_AB_RE,m=>{ const r=_abGet(m,subj); if(r&&!seen.has(r[0])){ seen.add(r[0]); out2.push(r); } return m; });
-  const n=out.length+out2.length; if(!n) return '';
+  const sy=_symsIn(String(q)+' . '+String(a),subj).filter(r=>!seen.has(r[0]));
+  const n=out.length+out2.length+sy.length; if(!n) return '';
   const row=r=>`<b>${r[0]}</b><span style="color:var(--text2)">${loEsc(r[1])}</span>`;
   const g='font-size:11.5px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:5px;padding:6px 10px;background:var(--bg3);border-radius:6px';
-  return `<details style="margin:-2px 0 8px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">🔤 Abkürzungen (${n})</summary>
+  return `<details style="margin:-2px 0 8px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">🔤 Abkürzungen${sy.length?' & Formelzeichen':''} (${n})</summary>
     ${out.length?`<div style="${g}">${out.map(row).join('')}</div>`:''}
+    ${sy.length?`<div style="font-size:10.5px;color:var(--text3);margin:6px 0 0">🔣 Formelzeichen</div><div style="${g}">${sy.map(row).join('')}</div>`:''}
     ${out2.length?`<div style="font-size:10.5px;color:var(--text3);margin:6px 0 0">📘 Aus der Zusammenfassung</div><div style="${g}">${out2.map(row).join('')}</div>`:''}</details>`;
 }
 // v69: Multiple-Choice-Karten (ECQB-Stil): Antwort antippen → richtig/falsch + Erklärung; richtig → „sicher“ (oder „geraten“), falsch → „nein“
