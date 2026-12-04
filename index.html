@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v198</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v199</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v198</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v199</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -529,6 +529,7 @@
 </div>
 
 <script src="cards.js"></script>
+<script src="cardgen.js"></script>
 <script src="bank.js"></script>
 <script>
 // ── DATA ──────────────────────────────────────────────────────────
@@ -2307,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=198;
+const APP_VERSION=199;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6036,7 +6037,11 @@ function loText(id,key){
 // v171: Lernziel kann auch aus einem anderen Stage stammen (passendere Zuordnung)
 function loStageOf(id,key){ const code=String(key||'').split(':')[0]; if(!code) return id; const has=sid=>{ const d=STAGE_LOS[sid]; return d&&d.g.some(x=>x[0]===code); }; if(has(id)) return id; const o=Object.keys(STAGE_LOS).find(has); return o?+o:id; }
 function loTitle(id,key){ const sid=loStageOf(id,key); const d=STAGE_LOS[sid]; const g=d&&d.g.find(x=>x[0]===String(key||'').split(':')[0]); return g?g[1]:''; }
-function renderMicroRep(){
+function _mrVariants(){ // v199: Rechenkarten bei der Wiederholung mit neuen Werten (gleicher Platz im Wiederholungs-Plan)
+  if(!MR||!MR.cards||!window.cardVariant) return;
+  Object.values(MR.cards).forEach(o=>{ if(o.gv) return; o.gv=1; if(o.isNew&&!MR.mistakes) return; const v=cardVariant(o.c); if(v) o.c=v; });
+}
+function renderMicroRep(){ _mrVariants();
   document.getElementById('micro-modal')?.remove();
   if(!MR) return;
   const st=ALL99.find(x=>x.id===MR.id);
@@ -6047,7 +6052,7 @@ function renderMicroRep(){
     <div class="modal-title">${MR.mistakes?'🩸 Fehlerkarten üben':'⚡ Mikro-Rep (5 min)'}</div>
     <div style="font-size:13px;font-weight:600;margin-bottom:2px">${MR.mixed?'Gemischt aus '+new Set(Object.values(MR.cards||{}).map(o=>o.id)).size+' Stages':'#'+st.id+' '+st.t}${MR.cards?(MR.cur?(()=>{ const q=curCardStats(MR.id); return ` <span style="font-weight:400;font-size:11px;color:#facc15">· 📖 aktuelles Stage · ${q.seen}/${q.n} Karten gesehen</span>`; })():` <span style="font-weight:400;font-size:11px;color:var(--text3)">· ${cardsDueCount()} fällig · ${cardsNewCount()} neu</span>`):''}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${MR.cards?'Antwort wählen – die Erklärung erscheint danach.':'Erkläre dir jedes Lernziel selbst und bewerte dann ehrlich.'}</div>
-    ${MR.cards?MR.keys.map((k,i)=>{ const o=MR.cards[k], c=o.c; const tag=MR.mistakes?`🩸 Fehlerkarte${o.lapses?' · '+o.lapses+'× vergessen':''}`:o.isNew?'🆕 neu':o.early?'⏩ vorgezogen':`⏰ fällig${o.over>0?' seit '+o.over+' T.':''}${o.lapses?' · '+o.lapses+'× vergessen':''}`;
+    ${MR.cards?MR.keys.map((k,i)=>{ const o=MR.cards[k], c=o.c; const tag=MR.mistakes?`🩸 Fehlerkarte${o.lapses?' · '+o.lapses+'× vergessen':''}`:o.isNew?'🆕 neu':o.early?'⏩ vorgezogen':`⏰ fällig${o.over>0?' seit '+o.over+' T.':''}${o.lapses?' · '+o.lapses+'× vergessen':''}`+(c[7]?' · 🎲 neue Werte':'');
       return `<div class="mr-lo">
       <div style="font-size:10px;color:var(--text3)">#${o.id} · ${loEsc(loTitle(o.id,c[0]))} · ${tag}</div>
       <div style="font-size:13px;font-weight:600;margin:3px 0 8px">${i+1}. ${loEsc(c[1])}</div>
