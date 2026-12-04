@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v202</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v203</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v202</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v203</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=202;
+const APP_VERSION=203;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3060,6 +3060,9 @@ function toggleLO(id,key,on){
 // v94: Kürzel in Lernziel-Texten mit Erklärung (Tooltip am Laptop, Liste darunter für Handy/iPad)
 // v119: Abkürzungen kontextabhängig (Fach des Stages) – mehrdeutige Kürzel zeigen nur die passende Bedeutung
 const ABBR_CTX={
+ LPC:{'021':'low-pressure compressor','022':'low-pressure compressor','081':'low-pressure compressor'},
+ LP:{'021':'low pressure','022':'low pressure'},
+ HP:{'021':'high pressure','022':'high pressure'},
  AC:{'021':'alternating current','081':'aerodynamic centre'},
  AD:{'010':'aerodrome','070':'aerodrome'},
  CAT:{'062':'ILS category (CAT I/II/III)','022':'ILS/autoland category (CAT I/II/III)','033':'commercial air transport; with I/II/III: ILS approach category','070':'commercial air transport','081':'commercial air transport','050':'clear-air turbulence'},
@@ -3279,8 +3282,12 @@ function _thSplit(t){
   let parts=String(t).split(/\s·\s|(?<!\b(?:e\.g|i\.e|approx|max|min|vs|ca|Cat|No|Fig|incl|esp|resp|Reg|Art|Doc)\.)(?<=[.;])\s+(?=[A-Z0-9„"(⚠])/).map(x=>x.trim().replace(/[;]$/,'')).filter(x=>x.length>1);
   return parts;
 }
+const _KV_RE=/^([^:=→]{2,38}?)(?:\s*:\s+|\s+=\s+|\s+—\s+|\s+–\s+)(.+)$/s;
 function _thList(parts,col){
   if(!parts.length) return '';
+  // v203: Begriff: Erklärung-Listen als farbige Tabelle
+  if(parts.length>=3){ const kv=parts.map(x=>x.match(_KV_RE)).map(m=>m&&m[1].trim().split(/\s+/).length<=5&&!/[.,;]$/.test(m[1])?m:null);
+    if(kv.filter(Boolean).length>=Math.ceil(parts.length*0.75)) return `<div style="display:grid;grid-template-columns:minmax(70px,max-content) 1fr;margin:4px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden">${parts.map((x,i)=>{ const m=kv[i]; const bg=i%2?'':'background:rgba(148,163,184,.06);'; return m?`<div style="${bg}padding:5px 9px;font-weight:700;color:#fbbf24;border-right:1px solid var(--border)">${_thHL(m[1].trim())}</div><div style="${bg}padding:5px 9px">${_thHL(m[2])}</div>`:`<div style="${bg}padding:5px 9px;grid-column:1/3">${_thHL(x)}</div>`; }).join('')}</div>`; }
   if(parts.length===1) return `<div style="margin:2px 0 0">${_thHL(parts[0])}</div>`;
   return `<ul style="margin:3px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${parts.map(p=>`<li>${_thHL(p)}</li>`).join('')}</ul>`;
 }
@@ -3291,6 +3298,9 @@ function _theoryParas(ps){
     if(p.length<=18&&!/[.:;]$/.test(p)&&ps[i+1]&&ps[i+1].length>p.length){
       out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
     let m;
+    // v203: kurze Zeile mit Doppelpunkt am Ende = Zwischenüberschrift
+    if(/^[^.]{2,50}:$/.test(p.trim())){ const lab=p.trim().slice(0,-1); const _hc=['#60a5fa','#4ade80','#fbbf24','#c4b5fd','#f472b6','#2dd4bf'][[...lab].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
+      out.push(`<div style="margin:14px 0 2px;padding:3px 9px;border-left:3px solid ${_hc};background:rgba(148,163,184,.06);border-radius:0 6px 6px 0;font-weight:700;color:${_hc}">${loEsc(lab)}</div>`); continue; }
     // v172: Prüfungswissen (pro Karte geprüfte Kernaussagen)
     if((m=p.match(/^✏️ Worked examples:\s*(.*)$/s))){
       const it=m[1].split(' ‖ ').map(x=>{ const k=x.indexOf(' → '); if(k<0) return _thHL(x); const q=x.slice(0,k), r=x.slice(k+3); const d=r.indexOf('. '); const a=d>0?r.slice(0,d):r.replace(/\.$/,''), rest=d>0?r.slice(d+2):''; return `${_thHL(q)} → <b>${_thHL(a)}</b>${rest?'<br><span style="font-size:.95em;color:var(--text2)">'+_thHL(rest)+'</span>':''}`; });
@@ -3303,7 +3313,8 @@ function _theoryParas(ps){
     if((m=p.match(/^(Examples?|Calculations?|Beispiel)s?:\s*(.*)$/s))){
       out.push(`<div style="margin:8px 0;padding:8px 10px;border-left:3px solid #3b82f6;background:rgba(59,130,246,.10);border-radius:6px"><div style="font-weight:700;color:#93c5fd;margin-bottom:2px">✏️ ${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
     if((m=p.match(/^([A-Z][^:.]{1,48}):\s+(.+)$/s))&&!/^(http|e\.g|i\.e)/i.test(m[1])&&(m[1].split('(').length===m[1].split(')').length)){
-      out.push(`<div style="margin:9px 0 2px"><div style="font-weight:700;color:var(--text)">${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
+      const _hc=['#60a5fa','#4ade80','#fbbf24','#c4b5fd','#f472b6','#2dd4bf'][[...m[1]].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
+      out.push(`<div style="margin:10px 0 2px;padding-left:9px;border-left:3px solid ${_hc}"><div style="font-weight:700;color:${_hc}">${loEsc(m[1])}</div>${_thList(_thSplit(m[2]))}</div>`); continue; }
     const parts=_thSplit(p); out.push(`<div style="margin:6px 0">${_thList(parts)}</div>`);
   }
   return out;
@@ -3331,7 +3342,7 @@ function renderTheoryPage(){
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.fig?'checked':''} onchange="TH.fig=this.checked;thList()"> nur mit Grafiken</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.gal?'checked':''} onchange="TH.gal=this.checked;thList()"> 🖼 Galerie-Ansicht</label>
       <span id="th-cnt" style="color:var(--text3);margin-left:auto"></span></div></div>
-    <style>.thfig svg{max-width:100%!important;height:auto;cursor:zoom-in} .thfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0} .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
+    <style>.thfig svg{max-width:100%!important;height:auto;cursor:zoom-in} .thbody>div:not(.thside){overflow:hidden} .thside{float:right;clear:right;width:min(380px,46%);margin:8px 0 8px 16px;display:flex;flex-direction:column;gap:8px} @media (max-width:700px){ .thside{float:none;width:100%;margin:8px 0} } .thfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0} .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
     <div id="th-list"></div>
     ${(setTimeout(thList,0),'')}`;
 }
@@ -3401,12 +3412,26 @@ document.addEventListener('click',e=>{
   const bg=(svg.getAttribute('style')||''); if(!/background:#0f1424/.test(bg)) return;
   figZoom(svg);
 });
+function figAbbrHTML(svg,ctx,sid){ // v203: Abkürzungen in einer Grafik, die im Text nicht vorkommen
+  const subj=_abSubj(sid), txt=(svg.match(/<text[^>]*>[\s\S]*?<\/text>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join(' · '), seen=new Set(), out=[];
+  txt.replace(_AB_RE,m=>{ const r=_abGet(m,subj); if(r&&!seen.has(r[0])&&!new RegExp('\\b'+r[0]+'\\b').test(ctx||'')){ seen.add(r[0]); out.push(r); } return m; });
+  return out.length?`<div style="font-size:10.5px;color:var(--text3);margin:3px 2px 0;line-height:1.45">${out.map(r=>`<b style="color:var(--text2)">${r[0]}</b> = ${loEsc(r[1])}`).join(' · ')}</div>`:'';
+}
+function _thToks(t){ return new Set((String(t).replace(/<[^>]+>/g,' ').toLowerCase().match(/[a-z][a-z0-9]{3,}/g)||[]).filter(w=>!/^(with|from|that|this|than|then|when|more|less|into|also|only|each|over|under|above|below|between)$/.test(w))); }
 function thBody(i){
   const T=window.THEORY, s=T.s[i], figs=_thFigMap()[i]||[];
   window._thSid=s[0]; window._thSeen=new Set();
-  const txt=_theoryParas(s[4]).join(''); window._thSeen=null;
+  const out=_theoryParas(s[4]); window._thSeen=null;
+  const ctx=s[1]+' '+s[4].join(' ');
+  // v203: jede Grafik neben den Absatz stellen, zu dem sie am besten passt
+  const pt=out.map(_thToks), at={}, tail=[];
+  figs.forEach(g=>{ const gt=_thToks((g.match(/<text[^>]*>[\s\S]*?<\/text>/g)||[]).join(' ')); let best=-1,bs=0;
+    pt.forEach((t,j)=>{ let n=0; gt.forEach(w=>{ if(t.has(w)) n++; }); if(n>bs){ bs=n; best=j; } });
+    if(best>=0&&bs>=2) (at[best]=at[best]||[]).push(g); else tail.push(g); });
+  const fig=g=>`<div class="thfig">${g}${figAbbrHTML(g,ctx,s[0])}</div>`;
+  const body=out.map((h,j)=>at[j]?`<div class="thside">${at[j].map(fig).join('')}</div>${h}`:h).join('')+'<div style="clear:both"></div>';
   const ab=cardAbbrHTML(s[4].join(' ')+' '+s[1],'',s[0],'');
-  return txt+(figs.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${figs.length})</div><div class="thfigs">${figs.map(g=>`<div class="thfig">${g}</div>`).join('')}</div>`:'')+(ab||'');
+  return body+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'');
 }
 function showTheory(k){
   if(!MR||!MR.cards||!MR.cards[k]) return; const o=MR.cards[k];
