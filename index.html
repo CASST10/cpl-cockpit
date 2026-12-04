@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v206</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v207</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v206</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v207</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=206;
+const APP_VERSION=207;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3320,7 +3320,7 @@ function _theoryParas(ps){
   return out;
 }
 // v179: Theorie-Seite – alle Zusammenfassungen nach Fach/Thema filterbar, mit Grafiken aus den Karten
-let TH={q:'',f:'',fig:false,gal:false};
+let TH={q:'',f:'',fig:false,gal:false,st:''};
 function _thFigMap(){
   if(window._THFIG) return window._THFIG; const T=window.THEORY; const m={}, seen=new Set();
   const add=(i,svg)=>{ if(!svg) return; if(seen.has(svg)) return; seen.add(svg); (m[i]=m[i]||[]).push(svg); };
@@ -3335,12 +3335,13 @@ function renderTheoryPage(){
   const chips=[['','Alle'],...Object.entries(FN)].map(([k,v])=>`<button onclick="TH.f='${k}';thList()" class="${TH.f===k?'primary':''}" style="font-size:12px;padding:4px 10px">${k?k+' ':''}${loEsc(v)}</button>`).join('');
   const nfig=Object.values(FM).reduce((a,x)=>a+x.length,0);
   return `<div class="card"><div class="card-title">📘 Theorie</div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${T.s.filter(x=>x[1]&&x[4].length).length} Zusammenfassungen und ${nfig} Grafiken. Suche nach Begriff, Abkürzung oder Lernziel-Code (z. B. <i>MOCA</i>, <i>ILS</i>, <i>022.02</i>) oder filtere nach Fach.</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${T.s.filter(x=>x[1]&&x[4].length).length} Zusammenfassungen und ${nfig} Grafiken. Suche nach Begriff, Abkürzung, Lernziel-Code oder Stage (z. B. <i>MOCA</i>, <i>ILS</i>, <i>022.02</i>, <i>#71</i>) oder filtere nach Fach.</div>
     <input id="th-q" type="search" value="${loEsc(TH.q)}" placeholder="🔍 Suchen …" oninput="clearTimeout(window._thT);window._thT=setTimeout(()=>{TH.q=this.value;thList()},200)" style="width:100%;padding:9px 12px;font-size:15px;margin-bottom:8px">
     <div id="th-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${chips}</div>
     <div style="display:flex;gap:14px;align-items:center;font-size:12.5px;flex-wrap:wrap">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.fig?'checked':''} onchange="TH.fig=this.checked;thList()"> nur mit Grafiken</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.gal?'checked':''} onchange="TH.gal=this.checked;thList()"> 🖼 Galerie-Ansicht</label>
+      <select id="th-st" onchange="TH.st=this.value;thList()" style="font-size:12.5px;padding:4px 6px;max-width:240px"></select>
       <span id="th-cnt" style="color:var(--text3);margin-left:auto"></span></div></div>
     <style>.thfig svg{max-width:100%!important;height:auto;cursor:zoom-in} .thbody>div:not(.thside){overflow:hidden} .thside{float:right;clear:right;width:min(380px,46%);margin:8px 0 8px 16px;display:flex;flex-direction:column;gap:8px} @media (max-width:700px){ .thside{float:none;width:100%;margin:8px 0} } .thfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0} .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
     <div id="th-list"></div>
@@ -3353,7 +3354,10 @@ function _thHay(i){
   return window._THHAY[i]={t:s[1].toLowerCase(), all:(s[1]+' '+s[2]+' '+(s[3]||[]).join(' ')+' '+s[4].join(' ')+' '+fig).toLowerCase(), fig:fig.toLowerCase()};
 }
 // v181: kurze Begriffe/Abkürzungen als ganzes Wort suchen (EAS ≠ „measured“) + ausgeschriebene Bedeutung mitsuchen
+const _ST_RE=/(?:^|\s)(?:#|stage\s*|st\.?\s*|s)(\d{1,3})(?=\s|$)/gi;
+function _thStQ(q){ const out=[]; String(q).replace(_ST_RE,(m,n)=>{ out.push(+n); return m; }); return out; }
 function _thTerms(q){
+  q=String(q).replace(_ST_RE,' ');
   return q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(w=>{
     const esc=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     const re=/^[a-z0-9]{1,5}$/.test(w)?new RegExp('(^|[^a-z0-9])'+esc+'($|[^a-z0-9])'):new RegExp(esc);
@@ -3368,11 +3372,16 @@ function _thScore(i){
 function _thMatch(i){
   const T=window.THEORY, s=T.s[i]; if(!s[1]||!s[4].length) return false; if(TH.f&&_thSubj(s)!==TH.f) return false;
   if(TH.fig&&!(_thFigMap()[i]||[]).length) return false;
-  if(!TH.q.trim()) return true;
+  if(TH.st&&s[0]!=TH.st) return false;
+  const sq=_thStQ(TH.q); if(sq.length&&!sq.includes(s[0])) return false;
+  if(!TH.q.replace(_ST_RE,' ').trim()) return true;
   const H=_thHay(i); return _thTerms(TH.q).every(f=>f(H.all));
 }
 function thList(){
   const box=document.getElementById('th-list'); if(!box) return; const T=window.THEORY, FM=_thFigMap();
+  const sel=document.getElementById('th-st'); if(sel){ const have=new Set(T.s.filter(x=>x[1]&&x[4].length&&(!TH.f||_thSubj(x)===TH.f)).map(x=>x[0]));
+    if(TH.st&&!have.has(+TH.st)) TH.st='';
+    sel.innerHTML='<option value="">📚 Alle Stages</option>'+ALL99.filter(x=>have.has(x.id)).map(x=>`<option value="${x.id}" ${String(TH.st)===String(x.id)?'selected':''}>#${x.id} · ${loEsc(x.t)}</option>`).join(''); }
   document.querySelectorAll('#th-chips button').forEach(b=>{ const m=(b.getAttribute('onclick')||'').match(/TH\.f='([^']*)'/); b.classList.toggle('primary',!!m&&m[1]===TH.f); });
   const ids=T.s.map((_,i)=>i).filter(_thMatch).sort((a,b)=>(_thScore(b)-_thScore(a))||(_thSubj(T.s[a])+String(T.s[a][2])).localeCompare(_thSubj(T.s[b])+String(T.s[b][2]))||a-b);
   const flat=!!TH.q.trim();
@@ -3387,7 +3396,7 @@ function thList(){
   ids.forEach(i=>{ const s=T.s[i], f=_thSubj(s);
     if(!flat&&f!==last){ h+=`<div class="sec" style="margin:14px 0 6px">${loEsc(f+' '+(FN[f]||''))}</div>`; last=f; }
     const nf=(FM[i]||[]).length;
-    h+=`<details class="thsec" data-i="${i}" ${auto?'open':''} ontoggle="if(this.open&&!this.dataset.done){this.dataset.done=1;this.querySelector('.thbody').innerHTML=thBody(${i})}"><summary>${flat?`<span style="font-size:11px;color:var(--text3)">${loEsc(FN[f]||f)} · </span>`:''}<b>${loEsc(s[1])}</b> <span style="font-size:11px;color:var(--text3)">#${s[0]} · ${loEsc(s[2]||'')}${nf?` · 🖼 ${nf}`:''}</span></summary><div class="thbody" style="padding:0 12px 10px;font-size:13px;line-height:1.55">${auto?thBody(i):''}</div></details>`;
+    h+=`<details class="thsec" data-i="${i}" ${auto?'open':''} ontoggle="if(this.open&&!this.dataset.done){this.dataset.done=1;this.querySelector('.thbody').innerHTML=thBody(${i})}"><summary>${flat?`<span style="font-size:11px;color:var(--text3)">${loEsc(FN[f]||f)} · </span>`:''}<b>${loEsc(s[1])}</b> <span style="font-size:11px;color:var(--text3)"><a href="#" title="nur diese Stage zeigen" onclick="event.preventDefault();event.stopPropagation();TH.st='${s[0]}';TH.q='';const q=document.getElementById('th-q');if(q)q.value='';thList()" style="color:var(--accent,#60a5fa);text-decoration:none">#${s[0]}</a> · ${loEsc(s[2]||'')}${nf?` · 🖼 ${nf}`:''}</span></summary><div class="thbody" style="padding:0 12px 10px;font-size:13px;line-height:1.55">${auto?thBody(i):''}</div></details>`;
   });
   box.innerHTML=h||'<div class="card" style="color:var(--text3)">Nichts gefunden.</div>';
   if(auto) box.querySelectorAll('details').forEach(d=>d.dataset.done=1);
