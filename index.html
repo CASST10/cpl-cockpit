@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v178</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v179</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v178</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v179</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2307,7 +2307,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=178;
+const APP_VERSION=179;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3307,13 +3307,73 @@ function _theoryParas(ps){
   }
   return out;
 }
+// v179: Theorie-Seite – alle Zusammenfassungen nach Fach/Thema filterbar, mit Grafiken aus den Karten
+let TH={q:'',f:'',fig:false,gal:false};
+function _thFigMap(){
+  if(window._THFIG) return window._THFIG; const T=window.THEORY; const m={}, seen=new Set();
+  const add=(i,svg)=>{ if(!svg) return; if(seen.has(svg)) return; seen.add(svg); (m[i]=m[i]||[]).push(svg); };
+  Object.entries(T.fig||{}).forEach(([i,a])=>a.forEach(svg=>add(+i,svg)));
+  Object.entries(window.STAGE_CARDS||{}).forEach(([st,cards])=>cards.forEach(c=>{ if(!c[0]) return; const ids=_theoryFor(+st,c[0]); if(!ids.length) return; add(ids[0],c[6]); add(ids[0],c[5]); }));
+  return window._THFIG=m;
+}
+function _thSubj(s){ const st=ALL99.find(x=>x.id===s[0]); return st?st.f:''; }
+function renderTheoryPage(){
+  if(!window.THEORY){ _theoryLoad(()=>{ if(S.tab==='theory') render(); }); return '<div class="card">📘 Theorie wird geladen…</div>'; }
+  const T=window.THEORY, FM=_thFigMap();
+  const chips=[['','Alle'],...Object.entries(FN)].map(([k,v])=>`<button onclick="TH.f='${k}';thList()" class="${TH.f===k?'primary':''}" style="font-size:12px;padding:4px 10px">${k?k+' ':''}${loEsc(v)}</button>`).join('');
+  const nfig=Object.values(FM).reduce((a,x)=>a+x.length,0);
+  return `<div class="card"><div class="card-title">📘 Theorie</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${T.s.length} Zusammenfassungen und ${nfig} Grafiken. Suche nach Begriff, Abkürzung oder Lernziel-Code (z. B. <i>MOCA</i>, <i>ILS</i>, <i>022.02</i>) oder filtere nach Fach.</div>
+    <input id="th-q" type="search" value="${loEsc(TH.q)}" placeholder="🔍 Suchen …" oninput="clearTimeout(window._thT);window._thT=setTimeout(()=>{TH.q=this.value;thList()},200)" style="width:100%;padding:9px 12px;font-size:15px;margin-bottom:8px">
+    <div id="th-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${chips}</div>
+    <div style="display:flex;gap:14px;align-items:center;font-size:12.5px;flex-wrap:wrap">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.fig?'checked':''} onchange="TH.fig=this.checked;thList()"> nur mit Grafiken</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.gal?'checked':''} onchange="TH.gal=this.checked;thList()"> 🖼 Galerie-Ansicht</label>
+      <span id="th-cnt" style="color:var(--text3);margin-left:auto"></span></div></div>
+    <style>.thfig svg{max-width:100%!important;height:auto} .thfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0} .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
+    <div id="th-list"></div>
+    ${(setTimeout(thList,0),'')}`;
+}
+function _thMatch(i){
+  const T=window.THEORY, s=T.s[i]; if(TH.f&&_thSubj(s)!==TH.f) return false;
+  if(TH.fig&&!(_thFigMap()[i]||[]).length) return false;
+  const q=TH.q.trim().toLowerCase(); if(!q) return true;
+  const hay=(s[1]+' '+s[2]+' '+(s[3]||[]).join(' ')+' '+s[4].join(' ')).toLowerCase();
+  return q.split(/\s+/).every(w=>hay.includes(w));
+}
+function thList(){
+  const box=document.getElementById('th-list'); if(!box) return; const T=window.THEORY, FM=_thFigMap();
+  document.querySelectorAll('#th-chips button').forEach(b=>{ const m=(b.getAttribute('onclick')||'').match(/TH\.f='([^']*)'/); b.classList.toggle('primary',!!m&&m[1]===TH.f); });
+  const ids=T.s.map((_,i)=>i).filter(_thMatch).sort((a,b)=>(_thSubj(T.s[a])+String(T.s[a][2])).localeCompare(_thSubj(T.s[b])+String(T.s[b][2]))||a-b);
+  document.getElementById('th-cnt').textContent=ids.length+' Abschnitte';
+  if(TH.gal){
+    const items=ids.flatMap(i=>(FM[i]||[]).map(svg=>({i,svg})));
+    box.innerHTML=items.length?`<div class="thfigs">${items.map(o=>`<div class="thfig" style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px"><div style="font-size:11.5px;color:var(--text3);margin-bottom:5px;cursor:pointer" onclick="TH.gal=false;TH.q='${loEsc(T.s[o.i][1]).replace(/'/g,'')}';S.tab='theory';render()">${loEsc(FN[_thSubj(T.s[o.i])]||'')} · <b style="color:var(--text2)">${loEsc(T.s[o.i][1])}</b> ↗</div>${o.svg}</div>`).join('')}</div>`:'<div class="card" style="color:var(--text3)">Keine Grafiken für diese Auswahl.</div>';
+    return;
+  }
+  let h='', last=null; const auto=ids.length<=4;
+  ids.forEach(i=>{ const s=T.s[i], f=_thSubj(s);
+    if(f!==last){ h+=`<div class="sec" style="margin:14px 0 6px">${loEsc(f+' '+(FN[f]||''))}</div>`; last=f; }
+    const nf=(FM[i]||[]).length;
+    h+=`<details class="thsec" data-i="${i}" ${auto?'open':''} ontoggle="if(this.open&&!this.dataset.done){this.dataset.done=1;this.querySelector('.thbody').innerHTML=thBody(${i})}"><summary><b>${loEsc(s[1])}</b> <span style="font-size:11px;color:var(--text3)">#${s[0]} · ${loEsc(s[2]||'')}${nf?` · 🖼 ${nf}`:''}</span></summary><div class="thbody" style="padding:0 12px 10px;font-size:13px;line-height:1.55">${auto?thBody(i):''}</div></details>`;
+  });
+  box.innerHTML=h||'<div class="card" style="color:var(--text3)">Nichts gefunden.</div>';
+  if(auto) box.querySelectorAll('details').forEach(d=>d.dataset.done=1);
+}
+function thBody(i){
+  const T=window.THEORY, s=T.s[i], figs=_thFigMap()[i]||[];
+  window._thSid=s[0]; window._thSeen=new Set();
+  const txt=_theoryParas(s[4]).join(''); window._thSeen=null;
+  const ab=cardAbbrHTML(s[4].join(' ')+' '+s[1],'',s[0],'');
+  return txt+(figs.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${figs.length})</div><div class="thfigs">${figs.map(g=>`<div class="thfig">${g}</div>`).join('')}</div>`:'')+(ab||'');
+}
 function showTheory(k){
   if(!MR||!MR.cards||!MR.cards[k]) return; const o=MR.cards[k];
   if(MR.pick&&MR.pick[k]==null){ MR.peek=MR.peek||{}; MR.peek[k]=1; _mrSave(); }
   _theoryLoad(()=>{
     const T=window.THEORY; window._thSid=o.id; let idx=_theoryFor(o.id,o.c[0]); let note='';
     if(!idx.length){ idx=(T.st[o.id]||[]).slice(0,40); note='Kein direkter Treffer zu diesem Lernziel – hier die Zusammenfassung des ganzen Stages:'; }
-    const body=idx.length?idx.map(i=>{ const s=T.s[i]; window._thSid=s[0]||o.id; window._thSeen=new Set(); return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
+    const body=idx.length?idx.map(i=>{ const s=T.s[i]; window._thSid=s[0]||o.id; window._thSeen=new Set(); return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}${((T.fig||{})[i]||[]).map(g=>`<div style="margin-top:8px">${g}</div>`).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
     window._thSeen=null; window._thSid=o.id;
     document.getElementById('theory-modal')?.remove();
     const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='theory-modal'; ov.style.zIndex='10004';
@@ -3930,6 +3990,7 @@ const TABS=[
   {id:'stages',   lb:'Stages'},
   {id:'pomo',     lb:'Pomodoro'},
   {id:'training', lb:'🎯 Training'},
+  {id:'theory',   lb:'📘 Theorie'},
   {id:'stats',    lb:'Statistiken'},
   {id:'calendar', lb:'📆 Kalender'},
   {id:'weeks',    lb:'📅 Wochen'},
@@ -3978,6 +4039,7 @@ function _render(){
   else if(S.tab==='pomo')  el.innerHTML=renderPomo();
   else if(S.tab==='stats') el.innerHTML=renderStats(st);
   else if(S.tab==='training')  el.innerHTML=renderTraining();
+  else if(S.tab==='theory')  el.innerHTML=renderTheoryPage();
   else if(S.tab==='calendar')  el.innerHTML=renderCalendar();
   else if(S.tab==='weeks') el.innerHTML=renderWeeks();
   // Always update pomo widget state (it's always in DOM)
