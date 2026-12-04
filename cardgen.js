@@ -120,6 +120,16 @@ add(/VA is \d+ kt at maximum mass\. The mass is now/i,()=>{ const va=pick([100,1
 add(/departs .* at \d\d:\d\d .*UTC[+−-]\d.*flight time is \d+ h|lands in London/i,()=>{ const z1=pick([1,2,0,3]), z2=pick([-5,-4,0,1,8,9]), dep=rnd(6,20)*60, ft=rnd(1,10)*60, arr=dep-z1*60+ft+z2*60;
   return [`An aircraft departs at ${hm(dep)} local time (UTC${z1>=0?'+':'−'}${Math.abs(z1)}). The flight time is ${ft/60} h. What is the local arrival time at the destination (UTC${z2>=0?'+':'−'}${Math.abs(z2)})?`,hm(arr),[hm(dep+ft),hm(arr+120),hm(dep-z1*60+ft)],`Departure in UTC: ${hm(dep)} − (${z1}) h = ${hm(dep-z1*60)}; + ${ft/60} h = ${hm(dep-z1*60+ft)} UTC; local destination = UTC ${z2>=0?'+':'−'} ${Math.abs(z2)} h = ${hm(arr)}.`]; });
 
+
+// DG apparent wander: Earth rate + transport wander
+add(/directional gyro is set to \d+°.*flies for \d+ minutes on a true track/i,()=>{
+  const lat=pick([30,45]), sn=lat===30?0.5:0.71, tn=lat===30?0.58:1, gs=pick([360,480,600]), min=pick([30,60,90,120]), west=Math.random()<0.5, trk=west?270:90;
+  const er=-15*sn, tw=(west?1:-1)*gs/60*tn, tot=(er+tw)*min/60, r=x=>Math.round(x*2)/2;
+  const fl=x=>{ const v=((r(trk+x)%360)+360)%360||360, i=Math.floor(v); return String(i).padStart(3,'0')+(v-i?'.5':'')+'°'; };
+  return [`A directional gyro is set to ${String(trk).padStart(3,'0')}°. The aircraft then flies for ${min} minutes on a true track of ${String(trk).padStart(3,'0')}° along the parallel of ${lat}°N at a groundspeed of ${gs} kt. Ignoring real wander, what does the gyro read at the end of the flight? (sin ${lat}° ≈ ${sn}, tan ${lat}° ≈ ${tn})`,
+    fl(tot),[fl(-tot),fl(er*min/60),fl((er-tw)*min/60)],
+    `Earth rate (NH) = −15 × ${sn} = ${f(Math.round(er*100)/100)}°/h. Transport wander = ${gs}/60 × ${tn} = ${f(Math.round(Math.abs(tw)*100)/100)}°/h, ${west?'westbound → +':'eastbound → −'}. Total ${f(Math.round((er+tw)*100)/100)}°/h × ${min}/60 h ≈ ${f(r(tot))}° → ${fl(tot)}.`]; });
+
 const keyOf=c=>String(c[1]);
 window.cardVariant=function(c){
   if(!c||!c[3]||c[5]) return null;                 // nur Multiple-Choice ohne eigene Frage-Grafik
