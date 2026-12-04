@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v208</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v209</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v208</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v209</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=208;
+const APP_VERSION=209;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3320,7 +3320,13 @@ function _theoryParas(ps){
   return out;
 }
 // v179: Theorie-Seite – alle Zusammenfassungen nach Fach/Thema filterbar, mit Grafiken aus den Karten
-let TH={q:'',f:'',fig:false,gal:false,st:''};
+let TH={q:'',f:'',fig:false,gal:false,st:'',open:[],y:0};
+// v209: Theorie-Ansicht merken (Filter, offene Abschnitte, Scroll-Position) – auch über Tab-Wechsel und Neustart
+try{ Object.assign(TH,JSON.parse(localStorage.getItem('cplThState')||'{}')); }catch(e){}
+function _thSave(){ try{ localStorage.setItem('cplThState',JSON.stringify(TH)); }catch(e){} }
+function _thOpen(i,open){ const a=new Set(TH.open||[]); open?a.add(i):a.delete(i); TH.open=[...a].slice(-40); _thSave(); }
+function _thSc(){ return document.getElementById('content')||document.scrollingElement||document.documentElement; }
+document.addEventListener('scroll',()=>{ if(S.tab!=='theory'||window._thRestoreY!=null) return; clearTimeout(window._thST); window._thST=setTimeout(()=>{ TH.y=_thSc().scrollTop; _thSave(); },150); },{passive:true,capture:true});
 function _thFigMap(){
   if(window._THFIG) return window._THFIG; const T=window.THEORY; const m={}, seen=new Set();
   const add=(i,svg)=>{ if(!svg) return; if(seen.has(svg)) return; seen.add(svg); (m[i]=m[i]||[]).push(svg); };
@@ -3330,6 +3336,7 @@ function _thFigMap(){
 }
 function _thSubj(s){ const st=ALL99.find(x=>x.id===s[0]); return st?st.f:''; }
 function renderTheoryPage(){
+  if(window._prevTab!=='theory') window._thRestoreY=TH.y||0;
   if(!window.THEORY){ _theoryLoad(()=>{ if(S.tab==='theory') render(); }); return '<div class="card">📘 Theorie wird geladen…</div>'; }
   const T=window.THEORY, FM=_thFigMap();
   const chips=[['','Alle'],...Object.entries(FN)].map(([k,v])=>`<button onclick="TH.f='${k}';thList()" class="${TH.f===k?'primary':''}" style="font-size:12px;padding:4px 10px">${k?k+' ':''}${loEsc(v)}</button>`).join('');
@@ -3390,16 +3397,20 @@ function thList(){
     let items=ids.flatMap(i=>(FM[i]||[]).map(svg=>({i,svg})));
     if(TH.q.trim()){ const ts=_thTerms(TH.q); const hit=o=>ts.every(f=>f(_svgTxt(o.svg).toLowerCase()))?1:0; items=items.map((o,k)=>({...o,k,h:hit(o)})).sort((a,b)=>(b.h-a.h)||a.k-b.k); }
     box.innerHTML=items.length?`<div class="thfigs">${items.map(o=>`<div class="thfig" style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px"><div style="font-size:11.5px;color:var(--text3);margin-bottom:5px;cursor:pointer" onclick="TH.gal=false;TH.q='${loEsc(T.s[o.i][1]).replace(/'/g,'')}';S.tab='theory';render()">${loEsc(FN[_thSubj(T.s[o.i])]||'')} · <b style="color:var(--text2)">${loEsc(T.s[o.i][1])}</b> ↗</div>${o.svg}</div>`).join('')}</div>`:'<div class="card" style="color:var(--text3)">Keine Grafiken für diese Auswahl.</div>';
+    _thSave(); if(window._thRestoreY!=null){ const y=window._thRestoreY, se=_thSc(); const go=()=>{se.scrollTop=y}; go(); setTimeout(go,80); setTimeout(()=>{go();window._thRestoreY=null},250); }
     return;
   }
   let h='', last=null; const auto=ids.length<=4;
   ids.forEach(i=>{ const s=T.s[i], f=_thSubj(s);
     if(!flat&&f!==last){ h+=`<div class="sec" style="margin:14px 0 6px">${loEsc(f+' '+(FN[f]||''))}</div>`; last=f; }
-    const nf=(FM[i]||[]).length;
-    h+=`<details class="thsec" data-i="${i}" ${auto?'open':''} ontoggle="if(this.open&&!this.dataset.done){this.dataset.done=1;this.querySelector('.thbody').innerHTML=thBody(${i})}"><summary>${flat?`<span style="font-size:11px;color:var(--text3)">${loEsc(FN[f]||f)} · </span>`:''}<b>${loEsc(s[1])}</b> <span style="font-size:11px;color:var(--text3)"><a href="#" title="nur diese Stage zeigen" onclick="event.preventDefault();event.stopPropagation();TH.st='${s[0]}';TH.q='';const q=document.getElementById('th-q');if(q)q.value='';thList()" style="color:var(--accent,#60a5fa);text-decoration:none">#${s[0]}</a> · ${loEsc(s[2]||'')}${nf?` · 🖼 ${nf}`:''}</span></summary><div class="thbody" style="padding:0 12px 10px;font-size:13px;line-height:1.55">${auto?thBody(i):''}</div></details>`;
+    const nf=(FM[i]||[]).length, op=(TH.open||[]).includes(i);
+    h+=`<details class="thsec" data-i="${i}" ${auto||op?'open':''} ${op?'data-done="1"':''} ontoggle="_thOpen(${i},this.open);if(this.open&&!this.dataset.done){this.dataset.done=1;this.querySelector('.thbody').innerHTML=thBody(${i})}"><summary>${flat?`<span style="font-size:11px;color:var(--text3)">${loEsc(FN[f]||f)} · </span>`:''}<b>${loEsc(s[1])}</b> <span style="font-size:11px;color:var(--text3)"><a href="#" title="nur diese Stage zeigen" onclick="event.preventDefault();event.stopPropagation();TH.st='${s[0]}';TH.q='';const q=document.getElementById('th-q');if(q)q.value='';thList()" style="color:var(--accent,#60a5fa);text-decoration:none">#${s[0]}</a> · ${loEsc(s[2]||'')}${nf?` · 🖼 ${nf}`:''}</span></summary><div class="thbody" style="padding:0 12px 10px;font-size:13px;line-height:1.55">${auto||op?thBody(i):''}</div></details>`;
   });
   box.innerHTML=h||'<div class="card" style="color:var(--text3)">Nichts gefunden.</div>';
   if(auto) box.querySelectorAll('details').forEach(d=>d.dataset.done=1);
+  _thSave();
+  if(window._thRestoreY!=null){ const y=window._thRestoreY; const se=_thSc();
+    const go=()=>{ se.scrollTop=y; }; go(); requestAnimationFrame(go); setTimeout(go,80); setTimeout(()=>{ go(); window._thRestoreY=null; },250); }
 }
 // v186: Grafik antippen → Vollbild-Zoom (v. a. fürs Handy)
 function figZoom(svg){
@@ -4099,7 +4110,7 @@ function _scrollRestore(snap){
 }
 function render(){
   const _keep=_lastRenderTab===S.tab?_scrollSnap():null;
-  _lastRenderTab=S.tab;
+  window._prevTab=_lastRenderTab; _lastRenderTab=S.tab;
   _render();
   if(_keep){ _scrollRestore(_keep); setTimeout(()=>_scrollRestore(_keep),0); setTimeout(()=>_scrollRestore(_keep),60); }
 }
