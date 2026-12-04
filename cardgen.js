@@ -130,8 +130,8 @@ add(/directional gyro is set to \d+°.*flies for \d+ minutes on a true track/i,(
     fl(tot),[fl(-tot),fl(er*min/60),fl((er-tw)*min/60)],
     `Earth rate (NH) = −15 × ${sn} = ${f(Math.round(er*100)/100)}°/h. Transport wander = ${gs}/60 × ${tn} = ${f(Math.round(Math.abs(tw)*100)/100)}°/h, ${west?'westbound → +':'eastbound → −'}. Total ${f(Math.round((er+tw)*100)/100)}°/h × ${min}/60 h ≈ ${f(r(tot))}° → ${fl(tot)}.`]; });
 
-add(/apparent topple rate of a gyro with a horizontal spin axis at latitude/i,()=>{ const [lat,cs]=pick([[0,1],[30,0.87],[60,0.5],[90,0]]), ok=`${f(15*cs)}°/h`;
-  const pool=[`${f(15*cs)}°/h`,'0°/h','7.5°/h','13°/h','15°/h','30°/h'].filter(v=>v!==ok);
+add(/apparent topple rate of a gyro with a horizontal spin axis at latitude/i,()=>{ const [lat,cs]=pick([[0,1],[30,0.87],[60,0.5],[90,0]]), ok=({0:'15',30:'13',60:'7.5',90:'0'})[lat]+'°/h';
+  const pool=['0°/h','7.5°/h','13°/h','15°/h','30°/h'].filter(v=>v!==ok);
   const w=[pool.find(v=>v===({0:'0°/h',30:'7.5°/h',60:'13°/h',90:'15°/h'})[lat]),...pool].filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);
   return [`What is the apparent topple rate of a gyro with a horizontal spin axis at latitude ${lat}°?`,ok,w,
     `Apparent topple = 15 × cos ${lat}° = 15 × ${cs} = ${ok} (drift would be 15 × sin lat).`]; });
