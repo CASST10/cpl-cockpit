@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v219</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v220</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v219</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v220</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=219;
+const APP_VERSION=220;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3716,6 +3716,8 @@ const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStar
 
 function startP(){
   if(P.tim) clearInterval(P.tim);
+  // v220: nie mit einem abgelaufenen Block (0 s) starten – sonst wird sofort 1 min gebucht
+  if(P.phase==='work'&&P.secs<=0&&!_flowCounting()&&P.pomoMode!=='xrep'){ if((P.block||0)>=(P.total||4)) P.block=0; P.secs=workSecs(); P.workElapsed=0; P.flowElapsed=0; }
   if(!P.sess||(P.block===0&&P.workElapsed===0&&P.phase==='work')){ P.sess=Date.now(); P.nlog=0; }
   P.run=true;
   P._lastTickAt=Date.now();
@@ -6348,7 +6350,10 @@ function aqStart(id){
   P.aq={id,scope};
   if((P.pomoMode||'stage')!=='stage'){ P.pomoMode='stage'; }
   S.activeId=id; P.userPick=id; S.tab='pomo';
-  if(!(P.run&&P.phase==='work')){ if(P.phase!=='work'){ P.phase='work'; P.secs=workSecs(); P.workElapsed=0; } startP(); }
+  if(!(P.run&&P.phase==='work')){
+    // v220: alter, abgelaufener Block (secs=0 oder alle Blöcke fertig) → frischen Block starten statt sofort 1 min zu buchen
+    if(P.phase!=='work'||P.secs<=0||(P.block||0)>=(P.total||4)){ if((P.block||0)>=(P.total||4)) P.block=0; P.phase='work'; P.secs=workSecs(); P.workElapsed=0; P.flowElapsed=0; }
+    startP(); }
   render(); try{ showPW(); }catch(e){}
 }
 function aqCancel(){ P.aq=null; render(); }
