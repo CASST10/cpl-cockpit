@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v221</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v222</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v221</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v222</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=221;
+const APP_VERSION=222;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3351,6 +3351,7 @@ function renderTheoryPage(){
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.fig?'checked':''} onchange="TH.fig=this.checked;thList()"> nur mit Grafiken</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${TH.gal?'checked':''} onchange="TH.gal=this.checked;thList()"> 🖼 Galerie-Ansicht</label>
       <select id="th-st" onchange="TH.st=this.value;thList()" style="font-size:12.5px;padding:4px 6px;max-width:240px"></select>
+      <button onclick="showPrivModal()" style="font-size:12px;padding:4px 9px">🔒 Private Unterlagen${Object.keys(PRIV.meta).length?' ('+Object.keys(PRIV.meta).length+')':''}</button>
       <span id="th-cnt" style="color:var(--text3);margin-left:auto"></span></div></div>
     <style>.thfig svg{max-width:100%!important;height:auto;cursor:zoom-in} .thbody>div:not(.thside){overflow:hidden} .thside{float:right;clear:right;width:min(380px,46%);margin:8px 0 8px 16px;display:flex;flex-direction:column;gap:8px} @media (max-width:700px){ .thside{float:none;width:100%;margin:8px 0} } .thfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0} .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
     <div id="th-list"></div>
@@ -3360,7 +3361,7 @@ function _svgTxt(svg){ return (svg.match(/<text[^>]*>[^<]*<\/text>/g)||[]).map(x
 function _thHay(i){
   window._THHAY=window._THHAY||{}; if(window._THHAY[i]!=null) return window._THHAY[i];
   const s=window.THEORY.s[i]; const fig=(_thFigMap()[i]||[]).map(_svgTxt).join(' ');
-  return window._THHAY[i]={t:s[1].toLowerCase(), all:(s[1]+' '+s[2]+' '+(s[3]||[]).join(' ')+' '+s[4].join(' ')+' '+fig).toLowerCase(), fig:fig.toLowerCase()};
+  return window._THHAY[i]={t:s[1].toLowerCase(), all:(s[1]+' '+s[2]+' '+(s[3]||[]).join(' ')+' '+s[4].join(' ')+' '+fig+' '+((PRIV.bySec||{})[i]||[]).map(x=>x.pages.map(n=>(PRIV.meta[x.subj].pages[n]||{}).t||'').join(' ')).join(' ')).toLowerCase(), fig:fig.toLowerCase()};
 }
 // v181: kurze Begriffe/Abkürzungen als ganzes Wort suchen (EAS ≠ „measured“) + ausgeschriebene Bedeutung mitsuchen
 const _ST_RE=/(?:^|\s)(?:#|stage\s*|st\.?\s*|s)(\d{1,3})(?=\s|$)/gi;
@@ -3440,6 +3441,67 @@ function figAbbrHTML(svg,ctx,sid){ // v203: Abkürzungen in einer Grafik, die im
   return out.length?`<div style="font-size:10.5px;color:var(--text3);margin:3px 2px 0;line-height:1.45">${out.map(r=>`<b style="color:var(--text2)">${r[0]}</b> = ${loEsc(r[1])}`).join(' · ')}</div>`:'';
 }
 function _thToks(t){ return new Set((String(t).replace(/<[^>]+>/g,' ').toLowerCase().match(/[a-z][a-z0-9]{3,}/g)||[]).filter(w=>!/^(with|from|that|this|than|then|when|more|less|into|also|only|each|over|under|above|below|between)$/.test(w))); }
+
+// ═══ v222: PRIVATE UNTERLAGEN – nur lokal auf diesem Gerät (IndexedDB), nie im Repo oder im Gist-Sync ═══
+const PRIV={meta:{}, ready:false};
+function _privDB(){ return new Promise((ok,no)=>{ const r=indexedDB.open('cplPriv',1); r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('meta'); d.createObjectStore('img'); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function _privTx(store,mode,fn){ const d=await _privDB(); return new Promise((ok,no)=>{ const tx=d.transaction(store,mode), st=tx.objectStore(store); let res; const rq=fn(st); if(rq) rq.onsuccess=()=>res=rq.result; tx.oncomplete=()=>ok(res); tx.onerror=()=>no(tx.error); }); }
+async function privLoad(){ try{ const d=await _privDB(); const all={}; await new Promise(ok=>{ const tx=d.transaction('meta'); const c=tx.objectStore('meta').openCursor(); c.onsuccess=()=>{ const cu=c.result; if(cu){ all[cu.key]=cu.value; cu.continue(); } else ok(); }; });
+  PRIV.meta=all; PRIV.ready=true; PRIV.bySec={}; Object.values(all).forEach(m=>Object.entries(m.map||{}).forEach(([i,pg])=>{ (PRIV.bySec[i]=PRIV.bySec[i]||[]).push({subj:m.subj,pages:pg}); }));
+  window._THHAY=null; if(S.tab==='theory'&&typeof thList==='function') thList(); }catch(e){ PRIV.ready=true; } }
+async function privImport(files){
+  const st=document.getElementById('priv-st');
+  for(const f of files){ try{ st.textContent='Lese '+f.name+' …'; const o=JSON.parse(await f.text()); if(!o||!o.subj||!o.pages) throw new Error('kein gültiges Paket');
+      st.textContent='Speichere '+o.subj+' …'; const d=await _privDB();
+      await new Promise((ok,no)=>{ const tx=d.transaction(['meta','img'],'readwrite'), im=tx.objectStore('img');
+        const meta={subj:o.subj,title:o.title||o.subj,map:o.map||{},pages:{},figs:[]};
+        Object.entries(o.pages).forEach(([n,pg])=>{ meta.pages[n]={t:pg.t||''}; if(pg.img) im.put(pg.img,o.subj+'|p|'+n); });
+        (o.figs||[]).forEach((g,k)=>{ meta.figs.push({page:g.page,id:g.id,cap:g.cap,k}); if(g.img) im.put(g.img,o.subj+'|f|'+k); });
+        tx.objectStore('meta').put(meta,o.subj); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); });
+    }catch(e){ alert(f.name+': '+e.message); } }
+  st.textContent='Fertig.'; await privLoad(); showPrivModal();
+}
+async function privDelete(subj){ if(!confirm('Private Unterlagen „'+subj+'“ von diesem Gerät löschen?')) return;
+  const d=await _privDB(); await new Promise(ok=>{ const tx=d.transaction(['meta','img'],'readwrite'); tx.objectStore('meta').delete(subj); const r=tx.objectStore('img').openCursor(); r.onsuccess=()=>{ const c=r.result; if(c){ if(String(c.key).startsWith(subj+'|')) c.delete(); c.continue(); } }; tx.oncomplete=ok; });
+  await privLoad(); showPrivModal(); }
+function showPrivModal(){
+  document.getElementById('priv-modal')?.remove();
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='priv-modal'; ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  const L=Object.values(PRIV.meta);
+  ov.innerHTML=`<div class="modal-box" style="max-width:480px"><div class="modal-title">🔒 Private Unterlagen</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Nur auf <b>diesem Gerät</b> gespeichert – nicht im Repo, nicht im Sync. Auf jedem Gerät einmal importieren.</div>
+    ${L.length?L.map(m=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><b style="flex:1">${loEsc(m.title)}</b><span style="font-size:11px;color:var(--text3)">${Object.keys(m.pages).length} S. · ${m.figs.length} Grafiken · ${Object.keys(m.map).length} Abschnitte</span><button style="font-size:11px" onclick="privDelete('${m.subj}')">🗑</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Noch nichts importiert.</div>'}
+    <label style="display:block;margin-top:12px"><span class="primary" style="display:inline-block;padding:7px 12px;border-radius:8px;background:var(--blue);color:#fff;cursor:pointer">📥 Paket(e) importieren (.json)</span><input type="file" accept=".json,application/json" multiple style="display:none" onchange="privImport([...this.files])"></label>
+    <div id="priv-st" style="font-size:11.5px;color:var(--text3);margin-top:6px"></div>
+    <div style="text-align:right;margin-top:10px"><button onclick="document.getElementById('priv-modal').remove()">Schliessen</button></div></div>`;
+  document.body.appendChild(ov);
+}
+function privSecHTML(i){
+  const L=(PRIV.bySec||{})[i]; if(!L||!L.length) return '';
+  return L.map(x=>{ const m=PRIV.meta[x.subj]; const pg=new Set(x.pages); const fg=m.figs.filter(g=>pg.has(g.page));
+    return `<details class="privbox" data-subj="${x.subj}" data-figs="${fg.map(g=>g.k).join(',')}" style="margin-top:12px;border:1px solid #3b2f5e;border-radius:8px;background:rgba(167,139,250,.06)" ontoggle="if(this.open)privFill(this)">
+      <summary style="padding:7px 10px;cursor:pointer;font-weight:700;color:#c4b5fd">🔒 ${loEsc(m.title)} (privat) · ${fg.length} Grafiken · ${x.pages.length} Seiten</summary>
+      <div style="padding:0 10px 10px"><div class="privfigs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px"></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text2)">Seiten: ${x.pages.map(n=>`<button style="font-size:11px;padding:2px 7px;margin:2px" onclick="privPage('${x.subj}',${n},[${x.pages}])">${n}</button>`).join('')}</div></div></details>`; }).join('');
+}
+async function privFill(el){ if(el.dataset.f) return; el.dataset.f=1; const subj=el.dataset.subj, m=PRIV.meta[subj], box=el.querySelector('.privfigs');
+  const ks=(el.dataset.figs||'').split(',').filter(Boolean).map(Number);
+  for(const k of ks){ const g=m.figs.find(x=>x.k===k); const src=await _privTx('img','readonly',st=>st.get(subj+'|f|'+k)); if(!src) continue;
+    const d=document.createElement('figure'); d.style.cssText='margin:0;background:#fff;border-radius:6px;overflow:hidden;cursor:zoom-in';
+    d.innerHTML=`<img src="${src}" style="width:100%;display:block"><figcaption style="font-size:10.5px;color:#334;padding:3px 6px">Fig. ${loEsc(g.id)} ${loEsc(g.cap||'')} · S. ${g.page}</figcaption>`;
+    d.onclick=()=>privPage(subj,g.page,null); box.appendChild(d); } }
+async function privPage(subj,n,list){
+  document.getElementById('priv-page')?.remove(); const src=await _privTx('img','readonly',st=>st.get(subj+'|p|'+n)); if(!src) return;
+  const pages=list||Object.keys(PRIV.meta[subj].pages).map(Number).sort((a,b)=>a-b); const ix=pages.indexOf(n);
+  const ov=document.createElement('div'); ov.id='priv-page'; ov.style.cssText='position:fixed;inset:0;z-index:10011;background:#05070d;display:flex;flex-direction:column';
+  ov.innerHTML=`<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;color:#cbd5e1;font-size:13px"><span style="flex:1">🔒 ${loEsc(PRIV.meta[subj].title)} · Seite ${n}</span>
+    <button ${ix>0?'':'disabled'} onclick="privPage('${subj}',${pages[ix-1]},${list?'['+pages+']':'null'})">◀</button><button ${ix>=0&&ix<pages.length-1?'':'disabled'} onclick="privPage('${subj}',${pages[ix+1]},${list?'['+pages+']':'null'})">▶</button>
+    <button onclick="document.getElementById('priv-page').remove()">✕</button></div>
+    <div style="flex:1;overflow:auto;text-align:center;padding:6px"><img src="${src}" style="max-width:min(100%,900px);background:#fff"></div>`;
+  document.body.appendChild(ov);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('priv-page')?.remove(); });
+setTimeout(privLoad,300);
 function thBody(i){
   const T=window.THEORY, s=T.s[i], figs=_thFigMap()[i]||[];
   window._thSid=s[0]; window._thSeen=new Set();
@@ -3453,7 +3515,7 @@ function thBody(i){
   const fig=g=>`<div class="thfig">${g}${figAbbrHTML(g,ctx,s[0])}</div>`;
   const body=out.map((h,j)=>at[j]?`<div class="thside">${at[j].map(fig).join('')}</div>${h}`:h).join('')+'<div style="clear:both"></div>';
   const ab=cardAbbrHTML(s[4].join(' ')+' '+s[1],'',s[0],'');
-  return body+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'');
+  return body+privSecHTML(i)+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'');
 }
 function showTheory(k){
   if(!MR||!MR.cards||!MR.cards[k]) return; const o=MR.cards[k];
