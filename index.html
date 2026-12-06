@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v242</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v243</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v242</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v243</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=242;
+const APP_VERSION=243;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3295,6 +3295,9 @@ function _thList(parts,col){
 function _theoryParas(ps){
   const out=[]; const skip=/^(Abbr\.|Meaning|Term|Definition|Item|Content|Value|Example|Examples)$/;
   for(let i=0;i<ps.length;i++){ let p=ps[i]; if(skip.test(p)) continue;
+    // v243: echte Tabellen  "⊞ Kopf1 | Kopf2 ;; Zelle | Zelle ;; …"
+    if(p.startsWith('⊞ ')){ const rows=p.slice(2).split(' ;; ').map(r=>r.split(' | ')); const hd=rows.shift();
+      out.push(`<div style="overflow-x:auto;margin:8px 0;border:1px solid var(--border);border-radius:8px"><table style="border-collapse:collapse;width:100%;font-size:.95em"><thead><tr>${hd.map(h=>`<th style="text-align:left;padding:6px 8px;background:rgba(96,165,250,.12);color:#93c5fd;border-bottom:1px solid var(--border);white-space:nowrap">${loEsc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,k)=>`<tr style="${k%2?'background:rgba(148,163,184,.05)':''}">${r.map((c,j)=>`<td style="padding:5px 8px;border-top:1px solid var(--border);vertical-align:top;${j===0?'font-weight:600;color:#fbbf24;'+(c.length<=14?'white-space:nowrap;':''):''}">${_thHL(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); continue; }
     // Tabellenzeile: kurzer Begriff + Erklärung
     if(p.length<=18&&!/[.:;]$/.test(p)&&ps[i+1]&&ps[i+1].length>p.length){
       out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
