@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v255</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v256</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v255</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v256</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=255;
+const APP_VERSION=256;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5571,11 +5571,11 @@ function getRepStatus(stageId){
   });
   return out;
 }
-function recordRep(stageId,iv,score,mins){
+function recordRep(stageId,iv,score,mins,dk){
   if(!S.repLog) S.repLog={};
   if(!S.repLog[stageId]) S.repLog[stageId]=[];
   const rp=getRepStatus(stageId).find(x=>x.iv===iv)||{};
-  const tk=_keyOf(new Date());
+  const tk=(dk&&/^\d{4}-\d{2}-\d{2}$/.test(dk)&&dk<=_keyOf(new Date()))?dk:_keyOf(new Date());
   S.repLog[stageId].push({date:tk,iv,score:(score==null||isNaN(score))?null:Math.max(0,Math.min(100,Math.round(score))),kind:rp.final?'final':rp.kind||'stage',t:Date.now()});
   if(score==null||isNaN(score)||score>=REP_PASS){
     if(!S.repDates) S.repDates={};
@@ -5584,7 +5584,7 @@ function recordRep(stageId,iv,score,mins){
   }
   if(mins>0){
     const st=ALL99.find(x=>x.id===stageId);
-    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.round(score)+'%)':''}`,stageId,mins,'rep');
+    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.round(score)+'%)':''}`,stageId,mins,'rep',_dsOf(_fromKey(tk)));
     return; // _addTypedBlock speichert & rendert
   }
   saveState(); render();
@@ -5619,6 +5619,11 @@ function showRepScore(stageId, iv, opts){
       <span style="font-size:13px">ATPL_Q-Ergebnis</span>
       <input type="number" id="rs-score" min="0" max="100" step="1" placeholder="%" style="width:80px;padding:6px;font-size:16px;text-align:center"> <span>%</span>
     </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px">
+      <span>Gemacht am</span>
+      <input type="date" id="rs-date" value="${_keyOf(new Date())}" max="${_keyOf(new Date())}" style="padding:5px">
+      <span style="font-size:11px;color:var(--text3)">(für Nachträge ändern)</span>
+    </div>
     <div style="display:${opts.afterTimer?'none':'flex'};align-items:center;gap:8px;font-size:12px;color:var(--text2);margin-bottom:6px">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rs-book" ${defMins>0&&!opts.afterTimer?'checked':''}> Lernzeit buchen</label>
       <input type="number" id="rs-mins" value="${defMins||45}" min="5" max="180" step="5" style="width:60px;padding:4px"> min
@@ -5642,8 +5647,9 @@ function saveRepScore(stageId,iv,noScore){
   const sc=noScore?null:parseFloat(document.getElementById('rs-score')?.value);
   if(!noScore&&(sc==null||isNaN(sc))){ const el=document.getElementById('rs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const mins=document.getElementById('rs-book')?.checked?(parseInt(document.getElementById('rs-mins')?.value)||0):0;
+  const dk=document.getElementById('rs-date')?.value||null;
   document.getElementById('rep-score-modal')?.remove();
-  recordRep(stageId,iv,sc,mins);
+  recordRep(stageId,iv,sc,mins,dk);
 }
 function weakStages(){
   return ALL99.filter(x=>isDone(x.id)).map(x=>({s:x,score:lastRepScore(x.id)})).filter(o=>o.score!=null&&o.score<REP_PASS).sort((a,b)=>a.score-b.score);
@@ -6724,9 +6730,9 @@ function addRepBlock(sid){
   const s=ALL99.find(s=>s.id===sid);
   _addTypedBlock('REP: '+(s?s.t:'Stage'),sid,45,'rep');
 }
-function _addTypedBlock(label,sid,mins,type){
+function _addTypedBlock(label,sid,mins,type,dateStr){
   const h2=r(mins/60);
-  const blk={id:Date.now(),date:todayStr(),stageId:sid||null,label,mins,hours:h2,done:false,type,
+  const blk={id:Date.now(),date:dateStr||todayStr(),stageId:sid||null,label,mins,hours:h2,done:false,type,
     ts:new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})};
   if(!S.dayBlocks)S.dayBlocks=[];
   S.dayBlocks.unshift(blk);
@@ -8530,9 +8536,10 @@ function renderRep(){
       <span style="flex:1;font-size:13px;font-weight:600">#${s.id} ${s.t}</span>
       <button onclick="S.activeId=${s.id};S.tab='pomo';render()" style="font-size:11px;padding:2px 8px">⏱</button>
     </div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">`;
+    const _nextOpen=reps.find(r=>r.status!=='done');
     reps.forEach(rp=>{
       const L=repKindLabel(rp)+(rp.retry?' Wdh.':'');
-      if(rp.status==='pending'){h+=`<span class="rep-badge" style="background:var(--bg3);color:var(--text3);border:1px solid var(--border)">${L} (${rp.due.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'})})</span>`;return;}
+      if(rp.status==='pending'){const _c=rp===_nextOpen; h+=`<span class="rep-badge" ${_c?`onclick="markRepDone(${s.id},${rp.iv},event)" title="Schon gemacht? Score nachtragen"`:''} style="background:var(--bg3);color:var(--text3);border:1px solid ${_c?'#1f5a4f':'var(--border)'};${_c?'cursor:pointer':''}">${L} (${rp.due.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'})})${_c?' ✎':''}</span>`;return;}
       const _rod=repOfTheDay(); const _isRod=_rod&&_rod.s.id===s.id&&rp.status!=='done';
       const cls=_isRod?'rep-today':{today:'rep-soon',due:'rep-soon',soon:'rep-soon',done:'rep-done'}[rp.status];
       const lbl=_isRod?`🎯 ${L} — Rep des Tages`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}`}[rp.status];
