@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v350</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v351</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v350</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v351</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=350;
+const APP_VERSION=351;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6193,6 +6193,12 @@ function _pickCards(onlyId,n){
       best=ids.sort((a,b)=>w(a)-w(b))[0]; }
     pool=pool.filter(o=>o.id===best);
   }
+  // v351: erst ALLE fälligen Wiederholungen: fehlen in der Haupt-Stage welche, mit fälligen Karten aus dem gleichen Fach, dann aus anderen Stages auffüllen – neue Karten nur, wenn nichts mehr fällig ist
+  if(!onlyId){ const all=_cardPool(0).filter(o=>!o.isNew&&o.over>=0); const main=pool[0]?pool[0].id:0;
+    const mainDue=all.filter(o=>o.id===main);
+    if(mainDue.length<n&&all.length>mainDue.length){ const subj=_abSubj(main);
+      const rest=all.filter(o=>o.id!==main).sort((a,b)=>((_abSubj(b.id)===subj)-(_abSubj(a.id)===subj))||(prio(b)-prio(a)));
+      return mainDue.sort((a,b)=>prio(b)-prio(a)).concat(rest).slice(0,n); } }
   const due=pool.filter(o=>o.over>=0).sort((a,b)=>prio(b)-prio(a));
   const picked=[]; let newN=0;
   for(const o of due){ if(picked.length>=n) break; if(o.isNew&&newN>=5) continue; if(o.isNew) newN++; picked.push(o); }
@@ -6206,7 +6212,7 @@ function startMicroRep(stageId){
   if(sel.length>=3){
     const cnt={}; sel.forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
     const main=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-    MR={id:main,mixed:false,cur:!isDone(main),keys:sel.map(o=>o.k),cards:Object.fromEntries(sel.map(o=>[o.k,o])),show:{},ans:{},act:0,t0:Date.now()};
+    MR={id:main,mixed:Object.keys(cnt).length>1,cur:!isDone(main),keys:sel.map(o=>o.k),cards:Object.fromEntries(sel.map(o=>[o.k,o])),show:{},ans:{},act:0,t0:Date.now()};
     renderMicroRep(); return;
   }
   let id=stageId;
