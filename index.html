@@ -508,11 +508,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v282</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v283</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v282</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v283</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2308,7 +2308,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=282;
+const APP_VERSION=283;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3156,8 +3156,8 @@ function vidBoxHTML(id){
 function _stThSecs(id){
   const T=window.THEORY, d=STAGE_LOS[id], st=ALL99.find(x=>x.id===id);
   const ok=i=>{ const s=T.s[i]; return s&&s[1]&&s[4]&&s[4].length; };
-  const pre=i=>{ const s=T.s[i]; const p=(s[3]||[]).slice(); if(!p.length&&s[2]){ const m=String(s[2]).match(/^\d{3}(?:\.\d{2})+/); if(m) p.push(m[0]); } return p.filter(x=>x.split('.').length>=3); };
   const own=(T.st[id]||[]).filter(ok);
+  const pre=i=>{ const s=T.s[i]; const p=(s[3]||[]).slice(); if(!p.length&&s[2]){ const m=String(s[2]).match(/^\d{3}(?:\.\d{2})+/); if(m) p.push(m[0]); } return p.filter(x=>x.split('.').length>=3||own.includes(i)); };
   const groups=(d&&d.g||[]).map(g=>({code:g[0],title:g[1],secs:[],also:[]}));
   const used=new Set();
   const match=(i,code)=>pre(i).some(p=>code.startsWith(p)||p.startsWith(code));
@@ -3168,7 +3168,8 @@ function _stThSecs(id){
   const extra=own.filter(i=>!used.has(i));
   return {groups,extra};
 }
-function showStageTheory(id){
+function showStageTheory(id,mode){
+  mode=mode||window._stThMode||'topic'; window._stThMode=mode;
   if(!window.THEORY){ _theoryLoad(()=>showStageTheory(id)); loFlash&&loFlash('📘 Theorie wird geladen…'); return; }
   document.getElementById('stth-modal')?.remove();
   const T=window.THEORY, st=ALL99.find(x=>x.id===id)||{t:''}, {groups,extra}=_stThSecs(id), FM=_thFigMap();
@@ -3178,20 +3179,31 @@ function showStageTheory(id){
   // Lernziele ohne eigenen Abschnitt, die schon im vorigen Abschnitt stehen, werden mit dessen Überschrift zusammengefasst
   const blocks=[]; groups.forEach(g=>{ const prev=blocks[blocks.length-1];
     if(!g.secs.length&&g.also.length&&prev&&prev.secs.length&&g.also.every(i=>blocks.some(B=>B.secs.includes(i)))) prev.heads.push(g); else blocks.push({heads:[g],secs:g.secs,also:g.also}); });
+  if(mode==='topic'){
+    // Themen-Ansicht: alle Abschnitte der Stage als fortlaufende Kapitel, die Lernziele nur als kleine Kennzeichnung
+    const order=[]; blocks.forEach(B=>B.secs.forEach(i=>{ if(!order.includes(i)) order.push(i); })); extra.forEach(i=>{ if(!order.includes(i)) order.push(i); });
+    const losOf=i=>blocks.filter(B=>B.secs.includes(i)).flatMap(B=>B.heads.map(g=>g.code));
+    order.forEach((i,k)=>{ const L=losOf(i);
+      h+=`<div style="display:flex;gap:8px;align-items:baseline;margin:16px 0 4px;font-size:12px;color:var(--text3)"><span style="font-weight:700;color:var(--accent,#60a5fa)">${k+1}.</span><span>${L.length?'Lernziele '+L.map(loEsc).join(' · '):''}</span></div>`;
+      h+=sec(i,k<3); });
+    const miss=groups.filter(g=>!g.secs.length&&!g.also.length);
+    if(miss.length) h+=`<div style="margin:16px 0 4px;font-size:12px;color:var(--text3)">Noch ohne Zusammenfassung: ${miss.map(g=>loEsc(g.code+' '+g.title)).join(' · ')}</div>`;
+    if(!order.length) h='<div style="color:var(--text3);padding:20px">Für diese Stage gibt es noch keine Theorie.</div>';
+  } else
   blocks.forEach(B=>{
     h+=`<div style="display:block;margin:18px 0 6px;padding:6px 10px;border-left:3px solid var(--accent,#60a5fa);background:var(--bg3);border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);line-height:1.6">${B.heads.map(hd).join('<br>')}</div>`;
     if(B.secs.length){ B.secs.forEach(i=>{ h+=sec(i,n<3); n++; }); }
     else if(B.also.length){ h+=`<div style="font-size:12px;color:var(--text3);margin:0 0 6px 4px">↑ behandelt in: ${B.also.map(i=>'<i>'+loEsc(T.s[i][1])+'</i>').join(', ')}</div>`; }
     else { h+=`<div style="font-size:12px;color:var(--text3);margin:0 0 6px 4px">Noch keine Zusammenfassung zu diesem Lernziel.</div>`; }
   });
-  if(extra.length){ h+=`<div style="display:block;margin:18px 0 6px;padding:6px 10px;border-left:3px solid var(--text3);background:var(--bg3);border-radius:6px;font-size:12.5px;font-weight:600">Weitere Theorie dieser Stage</div>`; extra.forEach(i=>{ h+=sec(i,n<3); n++; }); }
+  if(mode!=='topic'&&extra.length){ h+=`<div style="display:block;margin:18px 0 6px;padding:6px 10px;border-left:3px solid var(--text3);background:var(--bg3);border-radius:6px;font-size:12.5px;font-weight:600">Weitere Theorie dieser Stage</div>`; extra.forEach(i=>{ h+=sec(i,n<3); n++; }); }
   if(!groups.length&&!extra.length) h='<div style="color:var(--text3);padding:20px">Für diese Stage gibt es noch keine Theorie.</div>';
   const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='stth-modal'; ov.style.zIndex='10002'; ov.style.alignItems='stretch';
   ov.innerHTML=`<div class="modal-box" style="max-width:860px;width:100%;max-height:94vh;display:flex;flex-direction:column;padding:12px">
     <style>.thfig svg{max-width:100%!important;height:auto;cursor:zoom-in} .thbody>div:not(.thside){overflow:hidden} .thside{float:right;clear:right;width:min(380px,46%);margin:8px 0 8px 16px;display:flex;flex-direction:column;gap:8px} @media (max-width:700px){ .thside{float:none;width:100%;margin:8px 0} } .thsec>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px} .thsec>summary::-webkit-details-marker{display:none} .thsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}</style>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-      <div style="margin:0;flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.3">📘 #${id} ${loEsc(st.t)}<div style="font-size:11px;color:var(--text3);font-weight:400">Theorie nach Lernzielen</div></div>
-      <button onclick="document.querySelectorAll('#stth-body details').forEach(d=>d.open=true)" style="font-size:12px;padding:4px 8px">⇣ Alle</button>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+      <div style="margin:0;flex:1 1 220px;min-width:0;font-size:15px;font-weight:700;line-height:1.3">📘 #${id} ${loEsc(st.t)}<div style="font-size:11px;color:var(--text3);font-weight:400">Theorie ${mode==='topic'?'nach Themen':'nach Lernzielen'}</div></div>
+      <button onclick="showStageTheory(${id},'${mode==='topic'?'lo':'topic'}')" style="font-size:12px;padding:4px 8px" title="Gliederung wechseln">${mode==='topic'?'🎯 nach Lernzielen':'📑 nach Themen'}</button><button onclick="document.querySelectorAll('#stth-body details').forEach(d=>d.open=true)" style="font-size:12px;padding:4px 8px">⇣ Alle</button>
       <button onclick="document.getElementById('stth-modal').remove()" style="font-size:12px;padding:4px 10px">✕</button>
     </div>
     <div id="stth-body" style="overflow:auto;flex:1;-webkit-overflow-scrolling:touch">${h}</div>
