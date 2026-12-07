@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v349</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v350</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v349</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v350</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=349;
+const APP_VERSION=350;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5875,7 +5875,7 @@ function cardAnsHTML(t){
   const hl=x=>loEsc(x)
     .replace(/(^|[\s(≥≤<>~±])(\d[\d\s.,]*\d|\d)(\s?(?:%|°C|°|ft|NM|kt|kg|hPa|mb|min|h|s|km|m|l|mSv|G|×))?(?=[\s,;.)\/]|$)/g,(m,a,n,u)=>`${a}<b style="color:#93c5fd">${n}${u||''}</b>`)
     .replace(/^([^:]{2,40}):\s/,'<b>$1:</b> ');
-  let parts=String(t).split(/\s\/\s(?=[A-Z][a-z]|[A-Z]{2,}\b)|\s·\s|(?<!\b(?:e\.g|i\.e|approx|max|min|vs|ca|Cat|No|Fig|incl|esp|resp)\.)(?<=[.;])\s+(?=[A-Z0-9„"(])/).map(x=>x.trim().replace(/[;]$/,'')).filter(x=>x.length>1);
+  let parts=String(t).split(/\s\/\s(?=[A-Z][a-z]|[A-Z]{2,}\b)|\s·\s|(?<!\b(?:e\.g|i\.e|approx|max|min|vs|ca|Cat|No|Fig|incl|esp|resp|Art|Arts|Para|Reg|Doc|Vol|Nr|Pt|Sect|Ch|Annex|Ref|Rev|Amdt|St)\.)(?<=[.;])\s+(?=[A-Z0-9„"(])/).map(x=>x.trim().replace(/[;]$/,'')).filter(x=>x.length>1);
   if(parts.length===1){ const p2=String(t).split(/;\s+/); if(p2.length>1) parts=p2; }
   if(parts.length<=1) return `<div>${hl(t)}</div>`;
   return `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">${parts.map(p=>`<li>${hl(p)}</li>`).join('')}</ul>`;
