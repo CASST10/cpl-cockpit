@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v346</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v347</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v346</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v347</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=346;
+const APP_VERSION=347;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4614,6 +4614,7 @@ function achievementsHTML(){
       ${tile('✅',A.stagesDone.length,'Stages fertig','var(--green)',A.stagesDone.length?A.stagesDone.map(i=>'#'+i).join(' '):'')}
       ${tile('🎯',A.lo,'Lernziele abgehakt','#2DD4BF',Object.keys(A.loByStage).length?Object.keys(A.loByStage).length+' Stage'+(Object.keys(A.loByStage).length>1?'s':''):'')}
       ${tile('🍅',A.focus,'Fokus-Blöcke','#F87171','')}
+      ${(()=>{ const C=cardDayStats(tk); return C.cards?tile('⚡',C.cards,'Karten geübt',C.pct>=80?'var(--green)':C.pct>=60?'#facc15':'var(--red)',`${C.pct} % sicher · ${C.no} falsch`):''; })()}
       ${A.reps?tile('🔁',A.reps,'Repetitionen','var(--green)',''):''}
       ${A.lhga?tile('🏫',A.lhga,'LHGA-Aufgaben','#A78BFA',''):''}
       ${(A.notes+A.wf)?tile('✍️',A.notes+A.wf,'Notizen & Schritte','var(--text)',''):''}
@@ -6148,6 +6149,11 @@ function _cardPool(onlyId){
   });
   return out;
 }
+// v347: Karten-Statistik eines Tages aus dem Wiederholungsprotokoll (jede Karte zählt einmal, letzte Bewertung)
+function cardDayStats(tk){ const d0=_fromKey(tk).getTime(), d1=d0+86400000; const last={}, tot={s:0,h:0,n:0};
+  (S.cardLog||[]).forEach(e=>{ const a=e.split('|'); const t=+a[0]; if(!(t>=d0&&t<d1)) return; const k=a[1]+'|'+a[2], v=a[3]; last[k]=v; tot[v]=(tot[v]||0)+1; });
+  const c={s:0,h:0,n:0}; Object.values(last).forEach(v=>c[v]=(c[v]||0)+1); const n=c.s+c.h+c.n;
+  return {cards:n, answers:tot.s+tot.h+tot.n, sure:c.s, shaky:c.h, no:c.n, pct:n?Math.round(c.s/n*100):0}; }
 function cardsDueCount(){ return _cardPool(0).filter(o=>!o.isNew&&o.over>=0).length; }
 function cardsNewCount(){ return _cardPool(0).filter(o=>o.isNew&&o.over>=0).length; }
 // v117: Karten fürs aktuelle (noch nicht abgeschlossene) Stage — Pomodoro-Stage, sonst das nächste offene Stage mit Karten
@@ -6378,15 +6384,18 @@ function todayPlanHTML(withStats){
   const r3=next?row(A.stagesDone.length>0&&!next,'📚','Neuer Stoff',`<b>#${next.id} ${next.t}</b>${nextH>0?` · heute schon ${nextH}h`:''}`,
       `<button class="primary" style="${btn};font-weight:700" onclick="quickStart()">▶ Jetzt starten</button>
        ${STAGE_NLM[next.id]?`<button style="${btn}" onclick="copyNLM(${next.id})">📋 NotebookLM</button>`:''}`):row(true,'📚','Neuer Stoff','Alle 99 Stages fertig! 🎉','');
-  const cdue=cardsDueCount(), cnew=cardsNewCount();
-  const nDone=(repDone||!rod?1:0)+((festAll.length&&!festOpen.length)||!festAll.length?1:0);
+  const cdue=cardsDueCount(), cnew=cardsNewCount(), CS=cardDayStats(tk);
+  const nDone=(repDone||!rod?1:0)+((festAll.length&&!festOpen.length)||!festAll.length?1:0)+(CS.cards>0&&cdue===0?1:0);
   const stat=(v,l,c)=>`<div class="dtp-stat"><div style="color:${c}">${v}</div><span>${l}</span></div>`;
   return `<div class="card" style="margin-bottom:14px;border-color:#2c3a66">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
       <div style="font-size:14px;font-weight:700;flex:1">☀ Heute auf dem Plan</div>
-      <span style="font-size:11px;color:${nDone>=2?'var(--green)':'var(--text3)'}">Wiederholung: ${nDone}/2 erledigt</span>
+      <span style="font-size:11px;color:${nDone>=3?'var(--green)':'var(--text3)'}">Wiederholung: ${nDone}/3 erledigt</span>
     </div>
-    ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); return row(false,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt · ideal zum Festigen im Zug`,`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount())?row(false,'⚡','Karteikarten',cdue?`<b>${cdue}</b> Wiederholungen heute fällig (nach Vergessenskurve) · 5 Karten ≈ 3 Minuten`:`Keine Wiederholung fällig · ${cnew} neue Karten verfügbar`,`<button class="primary" style="${btn}" onclick="startMicroRep()">⚡ Mikro-Rep starten</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}`):''}${r3}
+    ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); const ok=q.n&&q.seen>=q.n&&q.due===0; return row(ok,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt${q.due?` · <b>${q.due}</b> davon heute fällig`:''}${ok?' · alle Karten erledigt':' · ideal zum Festigen im Zug'}`,ok?`<button style="${btn}" onclick="startCurrentStageCards()">📖 Nochmals üben</button>`:`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount()||CS.cards)?(()=>{ const ok=CS.cards>0&&cdue===0; const tot=CS.cards+cdue; const pb=tot?`<div style="height:5px;background:#2a2f45;border-radius:3px;margin-top:6px;overflow:hidden;max-width:320px"><div style="height:100%;width:${Math.round(CS.cards/tot*100)}%;background:${ok?'var(--green)':'var(--blue)'}"></div></div>`:'';
+      const st=CS.cards?`<div style="margin-top:4px">Heute: <b>${CS.cards}</b> Karte${CS.cards>1?'n':''} · ✅ ${CS.sure} sicher · 〰️ ${CS.shaky} geraten · ❌ ${CS.no} falsch · <b style="color:${CS.pct>=80?'var(--green)':CS.pct>=60?'#facc15':'var(--red)'}">${CS.pct} %</b> sicher</div>`:'';
+      return row(ok,'⚡','Karteikarten',(cdue?`<b>${cdue}</b> Wiederholung${cdue>1?'en':''} noch fällig (nach Vergessenskurve) · 5 Karten ≈ 3 Minuten`:CS.cards?'Alle fälligen Wiederholungen erledigt 🎉'+(cnew?` · ${cnew} neue Karten verfügbar`:''):`Keine Wiederholung fällig · ${cnew} neue Karten verfügbar`)+st+pb,
+      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}`); })():''}${r3}
     ${withStats?`<div class="dtp-row" style="border-top:1px solid #2a2f45;padding-top:10px;margin-top:2px">
       <span class="card-label" style="margin:0">Heute</span>
       ${stat(A.learnH+'h','Lernzeit','var(--blue)')}${stat(A.stagesDone.length,'Stages fertig','var(--green)')}${stat(A.lo,'Lernziele','#2DD4BF')}${stat(A.focus,'Fokus-Blöcke','#F87171')}
