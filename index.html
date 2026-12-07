@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v345</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v346</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v345</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v346</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=345;
+const APP_VERSION=346;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3062,7 +3062,7 @@ function toggleLO(id,key,on){
 }
 // v94: Kürzel in Lernziel-Texten mit Erklärung (Tooltip am Laptop, Liste darunter für Handy/iPad)
 // v119: Abkürzungen kontextabhängig (Fach des Stages) – mehrdeutige Kürzel zeigen nur die passende Bedeutung
-const ABBR_CTX={
+const ABBR_CTX={PA:{'032':'power available','081':'power available'},
  TL:{'031':'traffic load','033':'traffic load'},
  AR:{'081':'aspect ratio','021':'aspect ratio','032':'aspect ratio'},
  MCP:{'021':'maximum continuous power'},
@@ -3098,7 +3098,6 @@ function _abSubj(id){ const st=ALL99.find(x=>x.id==id); return st?st.f:''; }
 function _abGet(m,subj){
   const G=window.ABBR||{};
   const one=t=>(ABBR_CTX[t]||{})[subj]||G[t]||'';
-  if(m==='EASA') return null;
   if(one(m)) return [m,one(m)];
   if(m.length>3&&m.endsWith('s')&&one(m.slice(0,-1))) return [m.slice(0,-1),one(m.slice(0,-1))];
   return null;
@@ -5908,12 +5907,26 @@ function _symsIn(text,subj){
     f.replace(/(^|[^A-Za-z0-9_])((?:C[LDm](?:max|i)?)|AR|[A-Za-zρσγαφωλØ])(?![A-Za-z])/g,(_m,_p,t,off,str)=>{ const pre=str.slice(0,off+_p.length); const OPS=/[=×·\/²³√∝+−*^½₀-₉]/, bf=pre.slice(0,-_p.length||undefined).trimEnd().slice(-1)||pre.trimEnd().slice(-1), af=str.slice(off+_m.length).trimStart().charAt(0); if(!(OPS.test(_p)||OPS.test(bf)||OPS.test(af))) return _m; const aft=str.slice(off+_m.length); if(/^\s*=\s*(?!(?:tan|cos|sin|log|sqrt)\b)[A-Za-z][A-Za-z-]+/.test(aft)||/^\/[A-Za-z]\s*=\s*[A-Za-z]{3,}/.test(aft)&&!/^\s*=\s*(?:C[LD]|AR)\b/.test(aft)) return _m; if(bf==='/'&&af==='/') return _m; if(/[°Δ-]$/.test(pre)||af==='-') return _m; if(t==='T'&&(bf==='√'||/^\(K\)/.test(aft.trimStart()))){ if(!seen.has('T')){ seen.add('T'); out.push(['T','absolute temperature (kelvin)']); } return _m; } if(/[\d⁰-⁹¹²³][\d.,]*\s*$/.test(pre)||/[A-Za-z°]\/$/.test(pre)||(_SYM_EL.has(subj)&&(t==='V'||t==='W'))) return _m; const r=_symMean(t,subj); if(r&&!seen.has(t)){ seen.add(t); out.push([t,r]); } return _m; }); return f; });
   return out;
 }
+// v346: einzelne Formelzeichen auch im Fliesstext erkennen („p and T rise“, „ρ falls“, „TAS ↑, M ↑“)
+const _SYM_LONE=/(^|[\s(,;/])([pTρVWLDMnqαβγφσ])(?=$|[\s,;)↑↓/])/g, _SYM_VERB=/^(rise|rises|rising|fall|falls|falling|increase|increases|increasing|decrease|decreases|decreasing|stays|remains|constant|unchanged|↑|↓)$/i;
+function _symsLone(text,subj,seen){ const out=[]; const s=String(text).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g,' ');
+  const lone=w=>/^[pTρVWLDMnqαβγφσ]$/.test(w);
+  s.replace(_SYM_LONE,(m,pre,t,off)=>{ if(seen.has(t)) return m; if(_SYM_EL.has(subj)&&(t==='V'||t==='W')) return m;
+    const bw=s.slice(0,off+pre.length).trim().split(/\s+/), aw=s.slice(off+m.length).trim().split(/[\s,;)]+/);
+    const b1=(bw[bw.length-1]||'').replace(/[,;]$/,''), b2=(bw[bw.length-2]||'').replace(/[,;]$/,''), a1=aw[0]||'', a2=aw[1]||'';
+    if(/\d°?$/.test(b1)) return m;
+    const ok=/^[ραβγφσ]$/.test(t)||_SYM_VERB.test(a1)||/^[↑↓]/.test(a1)||((a1==='and'||a1==='or')&&lone(a2))||((b1==='and'||b1==='or'||pre.trim()===',')&&lone(b2.replace(/[,;]$/,''))&&(_SYM_VERB.test(a1)||/^[↑↓]/.test(a1)))||(/^[α]$/.test(t)&&/^(increase|increases|rises|=|at)$/i.test(a1));
+    if(!ok) return m;
+    let r=_symMean(t,subj); if(t==='T'&&/temperature/i.test(s)) r='temperature'; if(t==='p'&&/pressure/i.test(s)) r='static pressure';
+    if(r){ seen.add(t); out.push([t,r]); } return m; });
+  return out; }
 function cardAbbrHTML(q,a,sid,extra){
   const subj=_abSubj(sid); const seen=new Set(), out=[], out2=[];
   (String(q)+' '+String(a)).replace(_AB_RE,m=>{ const r=_abGet(m,subj); if(r&&!seen.has(r[0])){ seen.add(r[0]); out.push(r); } return m; });
   // v129: zusätzlich Abkürzungen aus der Zusammenfassung (Theory) zu diesem Lernziel-Abschnitt
   if(extra) String(extra).replace(_AB_RE,m=>{ const r=_abGet(m,subj); if(r&&!seen.has(r[0])){ seen.add(r[0]); out2.push(r); } return m; });
   const sy=_symsIn(String(q)+' . '+String(a),subj).filter(r=>!seen.has(r[0]));
+  { const ss=new Set([...seen,...sy.map(r=>r[0])]); _symsLone(String(q)+' . '+String(a),subj,ss).forEach(r=>sy.push(r)); }
   const n=out.length+out2.length+sy.length; if(!n) return '';
   const row=r=>`<b>${r[0]}</b><span style="color:var(--text2)">${loEsc(r[1])}</span>`;
   const g='font-size:11.5px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:5px;padding:6px 10px;background:var(--bg3);border-radius:6px';
@@ -5958,6 +5971,9 @@ function cardThFigsHTML(o){
   const FM=_thFigMap();
   _theoryFor(o.id,o.c[0]).forEach(i=>(FM[i]||[]).forEach(g=>{ if(!own.has(g)&&!figs.includes(g)) figs.push(g); }));
   if(!figs.length) return '';
+  // v346: passendste Grafik zuerst (gemeinsame Fachbegriffe mit Frage + richtiger Antwort + Erklärung); ohne Treffer keine Grafik
+  { const qt=new Set(_thTok(o.c[1]+' '+((o.c[3]||[])[o.c[4]]||'')+' '+String(o.c[2]||''))); const sc=g=>{ const t=new Set(_thTok(g.replace(/<[^>]+>/g,' '))); let v=0; t.forEach(w=>{ if(qt.has(w)) v+=/\d/.test(w)?1.5:1; }); return v; };
+    const r=figs.map(g=>[sc(g),g]).sort((x,y)=>y[0]-x[0]); if(r[0][0]<2) return ''; figs.length=0; r.filter(x=>x[0]>=2).forEach(x=>figs.push(x[1])); }
   const box=g=>`<div class="thfig" style="margin-top:6px;max-width:440px">${g}</div>`;
   return `<div style="margin:0 0 8px"><div style="font-size:11px;color:var(--text3);margin-bottom:2px">🖼 Passende Grafik aus der Theorie <span style="opacity:.7">(antippen = groß)</span></div>${box(figs[0])}${figs.length>1?`<details style="margin-top:4px"><summary style="font-size:11px;color:var(--text3);cursor:pointer">+ ${figs.length-1} weitere Grafik${figs.length>2?'en':''}</summary>${figs.slice(1,4).map(box).join('')}</details>`:''}</div>`;
 }
