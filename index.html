@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v352</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v353</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v352</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v353</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=352;
+const APP_VERSION=353;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6275,7 +6275,7 @@ function renderMicroRep(){ _mrVariants();
       ${curCardStage()&&!(MR.cur&&MR.id===curCardStage())?'<button onclick="startCurrentStageCards()">📖 Aktuelles Stage</button>':''}
       ${MR.mistakes?'':(()=>{ const m=mistakeCount(); return m?`<button onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}
       <button onclick="startMicroRep()">↻ Anderes Stage</button>
-      <button class="primary" ${done?'':'disabled style="opacity:.5"'} onclick="finishMicroRep()">✓ Fertig</button>
+      ${(()=>{ const na=Object.keys(MR.ans).length; return done?`<button class="primary" onclick="finishMicroRep()">✓ Fertig</button>`:`<button class="primary" ${na?'':'disabled style="opacity:.5"'} onclick="finishMicroRep()" title="Nur beantwortete Karten werden gezählt – die übrigen bleiben fällig">✓ Früher beenden (${na}/${MR.keys.length})</button>`; })()}
     </div></div>`;
   document.body.appendChild(ov);
   // v345: Scroll-Position halten und zur gerade beantworteten / nächsten Karte springen (kein erneutes Runterscrollen)
@@ -6303,11 +6303,11 @@ function finishMicroRep(){
   const act=MR.act||0; const mins=Math.max(1,Math.min(30,Math.round(act/60)));   // nur aktive Zeit
   const st=ALL99.find(x=>x.id===MR.id);
   const weak=MR.cards?MR.loWeak:MR.keys.filter(k=>MR.ans[k]!=='sure');
-  const id=MR.id; const sure=MR.keys.filter(k=>MR.ans[k]==='sure').length;
+  const id=MR.id; const sure=MR.keys.filter(k=>MR.ans[k]==='sure').length; const nAns=Object.keys(MR.ans).length||MR.keys.length;
   MR=null; _mrSave(); updMrPill();
   document.getElementById('micro-modal')?.remove();
-  _addTypedBlock(`⚡ Mikro-Rep: ${st?st.t:''} (${sure}/5 sicher · ${mins} min aktiv)`,id,mins,isDone(id)?'rep':'cards');
-  showMicroResult(id,weak,sure);
+  _addTypedBlock(`⚡ Mikro-Rep: ${st?st.t:''} (${sure}/${nAns} sicher · ${mins} min aktiv)`,id,mins,isDone(id)?'rep':'cards');
+  showMicroResult(id,weak,sure,nAns);
 }
 function microQuizPrompt(id,weak){
   const st=ALL99.find(x=>x.id===id); const d=STAGE_LOS[id]||{};
@@ -6321,12 +6321,12 @@ For EACH learning objective:
 3. After all questions, list the answers with a one-line justification each.
 Mark the typical exam traps.`;
 }
-function showMicroResult(id,weak,sure){
+function showMicroResult(id,weak,sure,nAns){
   document.getElementById('micro-modal')?.remove();
   const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='micro-modal'; ov.style.zIndex='10002';
   window._mrPrompt=weak.length?microQuizPrompt(id,weak):'';
   ov.innerHTML=`<div class="modal-box" style="max-width:520px">
-    <div class="modal-title">⚡ Mikro-Rep fertig — ${sure}/5 sicher</div>
+    <div class="modal-title">⚡ Mikro-Rep fertig — ${sure}/${nAns||5} sicher</div>
     ${weak.length?`<div style="font-size:12px;color:var(--text2);margin-bottom:8px">${weak.length} Lernziel${weak.length>1?'e':''} noch wackelig. NotebookLM-Prompt mit Quizfragen genau dazu:</div>
       <textarea class="modal-ta" readonly style="min-height:150px;font-size:11px">${loEsc(window._mrPrompt)}</textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button onclick="copyText(window._mrPrompt,'✓ Quiz-Prompt kopiert')">📋 Prompt kopieren</button><button class="primary" onclick="document.getElementById('micro-modal').remove()">Schliessen</button></div>`
