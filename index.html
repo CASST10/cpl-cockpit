@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v383</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v384</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v383</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v384</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2313,7 +2313,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=383;
+const APP_VERSION=384;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4303,7 +4303,7 @@ function renderDash(st){
     <div class="card"><div class="card-label">Gelernt</div><div class="card-value">${st.th}h</div><div class="card-sub">Ø ${st.avg}h / Stage</div></div>
     <div class="card"><div class="card-label">Streak</div><div class="card-value" style="color:var(--amber)">${streak}</div><div class="card-sub">Tage aktiv</div></div>`;
   h+=`
-    <div class="card"><div class="card-label">Deadline</div><div class="card-value" style="color:${ddl<20?'var(--red)':'var(--text)'}">${ddl}</div><div class="card-sub">Tage bis ${DEADLINE_LBL}</div></div>
+    <div class="card"><div class="card-label">Deadline</div><div class="card-value" style="color:${ddl<20?'var(--red)':'var(--text)'}">${ddl}</div><div class="card-sub">Tage bis ${DEADLINE_LBL}${(()=>{try{const q=paceInfo();return q.remaining?` · <b>${q.need}</b>/Woche nötig`:''}catch(e){return ''}})()}</div></div>
   </div>
   ${tempoCheckHTML()}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
@@ -5826,7 +5826,8 @@ function paceInfo(){
   const puffer=Math.round((DEADLINE-finish)/86400000);
   const weeksLeft=Math.max(0.5,(DEADLINE-today)/(7*86400000));
   const need=Math.round(remaining/weeksLeft*10)/10;
-  return {pace,remaining,finish,puffer,need,recent,weeks,best,overall,noDate};
+  const daysLeft=Math.max(0,Math.round((DEADLINE-today)/86400000));
+  return {daysLeft,pace,remaining,finish,puffer,need,recent,weeks,best,overall,noDate};
 }
 function tempoCheckHTML(){
   const p=paceInfo(); if(!p.remaining) return '';
@@ -5835,7 +5836,7 @@ function tempoCheckHTML(){
   const fmtD=d=>d.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
   return `<div class="raised" style="margin-bottom:12px;border-color:${ok?'var(--green-dim)':'#5a3a1f'}">
     <div class="sec" style="margin-top:0">⏱ Tempo-Check</div>
-    <div class="stat-row"><span>🎯 Plan: <b>${plan} Stages/Woche</b> → alle ${p.remaining} offenen Stages fertig am</span><span>${fmtD(DEADLINE)} (Deadline)</span></div>
+    <div class="stat-row"><span>🎯 Nötig: <b>${p.need} Stages/Woche</b> (≈ ${(p.need/7).toFixed(1).replace('.0','')} pro Tag, ${p.daysLeft} Tage) → alle ${p.remaining} offenen Stages fertig am</span><span>${fmtD(DEADLINE)} (Deadline)</span></div>
     ${p.recent?`<div class="stat-row"><span>📊 Dein Ist-Tempo: <b>${p.pace} Stages/Woche</b> (Ø letzte 4 volle Wochen) → fertig am</span><span style="color:${col}">${fmtD(p.finish)} · ${ok?`${p.puffer} T Puffer`:`${-p.puffer} T zu spät`}</span></div>`:`<div class="stat-row"><span>📊 Ist-Tempo</span><span style="color:var(--text3)">noch keine Abschlüsse mit Datum in den letzten 4 Wochen</span></div>`}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px">${p.weeks.map(w=>`<span class="aq-chip" style="${w.current?'border-color:#1A3A80':''}${w.n>=plan?';color:var(--green)':''}">KW ${w.kw}: <b>${w.n}</b>${w.current?' (läuft)':''}</span>`).join('')}</div>
     <div style="font-size:12px;color:var(--text2);margin-top:6px">${ok?`✓ Mit deinem Tempo schaffst du die Deadline.`:`Um die Deadline zu halten, brauchst du ab jetzt <b>${p.need} Stages/Woche</b> (bisher bestes: ${p.best}/Woche · Ø seit Start ${p.overall}/Woche).`} Danach Review-Phase bis ${REVIEW_END_LBL}.</div>
