@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v353</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v354</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v353</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v354</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2311,7 +2311,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=353;
+const APP_VERSION=354;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2436,6 +2436,7 @@ function mergeStates(local, remote){
 
   // 3) Gedanken/Todos, Termine
   M.todos=_unionById(prim.todos,sec.todos,del).sort((a,b)=>(b.id||0)-(a.id||0));
+  M.flags=_unionById(prim.flags,sec.flags,del).sort((a,b)=>(a.t||0)-(b.t||0));   // v354: ⚑-Markierungen
   const ev={};
   [prim.externalEvents||{},sec.externalEvents||{}].forEach(o=>Object.entries(o).forEach(([ds,arr])=>{ ev[ds]=_unionById(ev[ds],arr,del).sort((a,b)=>((a.start||'99:99')+a.id).localeCompare((b.start||'99:99')+b.id)); }));
   M.externalEvents=ev;
@@ -3542,6 +3543,26 @@ function thBody(i){
   const ab=cardAbbrHTML(s[4].join(' ')+' '+s[1],'',s[0],'');
   return body+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'');
 }
+// v354: ⚑ Prüfen – Karten und Theorie-Abschnitte markieren (in S.flags, synchronisiert über den Gist-Sync)
+function _flagDel(pred){ const rm=(S.flags||[]).filter(pred); if(!Array.isArray(S._delIds)) S._delIds=[]; rm.forEach(f=>_tomb(f.id)); S.flags=(S.flags||[]).filter(f=>!pred(f)); }
+function _flagged(ref){ return (S.flags||[]).some(f=>f.ref===ref&&!f.done); }
+function _flagAdd(o){ const note=prompt('⚑ Was scheint nicht zu stimmen? (optional, z. B. „Horizon sagt 30 min“)','');
+  if(note===null) return false; if(!Array.isArray(S.flags)) S.flags=[]; const t=Date.now(); S.flags.push(Object.assign({id:'f'+t,t,note:note.trim()},o)); saveState(); return true; }
+function flagCard(k){ const o=MR&&MR.cards&&MR.cards[k]; if(!o) return; const ref='c'+_cardKey(o.id,o.c);
+  if(_flagged(ref)){ if(!confirm('Markierung dieser Karte entfernen?')) return; _flagDel(f=>f.ref===ref); saveState(); renderMicroRep(); return; }
+  if(_flagAdd({ref,kind:'Karte',sid:o.id,lo:o.c[0],text:o.c[1]})) renderMicroRep(); }
+function flagTheory(i){ const T=window.THEORY; const s=T&&T.s[i]; if(!s) return; const ref='t'+i;
+  if(_flagged(ref)){ if(!confirm('Markierung dieses Theorie-Abschnitts entfernen?')) return; _flagDel(f=>f.ref===ref); saveState(); }
+  else if(!_flagAdd({ref,kind:'Theorie',sid:s[0],lo:s[2],text:s[1]})) return;
+  document.querySelectorAll(`button[onclick="flagTheory(${i})"]`).forEach(b=>{ const on=_flagged(ref); b.style.color=on?'#facc15':''; b.style.borderColor=on?'#facc15':''; }); }
+function flagsText(){ return (S.flags||[]).filter(f=>!f.done).map(f=>`⚑ ${f.kind} · Stage #${f.sid} · ${f.lo||''} · ${f.text}${f.note?` → ${f.note}`:''} (${new Date(f.t).toLocaleDateString('de-CH')})`).join('\n'); }
+function showFlags(){ document.getElementById('flags-modal')?.remove(); const L=(S.flags||[]).filter(f=>!f.done);
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='flags-modal'; ov.style.zIndex='10005';
+  ov.innerHTML=`<div class="modal-box" style="max-width:560px;max-height:85vh;overflow:auto"><div class="modal-title">⚑ Zum Prüfen markiert (${L.length})</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Kopiere die Liste in den Chat mit Claude – die Punkte werden dann gegen die CAE-Bücher geprüft und korrigiert.</div>
+    ${L.length?L.map(f=>`<div style="padding:8px 10px;margin-bottom:6px;background:var(--bg3);border-radius:8px;font-size:12.5px"><div style="color:var(--text3);font-size:11px">${f.kind} · #${f.sid} · ${loEsc(f.lo||'')} · ${new Date(f.t).toLocaleDateString('de-CH')}</div><div>${loEsc(f.text||'')}</div>${f.note?`<div style="color:#facc15;margin-top:2px">→ ${loEsc(f.note)}</div>`:''}<div style="text-align:right;margin-top:4px"><button style="font-size:11px;padding:2px 8px" onclick="_flagDel(x=>x.t===${f.t});saveState();showFlags();render()">✕ Entfernen</button></div></div>`).join(''):'<div style="color:var(--text3)">Keine Markierungen.</div>'}
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">${L.length?`<button class="primary" onclick="navigator.clipboard.writeText(flagsText()).then(()=>this.textContent='✓ Kopiert')">📋 Liste kopieren</button>`:''}<button onclick="document.getElementById('flags-modal').remove()">Schließen</button></div></div>`;
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); }); document.body.appendChild(ov); }
 function showTheory(k){
   if(!MR||!MR.cards||!MR.cards[k]) return; const o=MR.cards[k];
   if(MR.pick&&MR.pick[k]==null){ MR.peek=MR.peek||{}; MR.peek[k]=1; _mrSave(); }
@@ -3549,7 +3570,7 @@ function showTheory(k){
     const T=window.THEORY; window._thSid=o.id; let idx=_theoryFor(o.id,o.c[0]); let note='';
     idx=idx.filter(i=>T.s[i]&&T.s[i][4].length);
     if(!idx.length){ idx=(T.st[o.id]||[]).filter(i=>T.s[i][4].length).slice(0,40); note='Kein direkter Treffer zu diesem Lernziel – hier die Zusammenfassung des ganzen Stages:'; }
-    const body=idx.length?idx.map(i=>{ const s=T.s[i]; window._thSid=s[0]||o.id; window._thSeen=new Set(); return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}${((T.fig||{})[i]||[]).map(g=>`<div style="margin-top:8px">${g}</div>`).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
+    const body=idx.length?idx.map(i=>{ const s=T.s[i]; window._thSid=s[0]||o.id; window._thSeen=new Set(); return `<div style="margin-bottom:16px;padding:10px 12px;background:var(--bg3);border-radius:10px"><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid var(--border)">${loEsc(s[1])}<button onclick="flagTheory(${i})" title="Etwas stimmt nicht? Zum Prüfen markieren" style="font-size:10.5px;padding:1px 6px;margin-left:6px;${_flagged('t'+i)?'color:#facc15;border-color:#facc15':''}">⚑</button>${s[2]?` <span style="font-size:10.5px;color:var(--text3);font-weight:400;float:right">${loEsc(s[2])}</span>`:''}</div>${_theoryParas(s[4]).join('')}${((T.fig||{})[i]||[]).map(g=>`<div style="margin-top:8px">${g}</div>`).join('')}</div>`; }).join(''):'<div style="color:var(--text3)">Zu diesem Stage gibt es keine Zusammenfassung.</div>';
     window._thSeen=null; window._thSid=o.id;
     document.getElementById('theory-modal')?.remove();
     const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='theory-modal'; ov.style.zIndex='10004';
@@ -5990,7 +6011,7 @@ function mcqHTML(k,o){
     if(p!=null){ if(i===ok) st+='background:rgba(22,163,74,.18);border-color:#16a34a;color:#86efac;'; else if(i===p) st+='background:rgba(220,38,38,.18);border-color:#dc2626;color:#fca5a5;'; else st+='opacity:.55;'; }
     return `<button ${p!=null?'disabled':''} onclick="mcqPick('${k}',${i})" style="${st}"><b>${L[pm.indexOf(i)]}</b><span>${loEsc(t)}</span></button>`; };
   let h=(c[5]?`<div style="max-width:260px">${c[5]}</div>`:(p==null?cardQFigHTML(o):''))+`<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${pm.map(i=>btn(opts[i],i)).join('')}</div>`;
-  h+=`<div style="margin:-2px 0 8px"><button onclick="showTheory('${k}')" style="font-size:11.5px;padding:4px 10px">📘 Theorie${(MR.peek||{})[k]?' (nachgeschlagen)':''}</button></div>`;
+  h+=`<div style="margin:-2px 0 8px;display:flex;gap:6px"><button onclick="showTheory('${k}')" style="font-size:11.5px;padding:4px 10px">📘 Theorie${(MR.peek||{})[k]?' (nachgeschlagen)':''}</button><button onclick="flagCard('${k}')" title="Frage/Antwort/Erklärung scheint falsch? Zum Prüfen markieren" style="font-size:11.5px;padding:4px 10px;${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'color:#facc15;border-color:#facc15':''}">⚑ ${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'Markiert':'Prüfen'}</button></div>`;
   if(p!=null){
     h+=`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===ok?'✅ Richtig':'❌ Falsch – richtig ist '+L[pm.indexOf(ok)]}</b><div style="margin-top:4px">${cardAnsHTML(c[2])}</div>${c[6]?`<div style="margin-top:8px;max-width:360px">${c[6]}</div>`:''}</div>${cardThFigsHTML(o)}${cardLoHTML(o.id,c[0],p!==ok)}${cardAbbrHTML(c[1]+' '+opts.join(' '),c[2],o.id)}`;
     if(p===ok) h+=`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--text3)">Gewusst?</span><button onclick="microAns('${k}','sure')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='sure'?'background:#16a34a;color:#fff;border-color:#16a34a':''}">✅ sicher gewusst</button><button onclick="microAns('${k}','shaky')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='shaky'?'background:#ca8a04;color:#fff;border-color:#ca8a04':''}">〰️ geraten</button></div>`;
@@ -6399,6 +6420,7 @@ function todayPlanHTML(withStats){
   return `<div class="card" style="margin-bottom:14px;border-color:#2c3a66">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
       <div style="font-size:14px;font-weight:700;flex:1">☀ Heute auf dem Plan</div>
+      ${(S.flags||[]).filter(f=>!f.done).length?`<button onclick="showFlags()" style="font-size:11px;padding:2px 8px;color:#facc15;border-color:#facc15">⚑ ${(S.flags||[]).filter(f=>!f.done).length}</button>`:''}
       <span style="font-size:11px;color:${nDone>=3?'var(--green)':'var(--text3)'}">Wiederholung: ${nDone}/3 erledigt</span>
     </div>
     ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); const ok=q.n&&q.seen>=q.n&&q.due===0; return row(ok,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt${q.due?` · <b>${q.due}</b> davon heute fällig`:''}${ok?' · alle Karten erledigt':' · ideal zum Festigen im Zug'}`,ok?`<button style="${btn}" onclick="startCurrentStageCards()">📖 Nochmals üben</button>`:`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount()||CS.cards)?(()=>{ const ok=CS.cards>0&&cdue===0; const tot=CS.cards+cdue; const pb=tot?`<div style="height:5px;background:#2a2f45;border-radius:3px;margin-top:6px;overflow:hidden;max-width:320px"><div style="height:100%;width:${Math.round(CS.cards/tot*100)}%;background:${ok?'var(--green)':'var(--blue)'}"></div></div>`:'';
