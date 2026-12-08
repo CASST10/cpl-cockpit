@@ -511,11 +511,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v390</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v391</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v390</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v391</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2313,7 +2313,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=390;
+const APP_VERSION=391;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2438,6 +2438,7 @@ function mergeStates(local, remote){
 
   // 3) Gedanken/Todos, Termine
   M.todos=_unionById(prim.todos,sec.todos,del).sort((a,b)=>(b.id||0)-(a.id||0));
+  { const A=(prim.revisit&&typeof prim.revisit==='object')?prim.revisit:{}, B=(sec.revisit&&typeof sec.revisit==='object')?sec.revisit:{}; M.revisit={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.revisit[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v391
   M.flags=_unionById(prim.flags,sec.flags,del).sort((a,b)=>(a.t||0)-(b.t||0));   // v354: ⚑-Markierungen
   const ev={};
   [prim.externalEvents||{},sec.externalEvents||{}].forEach(o=>Object.entries(o).forEach(([ds,arr])=>{ ev[ds]=_unionById(ev[ds],arr,del).sort((a,b)=>((a.start||'99:99')+a.id).localeCompare((b.start||'99:99')+b.id)); }));
@@ -4799,13 +4800,20 @@ function renderStages(){
   const filt=S.stageFilter||'all';
   return`<div class="row wrap" style="gap:6px;margin-bottom:14px">
     <input type="text" id="sq" placeholder="Stage suchen..." oninput="buildStageList()" style="flex:1;min-width:160px">
-    ${['all','open','done'].map(f=>`<button style="font-size:12px;padding:5px 12px;${filt===f?'background:var(--blue);border-color:var(--blue);color:#fff':''}" onclick="S.stageFilter='${f}';buildStageList()">${f==='all'?'Alle':f==='open'?'Offen':'Fertig'}</button>`).join('')}
+    ${['all','open','done','rv'].map(f=>`<button style="font-size:12px;padding:5px 12px;${filt===f?'background:var(--blue);border-color:var(--blue);color:#fff':''}" onclick="S.stageFilter='${f}';buildStageList()">${f==='all'?'Alle':f==='open'?'Offen':f==='done'?'Fertig':'🔁 Nochmals ('+revisitList().length+')'}</button>`).join('')}
     <div class="spacer"></div>
     <span class="save-note"></span>
     <button onclick="showGlossary()" title="Abkürzungen nachschlagen">🔤 Glossar</button>
     <button onclick="saveState()">💾</button>
   </div><div id="sl"></div>`;
 }
+// v391: Stages zum nochmaligen Anschauen markieren (sync: pro Stage gewinnt der neuere Eintrag)
+function _rvMap(){ if(!S.revisit||typeof S.revisit!=='object'||Array.isArray(S.revisit)) S.revisit={}; return S.revisit; }
+function isRevisit(id){ const o=_rvMap()[id]; return !!(o&&o.on); }
+function revisitList(){ return ALL99.filter(s=>isRevisit(s.id)).sort((a,b)=>(_rvMap()[a.id].t||0)-(_rvMap()[b.id].t||0)); }
+function toggleRevisit(id,ev){ if(ev) ev.stopPropagation(); const on=!isRevisit(id); let note=(_rvMap()[id]||{}).note||'';
+  if(on){ const n=prompt('🔁 Stage #'+id+' zum Nochmals-Anschauen markiert. Optional: was genau? (leer lassen geht auch)',note); if(n===null) return; note=n.trim(); }
+  _rvMap()[id]={on,t:Date.now(),note}; saveState(); render(); }
 function buildStageList(){
   const q=(document.getElementById('sq')?.value||'').toLowerCase();
   const filt=S.stageFilter||'all';
@@ -4813,12 +4821,13 @@ function buildStageList(){
     const d=isDone(s.id);
     if(filt==='open'&&d)return false;
     if(filt==='done'&&!d)return false;
+    if(filt==='rv'&&!isRevisit(s.id))return false;
     return!q||s.t.toLowerCase().includes(q)||FN[s.f].toLowerCase().includes(q);
   });
   const byWeek={};
   filtered.forEach(s=>{ const w=planW(s); if(!byWeek[w])byWeek[w]=[]; byWeek[w].push(s); });
   const doneWeeks=[],activeWeeks=[];
-  Object.keys(byWeek).forEach(w=>{ if(byWeek[w].every(s=>isDone(s.id))&&filt!=='done') doneWeeks.push(w); else activeWeeks.push(w); });
+  Object.keys(byWeek).forEach(w=>{ if(byWeek[w].every(s=>isDone(s.id))&&filt!=='done'&&filt!=='rv') doneWeeks.push(w); else activeWeeks.push(w); });
   let h='';
   // Total completed count across ALL filtered stages (not just fully-done weeks)
   const totalDoneCount=filtered.filter(s=>isDone(s.id)).length;
@@ -4862,7 +4871,7 @@ function buildWkBlock(w,ws){
         <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius-sm);${done?'opacity:.45':''}">
           <div class="chk${done?' on':''}" onclick="toggleStage(${s.id})" style="cursor:pointer;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>
           <div style="min-width:0;flex:1;cursor:pointer" onclick="toggleStage(${s.id})">
-            <div class="rtitle${done?' done-r':''}">#${s.id} ${s.t}</div>
+            <div class="rtitle${done?' done-r':''}">#${s.id} ${s.t}${isRevisit(s.id)?` <span style="font-size:11px;color:#f59e0b;font-weight:700">🔁 nochmals</span>`:''}</div>${isRevisit(s.id)&&_rvMap()[s.id].note?`<div style="font-size:11px;color:#f59e0b">↳ ${loEsc(_rvMap()[s.id].note)}</div>`:''}
             <div class="rsub">${FN[s.f]}${sh>0?' · '+sh+'h':''} ${blks.length?' · '+bd+'/'+blks.length+' Bl.':''}</div>
             ${done?`<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">${repBadges(s.id)}${testSummaryHTML(s.id)}</div>`:''}
           </div>
@@ -4875,7 +4884,8 @@ function buildWkBlock(w,ws){
               onchange="setH(${s.id},this.value)">
             <span style="font-size:11px;color:var(--text2)">h / ${STAGE_TARGET_H}h</span>
             <div class="mpbar" style="max-width:80px"><div class="mfill" style="width:${pct2}%;background:${sh>=STAGE_TARGET_H?'var(--green)':'var(--blue)'}"></div></div>
-            <button style="font-size:11px;padding:3px 8px;margin-left:auto" onclick="S.activeId=${s.id};S.tab='today';render()">☀ Heute</button>
+            <button style="font-size:11px;padding:3px 8px;margin-left:auto;${isRevisit(s.id)?'background:#3a2a0a;border-color:#f59e0b;color:#f59e0b':''}" onclick="toggleRevisit(${s.id},event)" title="Stage zum nochmaligen Anschauen markieren">🔁 ${isRevisit(s.id)?'Markiert':'Nochmals'}</button>
+            <button style="font-size:11px;padding:3px 8px" onclick="S.activeId=${s.id};S.tab='today';render()">☀ Heute</button>
             <button style="font-size:11px;padding:3px 8px" onclick="S.activeId=${s.id};S.tab='pomo';render()">⏱ Pomo</button>
             <button style="font-size:11px;padding:3px 8px;background:#132a26;border-color:#1f5a4f;color:#2DD4BF" onclick="showStageAQ(${s.id})" title="ATPL Q zu diesem Stage (zählt als Lernzeit)">🎯 ATPL Q</button>
             <button style="font-size:11px;padding:3px 8px;background:#14233d;border-color:#28457a;color:#93c5fd" onclick="showStageTheory(${s.id})" title="Nur die Theorie dieser Stage, nach Lernzielen gegliedert">📘 Theorie</button>
@@ -6430,6 +6440,12 @@ function todayPlanHTML(withStats){
   const r3=next?row(A.stagesDone.length>0&&!next,'📚','Neuer Stoff',`<b>#${next.id} ${next.t}</b>${nextH>0?` · heute schon ${nextH}h`:''}`,
       `<button class="primary" style="${btn};font-weight:700" onclick="quickStart()">▶ Jetzt starten</button>
        ${STAGE_NLM[next.id]?`<button style="${btn}" onclick="copyNLM(${next.id})">📋 NotebookLM</button>`:''}`):row(true,'📚','Neuer Stoff','Alle 99 Stages fertig! 🎉','');
+  const rvL=revisitList();
+  const r4=rvL.length?row(false,'🔁','Nochmals anschauen',`${rvL.slice(0,3).map(s=>`<b>#${s.id}</b> ${loEsc(s.t)}${_rvMap()[s.id].note?` <i>(${loEsc(_rvMap()[s.id].note)})</i>`:''}`).join(' · ')}${rvL.length>3?` · +${rvL.length-3} weitere`:''}`,
+      `${typeof showStageTheory==='function'?`<button style="${btn}" onclick="showStageTheory(${rvL[0].id})">📘 Theorie #${rvL[0].id}</button>`:''}
+       ${loKeys(rvL[0].id).length?`<button style="${btn}" onclick="startMicroRep(${rvL[0].id})">⚡ Karten #${rvL[0].id}</button>`:''}
+       <button style="${btn}" onclick="toggleRevisit(${rvL[0].id})">✓ #${rvL[0].id} erledigt</button>
+       <button style="${btn}" onclick="S.tab='stages';S.stageFilter='rv';render()">Alle ${rvL.length} →</button>`):'';
   const cdue=cardsDueCount(), cnew=cardsNewCount(), CS=cardDayStats(tk);
   const nDone=(repDone||!rod?1:0)+((festAll.length&&!festOpen.length)||!festAll.length?1:0)+(CS.cards>0&&cdue===0?1:0);
   const stat=(v,l,c)=>`<div class="dtp-stat"><div style="color:${c}">${v}</div><span>${l}</span></div>`;
@@ -6442,7 +6458,7 @@ function todayPlanHTML(withStats){
     ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); const ok=q.n&&q.seen>=q.n&&q.due===0; return row(ok,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt${q.due?` · <b>${q.due}</b> davon heute fällig`:''}${ok?' · alle Karten erledigt':' · ideal zum Festigen im Zug'}`,ok?`<button style="${btn}" onclick="startCurrentStageCards()">📖 Nochmals üben</button>`:`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount()||CS.cards)?(()=>{ const ok=CS.cards>0&&cdue===0; const tot=CS.cards+cdue; const pb=tot?`<div style="height:5px;background:#2a2f45;border-radius:3px;margin-top:6px;overflow:hidden;max-width:320px"><div style="height:100%;width:${Math.round(CS.cards/tot*100)}%;background:${ok?'var(--green)':'var(--blue)'}"></div></div>`:'';
       const st=CS.cards?`<div style="margin-top:4px">Heute: <b>${CS.cards}</b> Karte${CS.cards>1?'n':''} · ✅ ${CS.sure} sicher · 〰️ ${CS.shaky} geraten · ❌ ${CS.no} falsch · <b style="color:${CS.pct>=80?'var(--green)':CS.pct>=60?'#facc15':'var(--red)'}">${CS.pct} %</b> sicher</div>`:'';
       return row(ok,'⚡','Karteikarten',(cdue?`<b>${cdue}</b> Wiederholung${cdue>1?'en':''} noch fällig (nach Vergessenskurve) · 5 Karten ≈ 3 Minuten`:CS.cards?'Alle fälligen Wiederholungen erledigt 🎉'+(cnew?` · ${cnew} neue Karten verfügbar`:''):`Keine Wiederholung fällig · ${cnew} neue Karten verfügbar`)+st+pb,
-      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}`); })():''}${r3}
+      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}`); })():''}${r3}${r4}
     ${withStats?`<div class="dtp-row" style="border-top:1px solid #2a2f45;padding-top:10px;margin-top:2px">
       <span class="card-label" style="margin:0">Heute</span>
       ${stat(A.learnH+'h','Lernzeit','var(--blue)')}${stat(A.stagesDone.length,'Stages fertig','var(--green)')}${stat(A.lo,'Lernziele','#2DD4BF')}${stat(A.focus,'Fokus-Blöcke','#F87171')}
