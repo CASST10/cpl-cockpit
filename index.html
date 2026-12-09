@@ -527,11 +527,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v405</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v406</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v405</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v406</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2343,7 +2343,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=405;
+const APP_VERSION=406;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3403,9 +3403,8 @@ function _theoryFor(id,key){
 // v124: Theory übersichtlich strukturieren (Label-Überschriften, Stichpunkte, Traps-/Beispiel-Kästen, Zahlen hervorgehoben)
 function _thHL(x){
   const e=loEsc(x).replace(/(^|[\s(≥≤<>~±])(\d+(?:[  ]\d{3})*(?:[.,]\d+)?(?:\s?[–-]\s?\d+(?:[  ]\d{3})*(?:[.,]\d+)?)?)(\s?(?:%|°C|°|ft|NM|kt|kg|hPa|mb|min|h|s|km|m|l|ml|mSv|G|×|MHz|kHz|nm|mmHg))?(?=[\s,;)\/]|\.(?!\d)|$)/g,(m,a,n,u)=>`${a}<b style="color:#93c5fd">${n}${u||''}</b>`);
-  // v405: wie beim Durchlesen angestrichen – Kernaussagen fett
-  let e2=e.replace(/(^|[\s(])(always|never|only|not|cannot|must|mandatory|prohibited|at least|at most|maximum|minimum|except|unless|regardless of|independent of|increases?|decreases?|higher|lower|more|less)(?=[\s,.;:)]|$)/gi,(m,a,w)=>`${a}<b class="tk">${w}</b>`);
-  e2=e2.replace(/(→\s)([^→.;,()<]{2,40}?)(?=[.;,)]|\s\(|$)/g,(m,a,t)=>t.split(/\s+/).length<=5?`${a}<b class="tk">${t}</b>`:m);
+  // v406: Kernaussagen fett (aus v4 übernommen, **…** im Theorietext)
+  const e2=e.replace(/\*\*([^*]+?)\*\*/g,'<b class="tk">$1</b>');
   return loAbbrify(e2,window._thSid,window._thSeen);
 }
 function _thSplit(t){
@@ -3467,7 +3466,7 @@ function _theoryParas(ps){
       continue; }
     const parts=_thSplit(p); out.push(`<div style="margin:6px 0">${_thList(parts)}</div>`);
   }
-  return out;
+  return out.map(x=>x.replace(/\*\*([^*]+?)\*\*/g,'<b class="tk">$1</b>').replace(/\*\*/g,''));
 }
 // v179: Theorie-Seite – alle Zusammenfassungen nach Fach/Thema filterbar, mit Grafiken aus den Karten
 let TH={q:'',f:'',fig:false,gal:false,st:'',open:[],y:0};
@@ -3623,7 +3622,7 @@ function thBody(i){
   const fig=g=>`<div class="thfig">${g}${figAbbrHTML(g,ctx,s[0])}</div>`;
   const body=out.map((h,j)=>at[j]?`<div class="thside">${at[j].map(fig).join('')}</div>${h}`:h).join('')+'<div style="clear:both"></div>';
   const ab=cardAbbrHTML(s[4].join(' ')+' '+s[1],'',s[0],'');
-  return body+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'');
+  return (body+(tail.length?`<div style="font-weight:700;margin-top:10px">🖼 Grafiken (${tail.length})</div><div class="thfigs">${tail.map(fig).join('')}</div>`:'')+(ab||'')).replace(/\*\*([^*]+?)\*\*/g,'<b class="tk">$1</b>').replace(/\*\*/g,'');
 }
 // v354: ⚑ Prüfen – Karten und Theorie-Abschnitte markieren (in S.flags, synchronisiert über den Gist-Sync)
 function _flagDel(pred){ const rm=(S.flags||[]).filter(pred); if(!Array.isArray(S._delIds)) S._delIds=[]; rm.forEach(f=>_tomb(f.id)); S.flags=(S.flags||[]).filter(f=>!pred(f)); }
