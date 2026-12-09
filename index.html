@@ -488,9 +488,12 @@
   .stage-ref-topics{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
   .stage-ref-topic{background:var(--bg3);padding:2px 7px;border-radius:10px;font-size:10px;color:var(--text2)}
   .stage-ref-material{font-size:10px;color:var(--text3);font-style:italic}
-  .stage-cae{margin-top:5px;display:flex;flex-direction:column;gap:5px}
-  .stage-cae-ch{font-size:11px;color:var(--text2);line-height:1.35}
-  .stage-cae-secs{display:flex;flex-wrap:wrap;gap:3px 10px;margin:2px 0 0 18px;font-size:10.5px;color:var(--text3)}
+  .stage-cae{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+  .stage-cae-ch{font-size:11px;color:var(--text2);line-height:1.4;padding:6px 10px;background:rgba(74,222,128,.05);border-left:2px solid rgba(74,222,128,.45);border-radius:4px}
+  .stage-cae-ch>b:first-child{color:#86efac;font-weight:600}
+  .stage-cae-secs{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 4px;font-size:10.5px;color:var(--text2)}
+  .stage-cae-secs span{padding:1px 0 1px 8px;border-left:1px solid var(--border,#2a3346)}
+  .stage-cae-secs span b{color:#86efac;font-weight:600;margin-right:4px}
 
   .wf-box{margin-top:8px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px}
   .wf-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
@@ -514,11 +517,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v393</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v394</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v393</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v394</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -721,7 +724,7 @@ const STAGE_CAE={"1":[["050.01","050","The Atmosphere",[["01","Composition, exte
 const CAE_BOOK={'010':'010 Air Law','021A':'021 Airframes & Systems','021E':'021 Electrics & Electronics','021P':'021 Powerplant','022':'022 Instrumentation','031':'031 Mass & Balance','032':'032 Performance','033':'033 Flight Planning','040':'040 Human Performance','050':'050 Meteorology','061':'061 General Navigation','062':'062 Radio Navigation','070':'070 Operational Procedures','081':'081 Principles of Flight'};
 function caeChaptersHTML(id){ const L=STAGE_CAE[id]; if(!L||!L.length) return '';
   return `<div class="stage-cae">${L.map(([c,b,t,ss])=>`<div class="stage-cae-ch"><b>📗 CAE ${CAE_BOOK[b]||b}</b> · Kap. <b>${c}</b> ${t}
-    <div class="stage-cae-secs">${ss.map(([z,st])=>`<span>${c.slice(4)}.${z} ${st}</span>`).join('')}</div></div>`).join('')}</div>`; }
+    <div class="stage-cae-secs">${ss.map(([z,st])=>`<span><b>${c.slice(4)}.${z}</b>${st}</span>`).join('')}</div></div>`).join('')}</div>`; }
 const STAGE_EQUIPMENT={
   8:["E6-B/CR-3"],
   10:["E6-B/CR-3"],
@@ -2322,7 +2325,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=393;
+const APP_VERSION=394;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
