@@ -526,11 +526,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v401</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v402</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v401</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v402</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2342,7 +2342,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=401;
+const APP_VERSION=402;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3436,8 +3436,8 @@ function _theoryParas(ps){
       out.push(`<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#fbbf24">${loEsc(p)}</b><span>${_thHL(ps[i+1])}</span></div>`); i++; continue; }
     let m;
     // v203: kurze Zeile mit Doppelpunkt am Ende = Zwischenüberschrift
-    if(/^[^.]{2,50}:$/.test(p.trim())){ const lab=p.trim().slice(0,-1); const _hc=['#60a5fa','#4ade80','#fbbf24','#c4b5fd','#f472b6','#2dd4bf'][[...lab].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
-      out.push(`<div style="margin:14px 0 2px;padding:3px 9px;border-left:3px solid ${_hc};background:rgba(148,163,184,.06);border-radius:0 6px 6px 0;font-weight:700;color:${_hc}">${loEsc(lab)}</div>`); continue; }
+    if(/^[^.]{2,50}:$/.test(p.trim())){ const lab=p.trim().slice(0,-1); const _hc='#e2e8f0'; /* v402: Begriffs-Überschriften einheitlich neutral – Farben nur noch für Prüfungswissen/Fallen/Beispiele */
+      out.push(`<div style="margin:14px 0 2px;padding:3px 9px;border-left:3px solid #64748b;background:rgba(148,163,184,.06);border-radius:0 6px 6px 0;font-weight:700;color:${_hc}">${loEsc(lab)}</div>`); continue; }
     // v172: Prüfungswissen (pro Karte geprüfte Kernaussagen)
     if((m=p.match(/^✏️ Worked examples:\s*(.*)$/s))){
       const it=m[1].split(' ‖ ').map(x=>{ const k=x.indexOf(' → '); if(k<0) return _thHL(x); const q=x.slice(0,k), r=x.slice(k+3); const d=r.indexOf('. '); const a=d>0?r.slice(0,d):r.replace(/\.$/,''), rest=d>0?r.slice(d+2):''; return `${_thHL(q)} → <b>${_thHL(a)}</b>${rest?'<br><span style="font-size:.95em;color:var(--text2)">'+_thHL(rest)+'</span>':''}`; });
@@ -3453,8 +3453,8 @@ function _theoryParas(ps){
       // v385: weitere „Begriff: …“-Sätze im selben Absatz sind GLEICHRANGIG (z. B. Closed loop / Open loop) → eigene Überschrift statt Unterpunkt
       const segs=_thLabelSegs(p);
       segs.forEach(([lab,txt])=>{ if(!lab){ out.push(`<div style="margin:4px 0 2px 12px">${_thList(_thSplit(txt))}</div>`); return; }
-        const _hc=['#60a5fa','#4ade80','#fbbf24','#c4b5fd','#f472b6','#2dd4bf'][[...lab].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
-        out.push(`<div style="margin:10px 0 2px;padding-left:9px;border-left:3px solid ${_hc}"><div style="font-weight:700;color:${_hc}">${loEsc(lab)}</div>${_thList(_thSplit(txt))}</div>`); });
+        const _hc='#e2e8f0'; /* v402: Begriffs-Überschriften einheitlich neutral – Farben nur noch für Prüfungswissen/Fallen/Beispiele */
+        out.push(`<div style="margin:10px 0 2px;padding-left:9px;border-left:3px solid #64748b"><div style="font-weight:700;color:${_hc}">${loEsc(lab)}</div>${_thList(_thSplit(txt))}</div>`); });
       continue; }
     const parts=_thSplit(p); out.push(`<div style="margin:6px 0">${_thList(parts)}</div>`);
   }
