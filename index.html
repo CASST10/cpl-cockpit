@@ -520,17 +520,17 @@
 .thmark{background:rgba(250,204,21,.14)!important;box-shadow:inset 3px 0 0 #facc15;border-radius:4px}
 .thflash{animation:thfl 1.2s}
 @keyframes thfl{0%{background:rgba(250,204,21,.45)}100%{background:rgba(250,204,21,.14)}}
-  mark.thhl{background:rgba(250,204,21,.32);color:inherit;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px rgba(250,204,21,.35)}
+  mark.thhl{background:rgba(34,211,238,.30);color:#ecfeff!important;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px rgba(34,211,238,.7)}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v399</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v400</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v399</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v400</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2342,7 +2342,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=399;
+const APP_VERSION=400;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
