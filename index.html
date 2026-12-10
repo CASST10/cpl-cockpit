@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v408</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v409</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v408</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v409</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2344,7 +2344,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=408;
+const APP_VERSION=409;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2598,7 +2598,7 @@ async function gistSave(){
     syncMsg='↑ '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
     showSaved();
     // v42: nicht mehr bei jedem Speichern alles neu zeichnen (setzte die Seite nach oben zurück)
-    if(_saveMergedChange&&!_userTyping()){ try{ render(); }catch(e){} }
+    if(_saveMergedChange) _bgRender();
     _saveMergedChange=false;
   }catch(e){
     syncStatus='error'; syncMsg='⚠ '+e.message;
@@ -8765,15 +8765,21 @@ async function pomoPoll(force){
     if(f.truncated&&f.raw_url) content=await (await fetch(f.raw_url,{cache:'no-store'})).text();
     if(!content||content===_mainSeen) return;
     _mainSeen=content;
-    const before=JSON.stringify(S);
+    const before=_contentSig(S);
     const ok=await gistLoad(JSON.parse(content));
     if(ok){
       initHours(); checkDayRollover(); recalcAllHours();
-      if(JSON.stringify(S)!==before&&!_userTyping()) render();
+      if(_contentSig(S)!==before) _bgRender();
     }
   }catch(e){ /* offline → nächster Versuch */ }
   finally{ _pullInFlight=false; }
 }
+// v409: Hintergrund-Sync zeichnet nur noch neu, wenn sich Inhalte wirklich geändert haben –
+// und nie mitten im Lesen (Theorie, Stages, Training, offenes Fenster). Dann erst beim nächsten Tab-Wechsel.
+function _bgRender(){
+  const reading=['theory','stages','training'].includes(S.tab)||!!document.querySelector('.modal-overlay')||_userTyping();
+  if(reading){ window._bgDirty=true; return; }
+  window._bgDirty=false; try{ render(); }catch(e){} }
 function _userTyping(){ const a=document.activeElement; return !!(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/button|checkbox|radio/.test(a.type))||a.isContentEditable)); }
 setInterval(()=>pomoPoll(false),15000);
 
@@ -8782,8 +8788,9 @@ document.addEventListener('visibilitychange', ()=>{
   if(!document.hidden){
     pomoPulse();   // Timer sofort nachziehen (Handy war im Standby)
     if(gistOK()){
+      const before=_contentSig(S);
       gistLoad().then(ok=>{
-        if(ok){ initHours(); checkDayRollover(); recalcAllHours(); if(!_userTyping()) render(); }
+        if(ok){ initHours(); checkDayRollover(); recalcAllHours(); if(_contentSig(S)!==before) _bgRender(); }
       });
     }
   }
