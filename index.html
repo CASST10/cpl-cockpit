@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v410</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v411</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v410</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v411</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2344,7 +2344,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=410;
+const APP_VERSION=411;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2470,6 +2470,7 @@ function mergeStates(local, remote){
   // 3) Gedanken/Todos, Termine
   M.todos=_unionById(prim.todos,sec.todos,del).sort((a,b)=>(b.id||0)-(a.id||0));
   { const A=(prim.revisit&&typeof prim.revisit==='object')?prim.revisit:{}, B=(sec.revisit&&typeof sec.revisit==='object')?sec.revisit:{}; M.revisit={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.revisit[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v391
+  { const A=(prim.cardMarks&&typeof prim.cardMarks==='object')?prim.cardMarks:{}, B=(sec.cardMarks&&typeof sec.cardMarks==='object')?sec.cardMarks:{}; M.cardMarks={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.cardMarks[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v411
   M.flags=_unionById(prim.flags,sec.flags,del).sort((a,b)=>(a.t||0)-(b.t||0));   // v354: ⚑-Markierungen
   const ev={};
   [prim.externalEvents||{},sec.externalEvents||{}].forEach(o=>Object.entries(o).forEach(([ds,arr])=>{ ev[ds]=_unionById(ev[ds],arr,del).sort((a,b)=>((a.start||'99:99')+a.id).localeCompare((b.start||'99:99')+b.id)); }));
@@ -3392,6 +3393,7 @@ function renderCardStats(){
   h+=`<div class="card"><div class="card-title">⏱️ Intervalle (gesehene Karten)</div>${bk.map((b,i)=>`<div class="bar-row"><span class="bar-lbl" style="min-width:54px">${b[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(bc[i]/bm*100)}%;background:#3b82f6"></div></div><span class="bar-val">${bc[i]}</span></div>`).join('')}<div style="font-size:11px;color:var(--text3);margin-top:4px">Ø Leichtigkeit (Ease): ${ease} · Fehlversuche gesamt: ${seen.reduce((a,o)=>a+(o.st.l||0),0)}</div></div>`;
   // Problemkarten
   const leech=seen.filter(o=>(o.st.l||0)>=2).sort((a,b)=>b.st.l-a.st.l).slice(0,8);
+  { const L=markedCards(); h+=`<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">🔖 Gemerkt – Theorie sitzt noch nicht${L.length?`<button style="margin-left:auto;font-size:11.5px;padding:3px 10px" onclick="showCardMarks()">📋 Liste</button><button style="font-size:11.5px;padding:3px 10px" class="primary" onclick="startMarkedRep()">▶ Üben</button>`:''}</div>${L.length?L.slice(0,8).map(o=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">#${o.id}</span> ${loEsc(o.c[1]).slice(0,140)}</div>`).join('')+(L.length>8?`<div style="font-size:11.5px;color:var(--text3);padding-top:4px">… und ${L.length-8} weitere</div>`:''):'<div style="font-size:12px;color:var(--text3)">Noch keine – bei einer Karte auf <b>🔖 Merken</b> tippen, wenn die Theorie dahinter noch nicht sitzt.</div>'}</div>`; }
   h+=`<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">🩸 Problemkarten (≥2 Fehlversuche)${(()=>{ const m=mistakeCount(); return m?`<button style="margin-left:auto;font-size:11.5px;padding:3px 10px" onclick="startMistakeRep()">🩸 ${m} Fehlerkarten üben</button>`:''; })()}</div>${leech.length?leech.map(o=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><b style="color:#f87171">${o.st.l}×</b> <span style="color:var(--text3)">#${o.id}</span> ${loEsc(o.c[1]).slice(0,140)}</div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Noch keine – sobald Karten mehrfach falsch beantwortet werden, erscheinen sie hier.</div>'}</div>`;
   // Pro Stage
   const subj={}; ALL99.forEach(s=>{ if(per[s.id]) (subj[s.f]=subj[s.f]||[]).push(s); });
@@ -3662,9 +3664,38 @@ function showFlags(){ document.getElementById('flags-modal')?.remove(); const L=
     ${L.length?L.map(f=>`<div style="padding:8px 10px;margin-bottom:6px;background:var(--bg3);border-radius:8px;font-size:12.5px"><div style="color:var(--text3);font-size:11px">${f.kind} · #${f.sid} · ${loEsc(f.lo||'')} · ${new Date(f.t).toLocaleDateString('de-CH')}</div><div>${loEsc(f.text||'')}</div>${f.note?`<div style="color:#facc15;margin-top:2px">→ ${loEsc(f.note)}</div>`:''}<div style="text-align:right;margin-top:4px"><button style="font-size:11px;padding:2px 8px" onclick="_flagDel(x=>x.t===${f.t});saveState();showFlags();render()">✕ Entfernen</button></div></div>`).join(''):'<div style="color:var(--text3)">Keine Markierungen.</div>'}
     <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">${L.length?`<button class="primary" onclick="navigator.clipboard.writeText(flagsText()).then(()=>this.textContent='✓ Kopiert')">📋 Liste kopieren</button>`:''}<button onclick="document.getElementById('flags-modal').remove()">Schließen</button></div></div>`;
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); }); document.body.appendChild(ov); }
+// v411: 🔖 Karten merken, deren Theorie noch nicht sitzt – später gezielt Theorie nachlesen und üben (S.cardMarks, synchronisiert)
+function _cmOn(key){ const m=(S.cardMarks||{})[key]; return !!(m&&m.on); }
+function _cmSet(key,id,on){ if(!S.cardMarks||typeof S.cardMarks!=='object') S.cardMarks={}; S.cardMarks[key]={t:Date.now(),on:on?1:0,id}; saveState(); }
+function markCard(k){ const o=MR&&MR.cards&&MR.cards[k]; if(!o) return; const key=_cardKey(o.id,o.c); _cmSet(key,o.id,!_cmOn(key)); renderMicroRep(); }
+function markedCards(){ const M=S.cardMarks||{}, out=[]; const want=Object.keys(M).filter(k=>M[k]&&M[k].on); if(!want.length) return out;
+  const W=new Set(want); Object.entries(window.STAGE_CARDS||{}).forEach(([sid,cards])=>{ const id=+sid; cards.forEach(c=>{ const key=_cardKey(id,c); if(W.has(key)) out.push({k:'c'+id+'_'+key.split('|')[1],id,c,key,isNew:false,t:M[key].t}); }); });
+  return out.sort((a,b)=>a.id-b.id||a.t-b.t); }
+function markedCount(){ const M=S.cardMarks||{}; return Object.values(M).filter(m=>m&&m.on).length; }
+function startMarkedRep(){ const pool=markedCards(); if(!pool.length){ alert('Keine gemerkten Karten.'); return; }
+  const sel=pool.sort(()=>Math.random()-.5).slice(0,8); const cnt={}; sel.forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
+  const main=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+  document.getElementById('cmarks-modal')?.remove();
+  MR={id:main,mixed:new Set(sel.map(o=>o.id)).size>1,mistakes:true,marked:true,cur:false,keys:sel.map(o=>o.k),cards:Object.fromEntries(sel.map(o=>[o.k,o])),show:{},ans:{},act:0,t0:Date.now()};
+  renderMicroRep(); }
+function cmTheory(id,key){ const o=markedCards().find(x=>x.key===key); if(!o) return; window._cmTmp=o; showTheory('__cm'); }
+function cmDone(key,id){ _cmSet(key,id,false); showCardMarks(); try{ if(S.tab==='dash'||S.tab==='cards') render(); }catch(e){} }
+function showCardMarks(){ document.getElementById('cmarks-modal')?.remove(); const L=markedCards();
+  const by={}; L.forEach(o=>(by[o.id]=by[o.id]||[]).push(o));
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='cmarks-modal'; ov.style.zIndex='10003';
+  ov.innerHTML=`<div class="modal-box" style="max-width:600px;max-height:86vh;display:flex;flex-direction:column"><div class="modal-title">🔖 Gemerkt – Theorie sitzt noch nicht (${L.length})</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px">📘 öffnet die passende Theorie · ✓ entfernt die Karte aus der Liste, sobald es sitzt.</div>
+    <div style="overflow:auto;flex:1">${L.length?Object.keys(by).map(id=>{ const st=ALL99.find(x=>x.id==id); const col=st&&FC[st.f]?FC[st.f][1]:'#94a3b8';
+      return `<div style="margin:6px 0 4px;font-size:12px;font-weight:700;color:${col}">#${id} ${loEsc(st?st.t:'')}</div>`+by[id].map(o=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 9px;margin-bottom:5px;background:var(--bg3);border-radius:8px;font-size:12.5px">
+        <div style="flex:1"><div style="color:var(--text3);font-size:10.5px">${loEsc(String(o.c[0]).split(':')[0])} · gemerkt ${new Date(o.t).toLocaleDateString('de-CH')}</div>${loEsc(o.c[1])}</div>
+        <button style="font-size:11px;padding:3px 8px;white-space:nowrap" onclick="cmTheory(${o.id},'${o.key}')">📘 Theorie</button>
+        <button style="font-size:11px;padding:3px 8px;color:#4ade80;border-color:#1f6b45" title="Sitzt jetzt – aus der Liste entfernen" onclick="cmDone('${o.key}',${o.id})">✓</button></div>`).join(''); }).join('')
+      :'<div style="font-size:12.5px;color:var(--text3);padding:10px 0">Noch keine Karte gemerkt. Bei einer Karte auf <b>🔖 Merken</b> tippen, wenn die Theorie dahinter noch nicht sitzt.</div>'}</div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">${L.length?`<button class="primary" onclick="startMarkedRep()">▶ Gemerkte Karten üben</button>`:''}<button onclick="document.getElementById('cmarks-modal').remove()">Schließen</button></div></div>`;
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); }); document.body.appendChild(ov); }
 function showTheory(k){
-  if(!MR||!MR.cards||!MR.cards[k]) return; const o=MR.cards[k];
-  if(MR.pick&&MR.pick[k]==null){ MR.peek=MR.peek||{}; MR.peek[k]=1; _mrSave(); }
+  const o=k==='__cm'?window._cmTmp:(MR&&MR.cards&&MR.cards[k]); if(!o) return;
+  if(k!=='__cm'&&MR.pick&&MR.pick[k]==null){ MR.peek=MR.peek||{}; MR.peek[k]=1; _mrSave(); }
   _theoryLoad(()=>{
     const T=window.THEORY; window._thSid=o.id; let idx=_theoryFor(o.id,o.c[0]); let note='';
     idx=idx.filter(i=>T.s[i]&&T.s[i][4].length);
@@ -6154,7 +6185,7 @@ function mcqHTML(k,o){
     if(p!=null){ if(i===ok) st+='background:rgba(22,163,74,.18);border-color:#16a34a;color:#86efac;'; else if(i===p) st+='background:rgba(220,38,38,.18);border-color:#dc2626;color:#fca5a5;'; else st+='opacity:.55;'; }
     return `<button ${p!=null?'disabled':''} onclick="mcqPick('${k}',${i})" style="${st}"><b>${L[pm.indexOf(i)]}</b><span>${loEsc(t)}</span></button>`; };
   let h=(c[5]?`<div style="max-width:260px">${c[5]}</div>`:(p==null?cardQFigHTML(o):''))+`<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${pm.map(i=>btn(opts[i],i)).join('')}</div>`;
-  h+=`<div style="margin:-2px 0 8px;display:flex;gap:6px"><button onclick="showTheory('${k}')" style="font-size:11.5px;padding:4px 10px">📘 Theorie${(MR.peek||{})[k]?' (nachgeschlagen)':''}</button><button onclick="flagCard('${k}')" title="Frage/Antwort/Erklärung scheint falsch? Zum Prüfen markieren" style="font-size:11.5px;padding:4px 10px;${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'color:#facc15;border-color:#facc15':''}">⚑ ${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'Markiert':'Prüfen'}</button></div>`;
+  h+=`<div style="margin:-2px 0 8px;display:flex;gap:6px"><button onclick="showTheory('${k}')" style="font-size:11.5px;padding:4px 10px">📘 Theorie${(MR.peek||{})[k]?' (nachgeschlagen)':''}</button><button onclick="markCard('${k}')" title="Theorie dahinter sitzt noch nicht – merken und später gezielt nachlesen" style="font-size:11.5px;padding:4px 10px;${_cmOn(_cardKey(MR.cards[k].id,MR.cards[k].c))?'color:#2dd4bf;border-color:#2dd4bf;background:rgba(45,212,191,.12)':''}">🔖 ${_cmOn(_cardKey(MR.cards[k].id,MR.cards[k].c))?'Gemerkt':'Merken'}</button><button onclick="flagCard('${k}')" title="Frage/Antwort/Erklärung scheint falsch? Zum Prüfen markieren" style="font-size:11.5px;padding:4px 10px;${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'color:#facc15;border-color:#facc15':''}">⚑ ${_flagged('c'+_cardKey(MR.cards[k].id,MR.cards[k].c))?'Markiert':'Prüfen'}</button></div>`;
   if(p!=null){
     h+=`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===ok?'✅ Richtig':'❌ Falsch – richtig ist '+L[pm.indexOf(ok)]}</b><div style="margin-top:4px">${cardAnsHTML(c[2])}</div>${c[6]?`<div style="margin-top:8px;max-width:360px">${c[6]}</div>`:''}</div>${cardThFigsHTML(o)}${cardLoHTML(o.id,c[0],p!==ok)}${cardAbbrHTML(c[1]+' '+opts.join(' '),c[2],o.id)}`;
     if(p===ok) h+=`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--text3)">Gewusst?</span><button onclick="microAns('${k}','sure')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='sure'?'background:#16a34a;color:#fff;border-color:#16a34a':''}">✅ sicher gewusst</button><button onclick="microAns('${k}','shaky')" style="font-size:11px;padding:3px 9px;${MR.ans[k]==='shaky'?'background:#ca8a04;color:#fff;border-color:#ca8a04':''}">〰️ geraten</button></div>`;
@@ -6438,6 +6469,7 @@ function renderMicroRep(){ _mrVariants();
       <button onclick="mrHide()">⏸ Pause</button>
       ${curCardStage()&&!(MR.cur&&MR.id===curCardStage())?'<button onclick="startCurrentStageCards()">📖 Aktuelles Stage</button>':''}
       ${MR.mistakes?'':(()=>{ const m=mistakeCount(); return m?`<button onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}
+      ${(()=>{ const m=markedCount(); return m?`<button onclick="showCardMarks()" style="color:#2dd4bf;border-color:#2dd4bf">🔖 Gemerkt (${m})</button>`:''; })()}
       <button onclick="startMicroRep()">↻ Anderes Stage</button>
       ${(()=>{ const na=Object.keys(MR.ans).length; return done?`<button class="primary" onclick="finishMicroRep()">✓ Fertig</button>`:`<button class="primary" ${na?'':'disabled style="opacity:.5"'} onclick="finishMicroRep()" title="Nur beantwortete Karten werden gezählt – die übrigen bleiben fällig">✓ Früher beenden (${na}/${MR.keys.length})</button>`; })()}
     </div></div>`;
@@ -6575,7 +6607,7 @@ function todayPlanHTML(withStats){
     ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); const ok=q.n&&q.seen>=q.n&&q.due===0; return row(ok,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt${q.due?` · <b>${q.due}</b> davon heute fällig`:''}${ok?' · alle Karten erledigt':' · ideal zum Festigen im Zug'}`,ok?`<button style="${btn}" onclick="startCurrentStageCards()">📖 Nochmals üben</button>`:`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount()||CS.cards)?(()=>{ const ok=CS.cards>0&&cdue===0; const tot=CS.cards+cdue; const pb=tot?`<div style="height:5px;background:#2a2f45;border-radius:3px;margin-top:6px;overflow:hidden;max-width:320px"><div style="height:100%;width:${Math.round(CS.cards/tot*100)}%;background:${ok?'var(--green)':'var(--blue)'}"></div></div>`:'';
       const st=CS.cards?`<div style="margin-top:4px">Heute: <b>${CS.cards}</b> Karte${CS.cards>1?'n':''} · ✅ ${CS.sure} sicher · 〰️ ${CS.shaky} geraten · ❌ ${CS.no} falsch · <b style="color:${CS.pct>=80?'var(--green)':CS.pct>=60?'#facc15':'var(--red)'}">${CS.pct} %</b> sicher</div>`:'';
       return row(ok,'⚡','Karteikarten',(cdue?`<b>${cdue}</b> Wiederholung${cdue>1?'en':''} noch fällig (nach Vergessenskurve) · 5 Karten ≈ 3 Minuten`:CS.cards?'Alle fälligen Wiederholungen erledigt 🎉'+(cnew?` · ${cnew} neue Karten verfügbar`:''):`Keine Wiederholung fällig · ${cnew} neue Karten verfügbar`)+st+pb,
-      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}`); })():''}${r3}${r4}
+      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}${(()=>{ const m=markedCount(); return m?`<button style="${btn};color:#2dd4bf;border-color:#2dd4bf" onclick="showCardMarks()">🔖 Gemerkt (${m})</button>`:''; })()}`); })():''}${r3}${r4}
     ${withStats?`<div class="dtp-row" style="border-top:1px solid #2a2f45;padding-top:10px;margin-top:2px">
       <span class="card-label" style="margin:0">Heute</span>
       ${stat(A.learnH+'h','Lernzeit','var(--blue)')}${stat(A.stagesDone.length,'Stages fertig','var(--green)')}${stat(A.lo,'Lernziele','#2DD4BF')}${stat(A.focus,'Fokus-Blöcke','#F87171')}
