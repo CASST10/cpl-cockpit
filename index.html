@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v409</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v410</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v409</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v410</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2344,7 +2344,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=409;
+const APP_VERSION=410;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4300,6 +4300,37 @@ function togDayBlock(id){
   const b=(S.dayBlocks||[]).find(b=>b.id===id);
   if(b){ b.done=!b.done; b.mt=Date.now(); saveState(); render(); }
 }
+// v410: Tages-Zeitstrahl – wann wie viel gelernt wurde (ts = Zeitpunkt, an dem der Block geloggt wurde = Ende)
+function dayTimelineHTML(blocks){
+  const toM=s=>{ const m=/^(\d{1,2}):(\d{2})/.exec(s||''); return m?(+m[1])*60+(+m[2]):null; };
+  let L=blocks.filter(b=>b.done).map(b=>({b,e:toM(b.ts),d:+b.mins||0})).filter(x=>x.e!=null&&x.d>0).sort((a,b)=>a.e-b.e);
+  if(!L.length) return '';
+  let prevE=-1; L.forEach(x=>{ x.s=Math.max(x.e-x.d, prevE<x.e?Math.max(prevE,x.e-x.d):x.e-x.d); if(x.s<0)x.s=0; prevE=Math.max(prevE,x.e); });
+  const h0=Math.min(7,Math.floor(L[0].s/60)), h1=Math.max(20,Math.ceil(Math.max(...L.map(x=>x.e))/60));
+  const span=(h1-h0)*60, pc=m=>((m-h0*60)/span*100).toFixed(2);
+  const col=b=>{ const s=b.stageId?ALL99.find(x=>x.id==b.stageId):null;
+    if(b.type==='java') return '#f59e0b'; if(b.type==='lhga') return '#a78bfa'; if(b.type==='rep') return '#2dd4bf';
+    return s&&FC[s.f]?FC[s.f][1]:'#94a3b8'; };
+  const now=new Date(), nm=now.getHours()*60+now.getMinutes();
+  let ticks='', bars='';
+  for(let hh=h0;hh<=h1;hh++){ ticks+=`<div style="position:absolute;left:${pc(hh*60)}%;top:0;bottom:0;border-left:1px solid ${hh%2?'rgba(148,163,184,.10)':'rgba(148,163,184,.22)'}"></div>`
+    +(hh<h1&&hh%2===0?`<div style="position:absolute;left:${pc(hh*60)}%;bottom:-17px;font-size:10px;color:var(--text3);transform:translateX(-50%)">${hh}:00</div>`:''); }
+  L.forEach(x=>{ const s=x.b.stageId?ALL99.find(y=>y.id==x.b.stageId):null; const sm=x.s, em=x.e;
+    const t=`${String(Math.floor(sm/60)).padStart(2,'0')}:${String(sm%60).padStart(2,'0')}–${x.b.ts} · ${em-sm} min · ${(s?'#'+s.id+' '+s.t:x.b.label).replace(/"/g,'')}`;
+    bars+=`<div title="${t}" style="position:absolute;left:${pc(sm)}%;width:calc(${(((em-sm)/span)*100).toFixed(2)}% - 2px);top:4px;bottom:4px;border-radius:4px;background:${col(x.b)};opacity:.9"></div>`; });
+  const nowLine=(nm>h0*60&&nm<h1*60)?`<div title="jetzt" style="position:absolute;left:${pc(nm)}%;top:-3px;bottom:-3px;border-left:2px solid #f87171"></div>`:'';
+  // Lernminuten pro Stunde
+  const per={}; L.forEach(x=>{ for(let m=x.s;m<x.e;m++){ const k=Math.floor(m/60); per[k]=(per[k]||0)+1; } });
+  let hist=''; for(let hh=h0;hh<h1;hh++){ const v=per[hh]||0; hist+=`<div title="${hh}:00–${hh+1}:00 · ${v} min" style="position:absolute;left:${pc(hh*60)}%;width:calc(${(100/(h1-h0)).toFixed(2)}% - 3px);bottom:0;height:${Math.round(v/60*100)}%;background:${v>=45?'var(--green)':v>=20?'var(--blue)':'#475569'};border-radius:3px 3px 0 0;opacity:.75"></div>`; }
+  const tot=L.reduce((a,x)=>a+(x.e-x.s),0), first=L[0].s, last=Math.max(...L.map(x=>x.e));
+  const fm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+  return `<div class="raised" style="padding:12px 14px 24px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="sec" style="margin:0">🕒 Tagesverlauf</span>
+    <span style="font-size:11px;color:var(--text2)">${fm(first)}–${fm(last)} · ${Math.floor(tot/60)}h ${tot%60}min gelernt</span></div>
+    <div style="position:relative;height:34px;margin-bottom:4px">${hist}</div>
+    <div style="position:relative;height:26px;background:rgba(148,163,184,.06);border-radius:6px">${ticks}${bars}${nowLine}</div>
+  </div>`;
+}
 function delDayBlock(id){
   const b=(S.dayBlocks||[]).find(b=>b.id===id);
   if(b&&b.stageId&&b.hours){ S.hours[b.stageId]=Math.max(0,r(getH(b.stageId)-b.hours)); }
@@ -4808,6 +4839,7 @@ function renderToday(){
       <div class="sec" style="margin-bottom:0;flex:1">Heutige Bloecke (${blocks.length})</div>
       <button onclick="if(confirm('Alle heutigen Bloecke loeschen?')){S.dayBlocks=[];saveState();render();}" style="font-size:11px;color:var(--text3)">🗑 Tag leeren</button>
     </div>`;
+    h+=dayTimelineHTML(blocks);
     h+=`<div style="margin-bottom:8px">`;
     const bySt={};
     blocks.forEach(b=>{ const k=b.stageId||'misc'; if(!bySt[k])bySt[k]=[]; bySt[k].push(b); });
