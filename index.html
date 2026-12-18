@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v416</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v417</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v416</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v417</span>
       <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2344,7 +2344,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=416;
+const APP_VERSION=417;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2433,6 +2433,14 @@ function _unionById(a,b,del){
   [...(a||[]),...(b||[])].forEach(x=>{ if(!x) return; if(x.id!=null&&del.has(x.id)) return; const k=x.id!=null?'i'+x.id:JSON.stringify(x); const o=m.get(k); if(!o||(x.mt||0)>(o.mt||0)) m.set(k,x); });
   return [...m.values()];
 }
+// v417: doppelt geloggte Blöcke (gleicher Pomodoro auf zwei Geräten gespeichert) erkennen und entfernen
+function _tsMin(ts){ const m=/^(\d{1,2}):(\d{2})/.exec(ts||''); return m?(+m[1])*60+(+m[2]):null; }
+function _dupOf(a,b){ return a.type===b.type&&(a.stageId||0)===(b.stageId||0)&&(+a.mins||0)===(+b.mins||0)&&(a.label||'')===(b.label||'')&&!!a.done===!!b.done
+  &&_tsMin(a.ts)!=null&&_tsMin(b.ts)!=null&&Math.abs(_tsMin(a.ts)-_tsMin(b.ts))<=2&&(_dsToKey(a.date)===_dsToKey(b.date)); }
+function _dedupeList(L){ const out=[]; (L||[]).slice().sort((a,b)=>(a.id||0)-(b.id||0)).forEach(b=>{ if(!out.some(o=>_dupOf(o,b))) out.push(b); }); const keep=new Set(out); return (L||[]).filter(b=>keep.has(b)); }
+function _dedupeBlocks(st){ if(!st) return 0; let n=0;
+  (st.archive||[]).forEach(a=>{ const before=(a.blocks||[]).length; a.blocks=_dedupeList((a.blocks||[]).map(b=>Object.assign(b,{date:b.date||a.date}))); n+=before-a.blocks.length; });
+  const b0=(st.dayBlocks||[]).length; st.dayBlocks=_dedupeList((st.dayBlocks||[]).map(b=>Object.assign(b,{date:b.date||st.dayDate}))); n+=b0-st.dayBlocks.length; return n; }
 // primary = Stand mit Vorrang bei Einstellungen (neuerer), other = wird nur ergänzt
 function mergeStates(local, remote){
   if(!remote||typeof remote!=='object') return local;
@@ -2523,6 +2531,7 @@ function mergeStates(local, remote){
   Object.entries(loT).forEach(([k,x])=>{ if(!x.v) delete M.loDates[k]; });
   M.wfDates=Object.assign({},sec.wfDates||{},prim.wfDates||{});
   M.lhgaToday=Object.assign({},sec.lhgaToday||{},prim.lhgaToday||{});
+  try{ _dedupeBlocks(M); }catch(e){}
   return M;
 }
 function _stable(v){ if(Array.isArray(v)) return '['+v.map(_stable).join(',')+']'; if(v&&typeof v==='object') return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+_stable(v[k])).join(',')+'}'; return JSON.stringify(v); }
@@ -4097,6 +4106,7 @@ function logPomoBlockNow(minsOverride, opts){
   const _aq=(pm==='stage'&&P.aq&&P.aq.id===stageId)?P.aq:null;
   if(_aq){ blk.aq=_aq.scope; blk.topic='🎯 ATPL Q'; }
   if(!S.dayBlocks)S.dayBlocks=[];
+  if(S.dayBlocks.some(b=>_dupOf(b,blk))) return;   // v417: derselbe Pomodoro schon (von einem anderen Gerät) geloggt
   S.dayBlocks.unshift(blk);
   // Recalculate this stage's hours from all blocks
   if(stageId){
@@ -8793,7 +8803,7 @@ function exportPDFReport(){
 }
 
 // ── INIT ──────────────────────────────────────────────────────────
-loadState().then(()=>{ try{ _repairDoneDates(); }catch(e){} try{ render(); }catch(e){} pomoRestoreLocal(); _mrRestore(); pomoPoll(true); if(_setupFromLink){ _toast('✓ Sync verbunden — dieses Gerät heisst „'+devName()+'“'); if(_isIOS()&&!_isStandalone()) setTimeout(showIOSInstallHint,900); } else if(!gistOK()&&!_lsGet('cpl_sync_skip')) setTimeout(showSyncSetup,600); });
+loadState().then(()=>{ try{ _repairDoneDates(); }catch(e){} try{ const n=_dedupeBlocks(S); if(n){ recalcAllHours(); saveState(); console.log('v417: '+n+' doppelte Blöcke entfernt'); } }catch(e){} try{ render(); }catch(e){} pomoRestoreLocal(); _mrRestore(); pomoPoll(true); if(_setupFromLink){ _toast('✓ Sync verbunden — dieses Gerät heisst „'+devName()+'“'); if(_isIOS()&&!_isStandalone()) setTimeout(showIOSInstallHint,900); } else if(!gistOK()&&!_lsGet('cpl_sync_skip')) setTimeout(showSyncSetup,600); });
 // Init todo badge after load
 setTimeout(()=>{
   const open=(S.todos||[]).filter(t=>!t.done).length;
