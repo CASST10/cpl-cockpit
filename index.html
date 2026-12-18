@@ -528,17 +528,17 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v422</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v423</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v422</span>
-      <div class="sync-indicator" style="display:flex;align-items:center;gap:5px;padding:0 4px">
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v423</span>
+      <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
       </div>
       <div class="tb-menu-wrap"><button class="icon-btn tb-menu-btn" onclick="toggleTbMenu(event)" title="Sync, Export und weitere Aktionen">☰ Menü ▾</button><div class="tb-menu" id="tb-menu" onclick="if(event.target.closest('.icon-btn'))this.classList.remove('open')">
-      <button class="icon-btn" onclick="gistSave()" title="Jetzt speichern">↑ Push</button><button class="icon-btn" onclick="forcePullGist()" title="Vom Gist laden">↓ Pull</button><button class="icon-btn" onclick="showAddSession()" title="Vergessene Lern-Session nachträglich eintragen">➕ Session</button><button class="icon-btn" onclick="showEditSessions()" title="Gebuchte Lernzeit eines Tages korrigieren oder löschen">✏️ Korrigieren</button><button class="icon-btn" onclick="showSyncSetup()" title="Gist-Sync auf diesem Gerät einrichten">🔑 Sync</button><button class="icon-btn" onclick="showConnectDevice()" title="Weiteres Gerät per QR-Code verbinden">📲 Gerät</button><button class="icon-btn" onclick="recoverFromGistHistory(21)" title="Fehlende Lerntage aus dem Sync-Verlauf (letzte 21 Tage) wiederherstellen">🕘 Verlauf</button>
+      <button class="icon-btn" onclick="syncDiag()" title="Prüfen, ob Sync und Version stimmen – mit Reparatur">🩺 Sync &amp; Update prüfen</button><button class="icon-btn" onclick="gistSave()" title="Jetzt speichern">↑ Push</button><button class="icon-btn" onclick="forcePullGist()" title="Vom Gist laden">↓ Pull</button><button class="icon-btn" onclick="showAddSession()" title="Vergessene Lern-Session nachträglich eintragen">➕ Session</button><button class="icon-btn" onclick="showEditSessions()" title="Gebuchte Lernzeit eines Tages korrigieren oder löschen">✏️ Korrigieren</button><button class="icon-btn" onclick="showSyncSetup()" title="Gist-Sync auf diesem Gerät einrichten">🔑 Sync</button><button class="icon-btn" onclick="showConnectDevice()" title="Weiteres Gerät per QR-Code verbinden">📲 Gerät</button><button class="icon-btn" onclick="recoverFromGistHistory(21)" title="Fehlende Lerntage aus dem Sync-Verlauf (letzte 21 Tage) wiederherstellen">🕘 Verlauf</button>
       <button class="icon-btn" onclick="exportPDFReport()" title="Wochenreport als PDF">📄 PDF</button>
       <button class="icon-btn" onclick="exportData()">⬇ Export</button>
       <button class="icon-btn" onclick="importData()">⬆ Import</button>
@@ -2345,7 +2345,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=422;
+const APP_VERSION=423;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2355,6 +2355,49 @@ async function checkForUpdate(){
     if(v>APP_VERSION) showUpdateBanner(v);
   }catch(e){}
 }
+// v423: 🩺 Sync & Update prüfen – zeigt Version, Verbindung, Lokal-vs-Online-Vergleich, letzte Sync-Ereignisse; Reparatur-Knöpfe
+function _diagSum(st){ st=st||{}; const bl=_allBlocksOf(st); const mins=bl.filter(b=>b.done).reduce((a,b)=>a+(+b.mins||Math.round((+b.hours||0)*60)),0);
+  const hrs=Object.values(st.hours||{}).reduce((a,v)=>a+(+v||0),0);
+  return {'Gespeichert':st._savedAt?new Date(st._savedAt).toLocaleString('de-CH'):'–','Lernblöcke':bl.length,'Lernzeit (Blöcke)':(mins/60).toFixed(1)+' h','Stunden (Stages)':hrs.toFixed(1)+' h',
+    'Fertige Stages':Object.values(st.stageDoneDates||{}).filter(Boolean).length||(st.done||[]).length||0,'Karten (Wiederholung)':Object.keys(st.cardSR||{}).length,'Gemerkte Karten':Object.values(st.cardMarks||{}).filter(m=>m&&m.on).length,'Meldungen ⚑':(st.flags||[]).length}; }
+async function syncDiag(){
+  document.getElementById('sdiag')?.remove();
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='sdiag'; ov.style.zIndex='10050';
+  ov.innerHTML='<div class="modal-box" style="max-width:560px"><div class="modal-title">🩺 Sync &amp; Update prüfen</div><div id="sdiag-b" style="font-size:12.5px">Prüfe …</div></div>';
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); }); document.body.appendChild(ov);
+  const out=[]; const row=(k,v,ok)=>`<tr><td style="padding:3px 8px 3px 0;color:var(--text3)">${k}</td><td style="padding:3px 0">${ok===true?'✅ ':ok===false?'❌ ':''}${v}</td></tr>`;
+  // 1) Version
+  let srvV=0; try{ srvV=_verNum(await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text()); }catch(e){}
+  const verOk=!srvV||srvV<=APP_VERSION;
+  out.push(row('App-Version',`v${APP_VERSION}${srvV?` · online v${srvV}`:''}${verOk?' (aktuell)':' → <b>Update verfügbar</b>'}`,verOk));
+  // 2) Verbindung
+  let remote=null, err='', rate='';
+  if(!gistOK()) err='Kein Sync eingerichtet (Token/Gist fehlt) – Menü › Gerät verbinden';
+  else{ try{ const r=await fetch('https://api.github.com/rate_limit',{headers:{'Authorization':`token ${GIST_TOKEN}`},cache:'no-store'}); if(r.status===401) err='Token ungültig oder abgelaufen (HTTP 401) – Gerät neu verbinden'; else { const j=await r.json(); rate=j.resources&&j.resources.core?`${j.resources.core.remaining}/${j.resources.core.limit}`:''; } }catch(e){ err='Keine Internetverbindung zu GitHub ('+e.message+')'; }
+    if(!err){ try{ remote=await _gistFetchRemote(); if(!remote) err='Gist enthält keine Cockpit-Daten'; }catch(e){ err='Gist nicht lesbar: '+e.message; } } }
+  out.push(row('Verbindung',err?err:`ok${rate?` · API-Kontingent ${rate}`:''}`,!err));
+  out.push(row('Status jetzt',`${syncStatus} ${syncMsg||''}`,syncStatus!=='error'));
+  let diffN=0;
+  if(remote){ const a=_diagSum(S), b=_diagSum(remote);
+    const tr=Object.keys(a).map(k=>{ const same=String(a[k])===String(b[k]); if(!same&&k!=='Gespeichert') diffN++; return `<tr><td style="padding:2px 8px 2px 0;color:var(--text3)">${k}</td><td>${a[k]}</td><td>${b[k]}</td><td>${k==='Gespeichert'?'':same?'✅':'⚠'}</td></tr>`; }).join('');
+    out.push(`<tr><td colspan="2" style="padding-top:8px"><table style="width:100%;font-size:12px"><tr style="color:var(--text3)"><td></td><td><b>Dieses Gerät</b></td><td><b>Online (Gist)</b></td><td></td></tr>${tr}</table></td></tr>`);
+    out.push(row('Abgleich',diffN?`${diffN} Unterschied(e) – „Jetzt abgleichen“ führt beide Stände zusammen`:'Dieses Gerät und Online sind gleich',!diffN)); }
+  const log=(window._syncLog||[]).slice(-8).reverse().map(x=>`${x.t} ${x.s==='error'?'❌':'✅'} ${loEsc(x.m||'')}`).join('<br>')||'–';
+  out.push(row('Letzte Sync-Ereignisse',`<span style="font-size:11.5px">${log}</span>`));
+  const rep=`Cockpit-Diagnose ${new Date().toLocaleString('de-CH')}\n`+document.createElement('div').textContent;
+  document.getElementById('sdiag-b').innerHTML=`<table style="width:100%">${out.join('')}</table>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px">
+      ${gistOK()&&!err?`<button class="primary" onclick="syncFix()">🔄 Jetzt abgleichen</button>`:''}
+      <button onclick="forceUpdate()">🚀 Update / neu laden</button>
+      <button onclick="syncDiagCopy()">📋 Bericht kopieren</button>
+      <button onclick="document.getElementById('sdiag').remove()">Schließen</button></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">„Jetzt abgleichen“ holt den Online-Stand, führt ihn mit diesem Gerät zusammen (nichts wird gelöscht) und lädt das Ergebnis hoch. „Update“ lädt die neueste App-Version (deine Daten bleiben).</div>`;
+}
+async function syncFix(){ const b=document.getElementById('sdiag-b'); if(b) b.innerHTML='Gleiche ab …';
+  try{ await gistLoad(); initHours(); checkDayRollover(); recalcAllHours(); await gistSave(); render(); }catch(e){ alert('Abgleich fehlgeschlagen: '+e.message); }
+  syncDiag(); }
+function syncDiagCopy(){ const t=(document.getElementById('sdiag-b')||{}).innerText||''; const txt='Cockpit-Diagnose '+new Date().toLocaleString('de-CH')+'\n'+t;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>_toast?_toast('📋 Bericht kopiert – im Chat einfügen'):0,()=>prompt('Kopieren:',txt)); }
 function showUpdateBanner(v){
   if(document.getElementById('upd-banner')) return;
   const b=document.createElement('div'); b.id='upd-banner';
@@ -2381,7 +2424,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.mob-menu-btn')) return;
   if(e.target.closest('.topbar-right button')||!e.target.closest('.topbar-right')) r.classList.remove('open');
 });
+window._syncLog=window._syncLog||[];
 function updateSyncUI(){
+  try{ if(syncStatus!=='loading'){ const L=window._syncLog, last=L[L.length-1]; if(!last||last.s!==syncStatus||last.m!==syncMsg) L.push({t:new Date().toLocaleTimeString('de-CH'),s:syncStatus,m:syncMsg}); if(L.length>30) L.shift(); } }catch(e){}
   const ts=syncStatus==='ok'?'ok':syncStatus==='error'?'err':'loading';
   const md=document.getElementById('mob-sync-dot'); if(md) md.className='sync-dot '+ts;
   document.querySelectorAll('.sync-indicator').forEach(el=>{
