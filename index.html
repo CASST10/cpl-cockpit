@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v424</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v425</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v424</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v425</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2345,7 +2345,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=424;
+const APP_VERSION=425;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2699,7 +2699,7 @@ function showAddSession(){
     <div class="modal-title" style="display:flex;align-items:center;gap:8px">➕ Session nachtragen<button style="margin-left:auto;font-size:11.5px;padding:3px 10px" onclick="document.getElementById('add-sess-modal').remove();showEditSessions()">✏️ Korrigieren</button></div>
     <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Für Lernzeit, die du ohne Timer gemacht oder vergessen hast einzutragen. Zählt für Stunden, Streak, Wochenübersicht & Tagesziele.</div>
     <div style="display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:center;font-size:13px">
-      <label>Datum</label><input type="date" id="as-date" value="${iso(y)}" max="${iso(today)}" style="padding:6px">
+      <label>Datum</label><input type="date" id="as-date" value="${iso(today)}" max="${iso(today)}" style="padding:6px">
       <label>Art</label>
       <select id="as-type" onchange="asTypeChange()" style="padding:6px">
         <option value="pomo">📚 Stage lernen</option>
@@ -2715,7 +2715,7 @@ function showAddSession(){
         <input type="number" id="as-h" min="0" max="12" step="1" value="1" style="width:60px;padding:6px"> h
         <input type="number" id="as-m" min="0" max="59" step="5" value="0" style="width:60px;padding:6px"> min
       </div>
-      <label>Startzeit</label><input type="time" id="as-time" value="14:00" style="padding:6px" title="Optional — für 'Beste Lernzeit'">
+      <label>Startzeit</label><input type="time" id="as-time" value="${(()=>{ const t=new Date(Date.now()-60*60000); const m=Math.floor(t.getMinutes()/5)*5; return String(t.getHours()).padStart(2,'0')+':'+String(m).padStart(2,'0'); })()}" style="padding:6px" title="Wann hast du angefangen?">
       <label>Notiz</label><input type="text" id="as-note" placeholder="optional, z.B. Kapitel 3 durchgearbeitet" style="padding:6px">
       <label></label><label id="as-done-wrap" style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="as-done"> Stage an diesem Tag abgeschlossen</label>
     </div>
@@ -2755,6 +2755,7 @@ function saveAddSession(){
   if(note) blk.topic=note;
   if(ds===todayStr()){ if(!S.dayBlocks)S.dayBlocks=[]; S.dayBlocks.unshift(blk); }
   else archiveBlocksByDate(ds,[blk],'');
+  try{ _toast('✓ '+Math.floor(mins/60)+'h '+(mins%60)+'min eingetragen'+(ds===todayStr()?' (heute)':' am '+ds+' – siehe Vergangene Tage')); }catch(e){}
   if(note){ if(!S.log)S.log=[]; S.log.unshift({ts:blk.ts||'',dt:ds,sid,mode:type,txt:'(nachgetragen) '+note,pb:1}); }
   if(type==='pomo'&&sid&&document.getElementById('as-done').checked&&!isDone(sid)){
     S.checked[sid]=true; _chkMark(sid,true);
@@ -4414,7 +4415,7 @@ function togDayBlock(id){
 // v410: Tages-Zeitstrahl – wann wie viel gelernt wurde (ts = Zeitpunkt, an dem der Block geloggt wurde = Ende)
 function dayTimelineHTML(blocks){
   const toM=s=>{ const m=/^(\d{1,2}):(\d{2})/.exec(s||''); return m?(+m[1])*60+(+m[2]):null; };
-  let L=blocks.filter(b=>b.done).map(b=>({b,e:toM(b.ts),d:+b.mins||0})).filter(x=>x.e!=null&&x.d>0).sort((a,b)=>a.e-b.e);
+  let L=blocks.filter(b=>b.done).map(b=>({b,e:toM(b.ts)!=null&&b.manual?toM(b.ts)+(+b.mins||0):toM(b.ts),d:+b.mins||0})).filter(x=>x.e!=null&&x.d>0).sort((a,b)=>a.e-b.e);
   // v424: laufender Fokus-Block wird live mitgezeigt (gestreift)
   const _n=new Date(), _nm=_n.getHours()*60+_n.getMinutes();
   const _lm=(typeof P!=='undefined'&&P.run&&P.phase==='work')?Math.floor((P.workElapsed||0)/60):0;
@@ -5766,7 +5767,7 @@ function renderStatFach(){
 function _hzDays(fromKey){
   const days={}; const add=(b,dk)=>{ const k=_dsToKey(b.date||dk); if(!k||k<fromKey) return; if(!b.done||['java','lhga','org'].includes(b.type)) return;
     const mins=+b.mins||Math.round((+b.hours||0)*60); if(!mins) return; const d=days[k]=days[k]||{k,mins:0,iv:[]}; d.mins+=mins;
-    const m=/^(\d{1,2}):(\d{2})/.exec(b.ts||''); if(m){ const e=(+m[1])*60+(+m[2]); d.iv.push([Math.max(0,e-mins),e]); } };
+    const m=/^(\d{1,2}):(\d{2})/.exec(b.ts||''); if(m){ const t=(+m[1])*60+(+m[2]); if(b.manual) d.iv.push([t,Math.min(1440,t+mins)]); else d.iv.push([Math.max(0,t-mins),t]); } };
   (S.archive||[]).forEach(a=>(a.blocks||[]).forEach(b=>add(b,a.date)));
   (S.dayBlocks||[]).forEach(b=>add(b,S.dayDate||todayStr()));
   return Object.values(days).sort((a,b)=>a.k<b.k?-1:1);
