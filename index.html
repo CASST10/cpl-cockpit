@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v426</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v427</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v426</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v427</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2345,7 +2345,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=426;
+const APP_VERSION=427;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2712,10 +2712,10 @@ function showAddSession(){
       <select id="as-stage" style="padding:6px"><optgroup label="Offen">${open.map(opt).join('')}</optgroup><optgroup label="Erledigt">${done.map(opt).join('')}</optgroup></select>
       <label>Dauer</label>
       <div style="display:flex;gap:6px;align-items:center">
-        <input type="number" id="as-h" min="0" max="12" step="1" value="1" style="width:60px;padding:6px"> h
-        <input type="number" id="as-m" min="0" max="59" step="5" value="0" style="width:60px;padding:6px"> min
+        <input type="number" id="as-h" min="0" max="12" step="1" value="0" style="width:60px;padding:6px"> h
+        <input type="number" id="as-m" min="0" max="59" step="5" value="50" style="width:60px;padding:6px"> min
       </div>
-      <label>Startzeit</label><input type="time" id="as-time" value="${(()=>{ const t=new Date(Date.now()-60*60000); const m=Math.floor(t.getMinutes()/5)*5; return String(t.getHours()).padStart(2,'0')+':'+String(m).padStart(2,'0'); })()}" style="padding:6px" title="Wann hast du angefangen?">
+      <label>Startzeit</label><input type="time" id="as-time" value="${(()=>{ const t=new Date(Date.now()-50*60000); const m=Math.floor(t.getMinutes()/5)*5; return String(t.getHours()).padStart(2,'0')+':'+String(m).padStart(2,'0'); })()}" style="padding:6px" title="Wann hast du angefangen?">
       <label>Notiz</label><input type="text" id="as-note" placeholder="optional, z.B. Kapitel 3 durchgearbeitet" style="padding:6px">
       <label></label><label id="as-done-wrap" style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="as-done"> Stage an diesem Tag abgeschlossen</label>
     </div>
