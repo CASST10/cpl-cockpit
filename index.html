@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v423</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v424</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v423</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v424</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2345,7 +2345,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=423;
+const APP_VERSION=424;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2411,6 +2411,9 @@ async function forceUpdate(){
   location.reload();
 }
 setTimeout(checkForUpdate,3000);
+// v424: Tagesverlauf jede halbe Minute auffrischen, solange "Heute" offen ist (laufender Block wächst live mit)
+setInterval(()=>{ try{ const el=document.getElementById('day-tl'); if(!el||S.tab!=='today') return; const t=todayStr();
+  const bl=(S.dayBlocks||[]).filter(b=>!b.date||b.date===t); el.outerHTML=dayTimelineHTML(bl)||'<div id="day-tl"></div>'; }catch(e){} },30000);
 setInterval(checkForUpdate,30*60*1000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkForUpdate(); });
 // v44: Handy-Menü (☰) — oben rechts war die Leiste auf dem Handy ausgeblendet
@@ -4073,8 +4076,9 @@ function pomoPulse(){
   n=Math.min(n,12*3600);
   P._lastTickAt+=n*1000;
   _inTick=true; _bulkTick=n>1;
-  try{ for(let i=0;i<n&&P.run;i++) tickP(); }
-  finally{ _bulkTick=false; }
+  const _t0=P._lastTickAt-n*1000;
+  try{ for(let i=0;i<n&&P.run;i++){ window._tickNow=_t0+(i+1)*1000; tickP(); } }
+  finally{ _bulkTick=false; window._tickNow=0; }
   try{ if(n>1) updP(); }finally{ _inTick=false; }
 }
 function workSecs(){ return P.mode==='home'?25*60:50*60; }
@@ -4104,7 +4108,7 @@ function tickP(){
     P.workElapsed++;
     if(P.workElapsed>=workSecs()){
       P.block++;
-      logPomoBlockNow(Math.round(workSecs()/60),{deferNote:true}); // im Flow: keine Notiz-Unterbrechung
+      logPomoBlockNow(Math.round(workSecs()/60),{deferNote:true,blockNo:P.block}); // im Flow: keine Notiz-Unterbrechung
       P.workElapsed=0;
       if(P.block>=P.total){ clearInterval(P.tim); P.tim=null; P.run=false; flushNotePrompt(); }
     }
@@ -4116,7 +4120,7 @@ function tickP(){
       P.block++;
       const elapsedMin=Math.max(1,Math.round(P.workElapsed/60));
       const _goesFlow=P.flow&&P.block<P.total;
-      logPomoBlockNow(elapsedMin,{deferNote:_goesFlow}); // geht's im Flow weiter → Notiz erst am Ende
+      logPomoBlockNow(elapsedMin,{deferNote:_goesFlow,blockNo:P.block}); // geht's im Flow weiter → Notiz erst am Ende
       P.workElapsed=0;
       if(P.block>=P.total){ clearInterval(P.tim); P.tim=null; P.run=false; }
       else if(P.flow){
@@ -4138,7 +4142,10 @@ function tickP(){
 // ── Log each Pomodoro block individually as it completes ─────────
 function pomoIsFollower(){ return !!(P.owner&&P.owner!==DEV_ID); }
 function logPomoBlockNow(minsOverride, opts){
-  if(pomoIsFollower()) return;   // läuft auf anderem Gerät → dort wird geloggt
+  // v424: reguläre Blöcke bekommen eine feste ID (Session + Blocknummer) → jedes Gerät darf loggen, doppelt geht nicht.
+  // Vorher loggte nur das "Besitzer"-Gerät; war es geschlossen/im Standby, gingen Blöcke verloren.
+  const _bno=opts&&opts.blockNo!=null&&P.sess?opts.blockNo:null;
+  if(_bno==null&&pomoIsFollower()) return;   // Sonderfälle (Rep/Satt) weiter nur auf dem Besitzer-Gerät
   const mins=minsOverride||(P.mode==='home'?25:50);
   const pm=P.pomoMode||'stage';
   let stageId=null, type='pomo', label='Pomodoro';
@@ -4159,11 +4166,12 @@ function logPomoBlockNow(minsOverride, opts){
   }
 
   P.nlog=(P.nlog||0)+1;
-  let _bid=P.sess?P.sess+P.nlog:Date.now();
+  let _bid=_bno!=null?P.sess+500+_bno:(P.sess?P.sess+P.nlog:Date.now());
+  if(_bno!=null&&_allBlocksOf(S).some(b=>b.id===_bid)) return;   // diesen Block hat schon ein Gerät geloggt
   if(!P.sess){ const mx=Math.max(0,...(S.dayBlocks||[]).map(b=>b.id||0)); if(_bid<=mx) _bid=mx+1; }
   if((S.dayBlocks||[]).some(b=>b.id===_bid)) return;   // schon vom anderen Gerät geloggt
   const blk={id:_bid,date:todayStr(),stageId,label,mins,hours:Math.round(mins/60*100)/100,done:true,type,
-    ts:new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})};
+    ts:new Date(window._tickNow||Date.now()).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})};
   if(pm==='satt'&&P.satt){ blk.sattFrom=P.satt.fromId; }
   const _aq=(pm==='stage'&&P.aq&&P.aq.id===stageId)?P.aq:null;
   if(_aq){ blk.aq=_aq.scope; blk.topic='🎯 ATPL Q'; }
@@ -4407,7 +4415,11 @@ function togDayBlock(id){
 function dayTimelineHTML(blocks){
   const toM=s=>{ const m=/^(\d{1,2}):(\d{2})/.exec(s||''); return m?(+m[1])*60+(+m[2]):null; };
   let L=blocks.filter(b=>b.done).map(b=>({b,e:toM(b.ts),d:+b.mins||0})).filter(x=>x.e!=null&&x.d>0).sort((a,b)=>a.e-b.e);
-  if(!L.length) return '';
+  // v424: laufender Fokus-Block wird live mitgezeigt (gestreift)
+  const _n=new Date(), _nm=_n.getHours()*60+_n.getMinutes();
+  const _lm=(typeof P!=='undefined'&&P.run&&P.phase==='work')?Math.floor((P.workElapsed||0)/60):0;
+  if(_lm>=1){ const pm=P.pomoMode||'stage'; L.push({b:{label:'läuft',stageId:pm==='stage'?S.activeId:(P.xrep&&P.xrep.id)||null,type:pm==='java'?'java':pm==='lhga'?'lhga':pm==='xrep'||pm==='satt'?'rep':'pomo',ts:String(Math.floor(_nm/60)).padStart(2,'0')+':'+String(_nm%60).padStart(2,'0')},e:_nm,d:_lm,live:true}); }
+  if(!L.length) return '<div id="day-tl"></div>';
   let prevE=-1; L.forEach(x=>{ x.s=Math.max(x.e-x.d, prevE<x.e?Math.max(prevE,x.e-x.d):x.e-x.d); if(x.s<0)x.s=0; prevE=Math.max(prevE,x.e); });
   const h0=Math.min(7,Math.floor(L[0].s/60)), h1=Math.max(20,Math.ceil(Math.max(...L.map(x=>x.e))/60));
   const span=(h1-h0)*60, pc=m=>((m-h0*60)/span*100).toFixed(2);
@@ -4420,16 +4432,16 @@ function dayTimelineHTML(blocks){
     +(hh<h1&&hh%2===0?`<div style="position:absolute;left:${pc(hh*60)}%;bottom:-17px;font-size:10px;color:var(--text3);transform:translateX(-50%)">${hh}:00</div>`:''); }
   L.forEach(x=>{ const s=x.b.stageId?ALL99.find(y=>y.id==x.b.stageId):null; const sm=x.s, em=x.e;
     const t=`${String(Math.floor(sm/60)).padStart(2,'0')}:${String(sm%60).padStart(2,'0')}–${x.b.ts} · ${em-sm} min · ${(s?'#'+s.id+' '+s.t:x.b.label).replace(/"/g,'')}`;
-    bars+=`<div title="${t}" style="position:absolute;left:${pc(sm)}%;width:calc(${(((em-sm)/span)*100).toFixed(2)}% - 2px);top:4px;bottom:4px;border-radius:4px;background:${col(x.b)};opacity:.9"></div>`; });
+    bars+=`<div title="${x.live?'läuft gerade · ':''}${t}" style="position:absolute;left:${pc(sm)}%;width:calc(${(((em-sm)/span)*100).toFixed(2)}% - 2px);top:4px;bottom:4px;border-radius:4px;background:${x.live?`repeating-linear-gradient(135deg,${col(x.b)} 0 6px,transparent 6px 10px)`:col(x.b)};opacity:.9;${x.live?`outline:1px solid ${col(x.b)}`:''}"></div>`; });
   const nowLine=(nm>h0*60&&nm<h1*60)?`<div title="jetzt" style="position:absolute;left:${pc(nm)}%;top:-3px;bottom:-3px;border-left:2px solid #f87171"></div>`:'';
   // Lernminuten pro Stunde
   const per={}; L.forEach(x=>{ for(let m=x.s;m<x.e;m++){ const k=Math.floor(m/60); per[k]=(per[k]||0)+1; } });
   let hist=''; for(let hh=h0;hh<h1;hh++){ const v=per[hh]||0; hist+=`<div title="${hh}:00–${hh+1}:00 · ${v} min" style="position:absolute;left:${pc(hh*60)}%;width:calc(${(100/(h1-h0)).toFixed(2)}% - 3px);bottom:0;height:${Math.round(v/60*100)}%;background:${v>=45?'var(--green)':v>=20?'var(--blue)':'#475569'};border-radius:3px 3px 0 0;opacity:.75"></div>`; }
-  const tot=L.reduce((a,x)=>a+(x.e-x.s),0), first=L[0].s, last=Math.max(...L.map(x=>x.e));
+  const tot=L.reduce((a,x)=>a+(x.e-x.s),0), first=Math.min(...L.map(x=>x.s)), last=Math.max(...L.map(x=>x.e)); const liveM=L.filter(x=>x.live).reduce((a,x)=>a+(x.e-x.s),0);
   const fm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
-  return `<div class="raised" style="padding:12px 14px 24px;margin-bottom:12px">
+  return `<div id="day-tl" class="raised" style="padding:12px 14px 24px;margin-bottom:12px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="sec" style="margin:0">🕒 Tagesverlauf</span>
-    <span style="font-size:11px;color:var(--text2)">${fm(first)}–${fm(last)} · ${Math.floor(tot/60)}h ${tot%60}min gelernt</span></div>
+    <span style="font-size:11px;color:var(--text2)">${fm(first)}–${fm(last)} · ${Math.floor(tot/60)}h ${tot%60}min gelernt${liveM?` <span style="color:var(--green)">(inkl. ${liveM} min laufend)</span>`:''}</span></div>
     <div style="position:relative;height:34px;margin-bottom:4px">${hist}</div>
     <div style="position:relative;height:26px;background:rgba(148,163,184,.06);border-radius:6px">${ticks}${bars}${nowLine}</div>
   </div>`;
@@ -4936,6 +4948,7 @@ function renderToday(){
 
   // Today's blocks
   const blocks=S.dayBlocks||[];
+  if(!blocks.length) h+=dayTimelineHTML([]);
   if(blocks.length){
     h+=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <div class="sec" style="margin-bottom:0;flex:1">Heutige Bloecke (${blocks.length})</div>
