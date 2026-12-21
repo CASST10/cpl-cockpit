@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v428</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v429</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v428</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v429</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -877,6 +877,29 @@ function archiveBlocksByDate(dateStr, blocks, note){
   }
 }
 
+// v429: Blöcke, die nicht zu heute gehören, aus "Heute" entfernen:
+//  a) Blöcke mit anderem Datum → ins Archiv ihres Tages
+//  b) Blöcke mit heutigem Datum, aber Uhrzeit in der Zukunft (nachgeholt nach Mitternacht, v424-Fehler) → gehören zu gestern;
+//     gibt es dort schon denselben Block (gleiche Stage, Dauer, Uhrzeit ±3 min) → Doppel, wird gelöscht
+function _repairDayBlocks(){
+  const today=todayStr(); if(!S.dayBlocks||!S.dayBlocks.length) return 0;
+  const now=new Date(), nm=now.getHours()*60+now.getMinutes(); const tm=s=>{ const m=/^(\d{1,2}):(\d{2})/.exec(s||''); return m?(+m[1])*60+(+m[2]):null; };
+  const y=new Date(now); y.setDate(y.getDate()-1); const yd=_dsOf(y);
+  let moved=0; const keep=[], byDate={};
+  S.dayBlocks.forEach(b=>{
+    let d=b.date||today;
+    if(d===today&&!b.manual&&tm(b.ts)!=null&&tm(b.ts)>nm+5){ d=yd; b.date=yd; }
+    if(d===today){ keep.push(b); return; }
+    moved++;
+    const arch=(S.archive||[]).find(a=>a.date===d); const dup=arch&&(arch.blocks||[]).find(x=>x.id!==b.id&&(x.stageId||0)===(b.stageId||0)&&(+x.mins||0)===(+b.mins||0)&&x.type===b.type&&tm(x.ts)!=null&&Math.abs(tm(x.ts)-tm(b.ts))<=3);
+    if(dup){ _tomb(b.id); return; }
+    (byDate[d]=byDate[d]||[]).push(b);
+  });
+  if(!moved) return 0;
+  Object.entries(byDate).forEach(([d,L])=>archiveBlocksByDate(d,L,''));
+  S.dayBlocks=keep; try{ recalcAllHours(); }catch(e){} try{ saveState(); }catch(e){}
+  console.log('v429: '+moved+' Blöcke aus Heute korrigiert'); return moved;
+}
 function checkDayRollover(){
   const today=todayStr();
   if(S.dayDate && S.dayDate !== today){
@@ -901,6 +924,7 @@ function checkDayRollover(){
     S.dayNote='';
   }
   S.dayDate=today;
+  try{ _repairDayBlocks(); }catch(e){ console.warn('repairDay',e); }
   try{ applyDeadline(); }catch(e){ console.warn('deadline',e); }
   try{ ensureRepBase(); }catch(e){ console.warn('repBase',e); }
   try{ snapshotTodayGoal(); }catch(e){ console.warn('goal snapshot',e); }
@@ -2345,7 +2369,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=428;
+const APP_VERSION=429;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4171,7 +4195,7 @@ function logPomoBlockNow(minsOverride, opts){
   if(_bno!=null&&_allBlocksOf(S).some(b=>b.id===_bid)) return;   // diesen Block hat schon ein Gerät geloggt
   if(!P.sess){ const mx=Math.max(0,...(S.dayBlocks||[]).map(b=>b.id||0)); if(_bid<=mx) _bid=mx+1; }
   if((S.dayBlocks||[]).some(b=>b.id===_bid)) return;   // schon vom anderen Gerät geloggt
-  const blk={id:_bid,date:todayStr(),stageId,label,mins,hours:Math.round(mins/60*100)/100,done:true,type,
+  const blk={id:_bid,date:window._tickNow?_dsOf(new Date(window._tickNow)):todayStr(),stageId,label,mins,hours:Math.round(mins/60*100)/100,done:true,type,
     ts:new Date(window._tickNow||Date.now()).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})};
   if(pm==='satt'&&P.satt){ blk.sattFrom=P.satt.fromId; }
   const _aq=(pm==='stage'&&P.aq&&P.aq.id===stageId)?P.aq:null;
