@@ -528,11 +528,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v430</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v431</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v430</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v431</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2369,7 +2369,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=430;
+const APP_VERSION=431;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3225,6 +3225,7 @@ const ABBR_CTX={PA:{'032':'power available','081':'power available'},
  THR:{'010':'threshold','022':'threshold'},
  TOD:{'032':'take-off distance','033':'top of descent'},
  TR:{'021':'transformer rectifier','061':'track'},
+ MC:{'033':'magnetic course','061':'magnetic course'}, MOR:{'050':'meteorological optical range'},
  VMC:{'010':'visual meteorological conditions','032':'minimum control speed','081':'minimum control speed'},
  VS:{'032':'stall speed','081':'stall speed','022':'vertical speed'},
  VC:{'040':'vital capacity'}, TV:{'040':'tidal volume'}, RV:{'040':'residual volume'}, IRV:{'040':'inspiratory reserve volume'}, ERV:{'040':'expiratory reserve volume'}, TLC:{'040':'total lung capacity'}, SV:{'040':'stroke volume'}, HR:{'040':'heart rate'}
@@ -3235,7 +3236,7 @@ function _abGet(m,subj){
   const G=window.ABBR||{};
   const one=t=>(ABBR_CTX[t]||{})[subj]||G[t]||'';
   if(one(m)) return [m,one(m)];
-  if(m.length>3&&m.endsWith('s')&&one(m.slice(0,-1))) return [m.slice(0,-1),one(m.slice(0,-1))];
+  if(m.length>2&&m.endsWith('s')&&one(m.slice(0,-1))) return [m.slice(0,-1),one(m.slice(0,-1))];
   return null;
 }
 const _AB_RE=/(?<![A-Za-z0-9&#;])(CB-IR|[A-Z][A-Z0-9]{1,6}s?)(?![A-Za-z0-9₀-₉])/g;
