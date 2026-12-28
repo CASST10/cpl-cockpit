@@ -400,6 +400,10 @@
 
 
   /* Tagesabschluss Modal */
+  .pd-drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:16px;line-height:1;color:var(--text3);padding:4px 2px 4px 0;flex-shrink:0;align-self:flex-start;margin-top:2px}
+  .pd-drag:hover{color:var(--text)}
+  .pd-dragging{position:fixed;z-index:20000;background:var(--bg2);border:1px solid #7c6cf0;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:.95;pointer-events:none;padding:7px 8px}
+  .pd-ph{border:2px dashed #7c6cf0;border-radius:10px;margin:4px 0;background:rgba(124,108,240,.08)}
   .pd-quick{display:flex;gap:6px}
   .pd-quick input{flex:1;min-width:0;font-size:15px;padding:10px 12px}
   .pd-plus{font-size:20px;padding:4px 16px;font-weight:700}
@@ -434,7 +438,7 @@
   .pd-hint{font-size:11px;color:var(--text3);margin:-2px 0 4px;line-height:1.4}
   .pd-brkw{display:flex;gap:6px;align-items:center;padding:6px 8px;margin-bottom:5px;border:1px solid var(--green-dim);border-radius:8px;background:rgba(34,197,94,.07)}
   .pd-brkw button{font-size:11px;padding:3px 8px}
-  @media(max-width:620px){.pd-trow .pd-acts{flex-basis:100%;justify-content:flex-start;padding-left:76px}}
+  @media(max-width:620px){.pd-trow .pd-acts{flex-basis:100%;justify-content:flex-start;padding-left:92px}}
   .pd-wrap{flex-wrap:wrap}
   .pd-wrap .pd-txt{flex:1 1 55%}
   @media(max-width:620px){.pd-wrap .pd-acts{flex-basis:100%;justify-content:flex-start;padding-left:27px}}
@@ -596,11 +600,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v462</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v463</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v462</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v463</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2437,7 +2441,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=462;
+const APP_VERSION=463;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8546,7 +8550,8 @@ function _pdTimeline(k,opt){
     let segs='';
     if(isP&&o.segs){ const br=o.segs.filter(s=>s.gap||(!s.w&&((s.tasks&&s.tasks.length)||opt.edit||s.cur)));
       segs=br.map(s=>s.gap?`<div class="pd-seg pd-seggap">⏸ ${_m2hm(s.s)}–${_m2hm(s.e)} unterbrochen (fixer Termin)${s.tasks&&s.tasks.length?' · '+s.tasks.map(x=>`<span class="pd-segt" onclick="pdToggle(${x.id})">${x.text}</span>`).join(' '):''}</div>`:`<div class="pd-seg${s.cur?' pd-segcur':''}"><span>☕ ${_m2hm(s.s)}–${_m2hm(s.e)}</span> ${s.tasks&&s.tasks.length?s.tasks.map(x=>`<span class="pd-segt" onclick="pdToggle(${x.id})" title="abhaken">${x.text}${x.min?` (${_pdMin(x.min)})`:''}</span>`).join(' '):'<i>Pause</i>'}${s.e-s.s>L.b+0.5&&!s.cur?' <span class="pd-late">→ verlängert</span>':''}</div>`).join(''); }
-    return `<div class="pd-trow${o.run?' pd-run':''}${o.fixed?' pd-fix':''}"><div class="pd-tm">${tm}</div><div class="pd-ico">${ic}</div>${chk}<div class="pd-txt">${t.text}${chips?`<div class="pd-meta">${chips}</div>`:''}${segs}</div>${acts?`<div class="pd-acts">${acts}</div>`:''}</div>`;
+    const dragOk=(opt.edit||opt.quick)&&!o.run&&!t.done;
+    return `<div class="pd-trow${o.run?' pd-run':''}${o.fixed?' pd-fix':''}" data-pdid="${t.id}" data-pdday="${k}">${dragOk?`<span class="pd-drag" title="Ziehen zum Verschieben" onpointerdown="_pdDragStart(event,${t.id})">⠿</span>`:''}<div class="pd-tm">${tm}</div><div class="pd-ico">${ic}</div>${chk}<div class="pd-txt">${t.text}${chips?`<div class="pd-meta">${chips}</div>`:''}${segs}</div>${acts?`<div class="pd-acts">${acts}</div>`:''}</div>`;
   };
   plan.items.forEach(o=>{
     if(plan.isToday&&!nowShown&&o.s>nowM+0.5&&!o.run){ h+=`<div class="pd-now">jetzt ${_m2hm(nowM)}</div>`; nowShown=true; }
@@ -8559,6 +8564,62 @@ function _pdTimeline(k,opt){
 
 setInterval(()=>{ try{ const a=document.activeElement; if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)) return; if(document.getElementById('pd-modal')){ _pdRenderModal(); return; } if(S.tab==='today'&&document.querySelector('.pd-card')) render(); }catch(e){} },60000);
 // Karte im Heute-Tab
+
+// v463: Drag & Drop im Zeitplan (Maus + Touch). Griff ⠿ ziehen → neue Reihenfolge; ein fixer Eintrag wird dabei „angeschlossen“.
+let _pdDrag=null;
+function _pdDragStart(e,id){
+  const row=e.target.closest('.pd-trow'); if(!row) return;
+  e.preventDefault(); e.stopPropagation();
+  const par=row.parentElement, rows=[...par.querySelectorAll(':scope > .pd-trow[data-pdid]')];
+  const r=row.getBoundingClientRect();
+  const ph=document.createElement('div'); ph.className='pd-ph'; ph.style.height=r.height+'px';
+  row.after(ph);
+  row.classList.add('pd-dragging'); row.style.width=r.width+'px'; row.style.left=r.left+'px'; row.style.top=r.top+'px';
+  _pdDrag={id,row,par,ph,dy:e.clientY-r.top,y:e.clientY,scroller:row.closest('.modal-box')||document.scrollingElement,timer:null,moved:false};
+  try{ e.target.setPointerCapture(e.pointerId); }catch(x){}
+  document.addEventListener('pointermove',_pdDragMove,{passive:false});
+  document.addEventListener('pointerup',_pdDragEnd); document.addEventListener('pointercancel',_pdDragEnd);
+  _pdDrag.timer=setInterval(_pdAutoScroll,30);
+}
+function _pdDragMove(e){
+  const D=_pdDrag; if(!D) return; e.preventDefault();
+  D.y=e.clientY; D.moved=true;
+  D.row.style.top=(e.clientY-D.dy)+'px';
+  const sibs=[...D.par.querySelectorAll(':scope > .pd-trow[data-pdid]:not(.pd-dragging)')];
+  let before=null;
+  for(const s of sibs){ const b=s.getBoundingClientRect(); if(e.clientY<b.top+b.height/2){ before=s; break; } }
+  if(before){ if(D.ph.nextSibling!==before) D.par.insertBefore(D.ph,before); }
+  else if(sibs.length){ const last=sibs[sibs.length-1]; let after=last; while(after.nextElementSibling&&!after.nextElementSibling.matches('.pd-trow[data-pdid],.pd-end,.pd-donebox,.pd-addrow')&&after.nextElementSibling!==D.ph) after=after.nextElementSibling; if(after.nextSibling!==D.ph) after.after(D.ph); }
+}
+function _pdAutoScroll(){
+  const D=_pdDrag; if(!D||!D.scroller) return;
+  const sc=D.scroller, box=sc===document.scrollingElement?{top:0,bottom:window.innerHeight}:sc.getBoundingClientRect();
+  const edge=60; let v=0;
+  if(D.y<box.top+edge) v=-Math.ceil((box.top+edge-D.y)/4); else if(D.y>box.bottom-edge) v=Math.ceil((D.y-(box.bottom-edge))/4);
+  if(v){ sc.scrollTop+=v; }
+}
+function _pdDragEnd(){
+  const D=_pdDrag; if(!D) return; _pdDrag=null;
+  clearInterval(D.timer);
+  document.removeEventListener('pointermove',_pdDragMove); document.removeEventListener('pointerup',_pdDragEnd); document.removeEventListener('pointercancel',_pdDragEnd);
+  const order=[]; let pos=0;
+  [...D.par.children].forEach(el=>{ if(el===D.ph){ order.push(D.id); } else if(el.matches&&el.matches('.pd-trow[data-pdid]')&&!el.classList.contains('pd-dragging')) order.push(+el.dataset.pdid); });
+  D.ph.remove(); D.row.classList.remove('pd-dragging'); D.row.style.cssText='';
+  if(!D.moved){ return; }
+  pdReorder(order.filter(x=>x>0),D.id);
+}
+function pdReorder(ids,movedId){
+  const map=new Map((S.todos||[]).map(t=>[t.id,t]));
+  const mv=map.get(movedId); const prevOrder=ids.slice();
+  let changed=false;
+  ids.forEach((id,i)=>{ const t=map.get(id); if(t&&t.ord!==i){ t.ord=i; _pdTouch(t); changed=true; } });
+  if(mv&&mv.at){
+    // Hat sich die Position relativ zu den anderen wirklich geändert? Dann Uhrzeit lösen → schliesst an.
+    delete mv.at; _pdTouch(mv); changed=true; try{ loFlash('⛓ '+String(mv.text).replace(/<[^>]+>/g,'')+' schliesst jetzt an (feste Uhrzeit entfernt)'); }catch(e){}
+  }
+  if(changed){ saveState(); _pdRefresh(); }
+}
+
 function _pdTodayAdd(){
   const k=_pdK(0), i=document.getElementById('pd-q'), m=document.getElementById('pd-qm'); if(!i||!i.value.trim()){ i&&i.focus(); return; }
   String(i.value).split(/\n|;\s*/).map(x=>x.trim()).filter(Boolean).forEach(l=>_pdAddParsed(k,l,{min:m?+m.value:0})); render(); setTimeout(()=>document.getElementById('pd-q')?.focus(),30);
