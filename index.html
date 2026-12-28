@@ -400,6 +400,39 @@
 
 
   /* Tagesabschluss Modal */
+  .pd-wrap{flex-wrap:wrap}
+  .pd-wrap .pd-txt{flex:1 1 55%}
+  @media(max-width:620px){.pd-wrap .pd-acts{flex-basis:100%;justify-content:flex-start;padding-left:27px}}
+  .pd-row .chk:not(.on) svg{opacity:0}
+  .pd-strip{display:flex;gap:5px;overflow-x:auto;padding:6px 0 4px;margin-bottom:2px}
+  .pd-day{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;padding:5px 6px;font-size:11px;position:relative}
+  .pd-day span{font-size:10px;color:var(--text3);white-space:nowrap}
+  .pd-day i{position:absolute;top:1px;right:3px;font-style:normal;font-size:9px}
+  .pd-day.on{background:#1E1A45;border-color:#7c6cf0;color:#c4b5fd}
+  .pd-wday{padding:10px 0;border-top:1px solid var(--border)}
+  .pd-card{margin-bottom:14px;border-color:#3d3580}
+  .pd-row{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid #2a2f45}
+  .pd-row .chk{margin-top:2px}
+  .pd-txt{flex:1;min-width:0;font-size:13px;line-height:1.35;word-break:break-word}
+  .pd-done .pd-txt{color:var(--text3);text-decoration:line-through}
+  .pd-meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  .pd-chip{font-size:10.5px;padding:1px 6px;border-radius:9px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);white-space:nowrap}
+  .pd-late{color:#fbbf24;border-color:#5a3a00}
+  .pd-acts{display:flex;gap:4px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+  .pd-ic{cursor:pointer;font-size:12px;padding:2px 5px;border-radius:6px;color:var(--text2)}
+  .pd-ic:hover{background:var(--bg3)}
+  .pd-x{color:var(--text3)}
+  .pd-btn{font-size:11px;padding:3px 8px}
+  .pd-sel{font-size:12px;padding:4px 6px}
+  .pd-sub{font-size:11px;font-weight:700;color:#fbbf24;margin:10px 0 2px}
+  .pd-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
+  .pd-focus{font-size:13px;padding:7px 10px;border-radius:8px;background:#1E1A45;border:1px solid #3d3580;margin-bottom:4px}
+  .pd-focusin{width:100%;font-size:13px;padding:8px 10px}
+  .pd-addrow{display:flex;gap:6px;margin-top:8px}
+  .pd-addrow input{flex:1;min-width:0}
+  .pd-empty{font-size:12px;color:var(--text3);padding:6px 0}
+  .pd-nav{font-size:15px;padding:4px 10px;min-width:34px}
+  .pd-box{max-width:680px}
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto}
   .modal-title{font-size:20px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
@@ -528,11 +561,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v447</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v448</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v447</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v448</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2369,7 +2402,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=447;
+const APP_VERSION=448;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2567,6 +2600,7 @@ function mergeStates(local, remote){
 
   // 3) Gedanken/Todos, Termine
   M.todos=_unionById(prim.todos,sec.todos,del).sort((a,b)=>(b.id||0)-(a.id||0));
+  { const A=(prim.dayFocus&&typeof prim.dayFocus==='object')?prim.dayFocus:{}, B=(sec.dayFocus&&typeof sec.dayFocus==='object')?sec.dayFocus:{}; M.dayFocus={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const a=A[k],b=B[k]; M.dayFocus[k]=(!b||(a&&(a.mt||0)>=(b.mt||0)))?a:b; }); const cut=_keyOf(_addDays(new Date(),-30)); Object.keys(M.dayFocus).forEach(k=>{ if(k<cut) delete M.dayFocus[k]; }); }
   { const A=(prim.revisit&&typeof prim.revisit==='object')?prim.revisit:{}, B=(sec.revisit&&typeof sec.revisit==='object')?sec.revisit:{}; M.revisit={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.revisit[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v391
   { const A=(prim.cardMarks&&typeof prim.cardMarks==='object')?prim.cardMarks:{}, B=(sec.cardMarks&&typeof sec.cardMarks==='object')?sec.cardMarks:{}; M.cardMarks={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.cardMarks[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v411
   { const A=(prim.hzLog&&typeof prim.hzLog==='object')?prim.hzLog:{}, B=(sec.hzLog&&typeof sec.hzLog==='object')?sec.hzLog:{}; M.hzLog={}; new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{ const x=A[k],y=B[k]; M.hzLog[k]=(!y||(x&&(x.t||0)>=(y.t||0)))?x:y; }); }   // v416
@@ -4975,10 +5009,11 @@ function renderToday(){
     </div>
     <div style="display:flex;gap:6px;flex-shrink:0">
       <button onclick="todoOpen()" style="font-size:12px;padding:6px 10px;background:#1E1A45;border-color:#3d3580;color:#A78BFA">📝 Todos</button>
+      <button onclick="showPlanDay(_pdK(1))" style="font-size:12px;padding:6px 10px">📅 Morgen</button>
       <button onclick="showDayEnd()" style="font-size:12px;padding:6px 10px;background:var(--blue-bg);border-color:#1A3A80;color:#60A5FA">🌙 Abschluss</button>
     </div>
   </div>
-  `+todayPlanHTML(false)+achievementsHTML()+timeBarsHTML()+`
+  `+dayTasksHTML()+todayPlanHTML(false)+achievementsHTML()+timeBarsHTML()+`
 
   <div class="raised">
     <div class="sec" style="margin-top:0">📚 Pomodoro Stage (50min → auf Stage angerechnet)</div>
@@ -8191,7 +8226,8 @@ function showDayEnd(){
         </div>
         <div>
           <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">🌅 MORGEN-FOKUS</div>
-          <textarea class="modal-ta" id="de-tomorrow" placeholder="Wichtigste Aufgabe(n) für morgen...">${(S.tomorrowNote)||''}</textarea>
+          <textarea class="modal-ta" id="de-tomorrow" placeholder="Wichtigste Aufgabe(n) für morgen...">${loEsc(pdFocus(_pdK(1))||S.tomorrowNote||'')}</textarea>
+          <button onclick="saveDayEnd(true)" style="margin-top:6px;font-size:12px;padding:5px 10px;width:100%">📅 Morgen im Detail planen →</button>
         </div>
       </div>
 
@@ -8210,16 +8246,181 @@ function showDayEnd(){
   document.body.appendChild(overlay);
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayEnd();});
 }
-function saveDayEnd(){
+function saveDayEnd(plan){
   S.dayNote=document.getElementById('de-reflect')?.value||'';
-  S.tomorrowNote=document.getElementById('de-tomorrow')?.value||'';
+  const tf=document.getElementById('de-tomorrow')?.value||'';
+  if(tf!==pdFocus(_pdK(1))) pdSetFocus(_pdK(1),tf);
+  S.tomorrowNote='';
   saveState();
   closeDayEnd();
   render();
+  if(plan) showPlanDay(_pdK(1));
 }
 function closeDayEnd(){
   const el=document.getElementById('day-end-modal');
   if(el) el.remove();
+}
+
+// ── v448: TAGESPLANUNG (Aufgaben für heute/morgen, Sammelliste) ─────────────
+// Aufgaben sind normale S.todos mit optionalem Feld day ('YYYY-MM-DD'), min (Schätzung) und stageId.
+// Ohne day = Sammelliste. Tagesfokus pro Datum in S.dayFocus = {key:{t,mt}}.
+function _pdK(n){ return _keyOf(_addDays(new Date(),n||0)); }
+function _pdLabel(k){ const t=_pdK(0), m=_pdK(1); if(k===t) return 'Heute'; if(k===m) return 'Morgen';
+  const [y,mo,d]=k.split('-').map(Number); return new Date(y,mo-1,d).toLocaleDateString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit'}); }
+function _pdLong(k){ const [y,mo,d]=k.split('-').map(Number); return new Date(y,mo-1,d).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'}); }
+function _pdOpen(){ return (S.todos||[]).filter(t=>!t.done); }
+function pdTasksOn(k){ return (S.todos||[]).filter(t=>t.day===k).sort((a,b)=>(a.ord??a.id)-(b.ord??b.id)); }
+function pdOverdue(){ const t=_pdK(0); return _pdOpen().filter(x=>x.day&&x.day<t).sort((a,b)=>a.day<b.day?-1:1); }
+function pdBacklog(){ return _pdOpen().filter(x=>!x.day); }
+function pdFocus(k){ const f=(S.dayFocus||{})[k]; return f?f.t||'':''; }
+function pdSetFocus(k,v){ if(!S.dayFocus) S.dayFocus={}; S.dayFocus[k]={t:v,mt:Date.now()}; saveState(); }
+function _pdMin(m){ m=+m||0; if(!m) return ''; return m>=60?(Math.floor(m/60)+'h'+(m%60?(' '+m%60+'′'):'')):m+'′'; }
+function _pdTouch(t){ t.mt=Date.now(); }
+function pdAdd(k,txt,min,stageId){
+  txt=String(txt||'').trim(); if(!txt) return;
+  if(!S.todos) S.todos=[];
+  const id=Math.max(Date.now(),...(S.todos||[]).map(x=>+x.id||0).map(x=>x+1));
+  const o={id,text:loEsc(txt),done:false,type:'task',ts:new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}),dt:todayStr(),mt:id};
+  if(k){ o.day=k; o.ord=Math.max(0,...pdTasksOn(k).map(x=>x.ord??0))+1; }
+  if(+min) o.min=+min; if(+stageId) o.stageId=+stageId;
+  S.todos.unshift(o); saveState();
+}
+function pdSchedule(id,k){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return;
+  if(k){ t.day=k; t.ord=Math.max(0,...pdTasksOn(k).filter(x=>x.id!==id).map(x=>x.ord??0))+1; } else { delete t.day; delete t.ord; }
+  _pdTouch(t); saveState(); _pdRefresh(); }
+function pdToggle(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.done=!t.done; if(t.done) t.doneDay=_pdK(0); _pdTouch(t); saveState(); _pdRefresh(); }
+function pdDel(id){ S.todos=(S.todos||[]).filter(x=>x.id!==id); _tomb(id); saveState(); _pdRefresh(); }
+function pdMove(id,dir){ const t=(S.todos||[]).find(x=>x.id===id); if(!t||!t.day) return; const L=pdTasksOn(t.day); const i=L.findIndex(x=>x.id===id), j=i+dir; if(j<0||j>=L.length) return;
+  [L[i],L[j]]=[L[j],L[i]]; L.forEach((x,n)=>{ if(x.ord!==n){ x.ord=n; _pdTouch(x); } }); saveState(); _pdRefresh(); }
+function pdSetMin(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; if(+v) t.min=+v; else delete t.min; _pdTouch(t); saveState(); _pdRefresh(); }
+function _pdRefresh(){
+  if(document.getElementById('pd-modal')) _pdRenderModal();
+  if(document.getElementById('todo-panel')?.classList.contains('open')) renderTodos();
+  const badge=document.getElementById('todo-badge'); if(badge){ const n=_pdOpen().length; badge.textContent=n; badge.style.display=n?'flex':'none'; }
+  if(S.tab==='today'||S.tab==='dash') render();
+}
+function _pdStageChip(t){ if(!t.stageId) return ''; const s=ALL99.find(x=>x.id===t.stageId); return s?`<span class="pd-chip" title="${loEsc(s.t)}">#${s.id}</span>`:''; }
+function _pdRow(t,opt){
+  opt=opt||{};
+  const chk=`<div class="chk${t.done?' on':''}" onclick="pdToggle(${t.id})" style="cursor:pointer;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>`;
+  const meta=[_pdStageChip(t), t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'', opt.from&&t.day?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
+  let btns='';
+  if(opt.edit){
+    btns=`<span class="pd-ic" onclick="pdMove(${t.id},-1)" title="nach oben">↑</span><span class="pd-ic" onclick="pdMove(${t.id},1)" title="nach unten">↓</span>
+      <select class="pd-sel" onchange="pdSetMin(${t.id},this.value)" title="Geschätzte Dauer">${['',15,30,45,60,90,120,180].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?_pdMin(m):'⏱'}</option>`).join('')}</select>
+      <span class="pd-ic" onclick="pdSchedule(${t.id},null)" title="Zurück in die Sammelliste">📥</span>
+      <span class="pd-ic pd-x" onclick="if(confirm('Aufgabe löschen?'))pdDel(${t.id})" title="Löschen">✕</span>`;
+  }
+  if(opt.add) btns=opt.add.map(([k,l])=>`<button class="pd-btn" onclick="pdSchedule(${t.id},'${k}')">${l}</button>`).join('')+_pdDaySel(t)+(opt.edit?'':`<span class="pd-ic pd-x" onclick="if(confirm('Aufgabe löschen?'))pdDel(${t.id})" title="Löschen">✕</span>`);
+  if(opt.edit) btns=_pdDaySel(t)+btns;
+  return `<div class="pd-row${t.done?' pd-done':''}${btns&&(opt.edit||opt.add)?' pd-wrap':''}">${chk}<div class="pd-txt">${t.text}${meta?`<div class="pd-meta">${meta}</div>`:''}</div><div class="pd-acts">${btns}</div></div>`;
+}
+
+function _pdWeekKeys(){ return [0,1,2,3,4,5,6].map(n=>_pdK(n)); }
+function _pdDaySel(t){ return `<select class="pd-sel" title="Auf einen anderen Tag legen" onchange="if(this.value)pdSchedule(${t.id},this.value==='-'?null:this.value)"><option value="">📅 Tag…</option>${_pdWeekKeys().map(k=>`<option value="${k}"${t.day===k?' disabled':''}>${_pdLabel(k)}</option>`).join('')}${t.day?'<option value="-">📥 Sammelliste</option>':''}</select>`; }
+function _pdStrip(cur){
+  return `<div class="pd-strip">${_pdWeekKeys().map(k=>{ const L=pdTasksOn(k), o=L.filter(t=>!t.done).length, mn=L.filter(t=>!t.done).reduce((a,t)=>a+(+t.min||0),0);
+    return `<button class="pd-day${k===cur?' on':''}" onclick="_pdDay='${k}';_pdRenderModal()"><b>${_pdLabel(k)}</b><span>${L.length?`${o} offen${mn?' · '+_pdMin(mn):''}`:'—'}</span>${pdFocus(k)?'<i>🎯</i>':''}</button>`; }).join('')}
+    <button class="pd-day${cur==='week'?' on':''}" onclick="_pdDay='week';_pdRenderModal()"><b>🗓 Woche</b><span>Übersicht</span></button></div>`;
+}
+function _pdWeekAdd(k){ const i=document.getElementById('pdw-'+k); if(!i||!i.value.trim()) return; pdAdd(k,i.value); _pdRenderModal(); const n=document.getElementById('pdw-'+k); if(n) n.focus(); }
+function _pdRenderWeek(el){
+  const back=pdBacklog(), late=pdOverdue();
+  const tot=_pdWeekKeys().reduce((a,k)=>a+pdTasksOn(k).filter(t=>!t.done).length,0);
+  el.innerHTML=`<div class="modal-box pd-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="flex:1"><div class="modal-title" style="margin:0">🗓 Woche planen</div>
+      <div style="font-size:12px;color:var(--text3)">${_pdLong(_pdK(0))} – ${_pdLong(_pdK(6))} · ${tot} offene Aufgaben</div></div>
+      <button class="pd-nav" onclick="closePlanDay()" title="Schliessen">✕</button></div>
+    ${_pdStrip('week')}
+    ${_pdWeekKeys().map(k=>{ const L=pdTasksOn(k), mn=L.filter(t=>!t.done).reduce((a,t)=>a+(+t.min||0),0), f=pdFocus(k);
+      const [y,m,d]=k.split('-').map(Number); const ds=String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.'+y; const sp=(typeof SPECIAL_DAYS!=='undefined')&&SPECIAL_DAYS[ds];
+      return `<div class="pd-wday"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1;cursor:pointer" onclick="_pdDay='${k}';_pdRenderModal()">${_pdLabel(k)} <span style="font-weight:400;color:var(--text3);font-size:11px">${k===_pdK(0)||k===_pdK(1)?_pdLong(k):''}${sp?' · '+sp.label:''}</span></b>
+        <span style="font-size:11px;color:var(--text3)">${mn?'≈ '+_pdMin(mn):''}</span><button class="pd-btn" onclick="_pdDay='${k}';_pdRenderModal()">✏️ Details</button></div>
+        ${f?`<div class="pd-focus" style="margin-top:6px">🎯 ${loEsc(f)}</div>`:''}
+        ${L.map(t=>_pdRow(t,{edit:1})).join('')}
+        <div class="pd-addrow"><input id="pdw-${k}" placeholder="Aufgabe für ${_pdLabel(k).replace(/\.$/,'')} …" onkeydown="if(event.key==='Enter')_pdWeekAdd('${k}')"><button onclick="_pdWeekAdd('${k}')">＋</button></div></div>`; }).join('')}
+    ${late.length?`<div class="pd-lbl">⏳ Noch offen von früher (${late.length})</div>${late.map(t=>_pdRow(t,{from:1,add:[]})).join('')}`:''}
+    <div class="pd-lbl">📥 Sammelliste (${back.length}) — mit „📅 Tag…“ einem Wochentag zuteilen</div>
+    ${back.length?back.map(t=>_pdRow(t,{add:[]})).join(''):`<div class="pd-empty">Leer.</div>`}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary" style="flex:1;padding:10px" onclick="closePlanDay()">✓ Fertig</button></div></div>`;
+}
+
+// Karte im Heute-Tab
+function dayTasksHTML(){
+  const k=_pdK(0), list=pdTasksOn(k), late=pdOverdue(), back=pdBacklog();
+  const open=list.filter(t=>!t.done), sumMin=open.reduce((a,t)=>a+(+t.min||0),0);
+  const focus=pdFocus(k), eve=new Date().getHours()>=17;
+  const planBtn=`<button onclick="showPlanDay('${_pdK(1)}')" style="font-size:12px;padding:5px 11px;${eve?'background:#1E1A45;border-color:#7c6cf0;color:#c4b5fd;font-weight:700':''}">📅 Morgen planen</button>`;
+  if(!list.length&&!late.length&&!focus){
+    return `<div class="card pd-card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px;font-size:13px"><b>📋 Meine Aufgaben</b> <span style="color:var(--text3)">· für heute nichts eingeplant${back.length?` · ${back.length} in der Sammelliste`:''}</span></div>
+      <button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">＋ Heute planen</button>${planBtn}<button onclick="showPlanDay('week')" style="font-size:12px;padding:5px 11px">🗓 Woche</button></div>`;
+  }
+  const done=list.filter(t=>t.done).length;
+  return `<div class="card pd-card">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div style="font-size:14px;font-weight:700;flex:1">📋 Meine Aufgaben heute</div>
+      <span style="font-size:11px;color:${list.length&&done===list.length?'var(--green)':'var(--text3)'}">${done}/${list.length} erledigt${sumMin?` · noch ${_pdMin(sumMin)}`:''}</span>
+    </div>
+    ${focus?`<div class="pd-focus">🎯 ${loEsc(focus)}</div>`:''}
+    ${list.map(t=>_pdRow(t)).join('')}
+    ${late.length?`<div class="pd-sub">⏳ Noch offen von früher</div>${late.map(t=>_pdRow(t,{from:1,add:[[k,'→ Heute'],[_pdK(1),'→ Morgen']]})).join('')}`:''}
+    <div class="pd-addrow"><input id="pd-q" placeholder="Aufgabe für heute…" onkeydown="if(event.key==='Enter'){pdAdd('${k}',this.value);this.value='';render();}">
+      <button onclick="const i=document.getElementById('pd-q');pdAdd('${k}',i.value);i.value='';render()">＋</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">✏️ Heute bearbeiten</button>${planBtn}<button onclick="showPlanDay('week')" style="font-size:12px;padding:5px 11px">🗓 Woche</button>
+    </div></div>`;
+}
+
+// Planungs-Dialog
+let _pdDay=null;
+function showPlanDay(k){ _pdDay=k||_pdK(1); let el=document.getElementById('pd-modal');
+  if(!el){ el=document.createElement('div'); el.className='modal-overlay'; el.id='pd-modal';
+    el.addEventListener('click',e=>{ if(e.target===el) closePlanDay(); }); document.body.appendChild(el); }
+  _pdRenderModal(); setTimeout(()=>document.getElementById('pd-in')?.focus(),50); }
+function closePlanDay(){ const el=document.getElementById('pd-modal'); if(el) el.remove(); if(S.tab==='today') render(); }
+function _pdShift(n){ if(_pdDay==='week') return; const [y,m,d]=_pdDay.split('-').map(Number); const nk=_keyOf(_addDays(new Date(y,m-1,d),n)); if(nk<_pdK(0)) return; _pdDay=nk; _pdRenderModal(); }
+function _pdQuickAdd(target){
+  const i=document.getElementById('pd-in'), m=document.getElementById('pd-min'), s=document.getElementById('pd-st');
+  const txt=i?i.value:''; if(!String(txt).trim()){ i&&i.focus(); return; }
+  pdAdd(target==='back'?null:_pdDay,txt,m?m.value:0,s?s.value:0);
+  _pdRenderModal(); const n=document.getElementById('pd-in'); if(n) n.focus();
+}
+function _pdRenderModal(){
+  const el=document.getElementById('pd-modal'); if(!el) return;
+  if(_pdDay==='week') return _pdRenderWeek(el);
+  const k=_pdDay, list=pdTasksOn(k), back=pdBacklog(), late=pdOverdue().filter(t=>t.day!==k);
+  const open=list.filter(t=>!t.done), sumMin=open.reduce((a,t)=>a+(+t.min||0),0);
+  const cap=(()=>{ try{ const [y,m,d]=k.split('-').map(Number); const ds=String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.'+y; const sp=(typeof SPECIAL_DAYS!=='undefined')&&SPECIAL_DAYS[ds]; return sp?sp.label:''; }catch(e){ return ''; } })();
+  const openStages=ALL99.filter(s=>!isDone(s.id)).slice(0,25);
+  const nextSt=(S.activeId&&!isDone(S.activeId)&&ALL99.find(x=>x.id===S.activeId))||ALL99.find(x=>!isDone(x.id));
+  const isToday=k===_pdK(0);
+  el.innerHTML=`<div class="modal-box pd-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <button class="pd-nav" onclick="_pdShift(-1)" ${isToday?'disabled':''}>‹</button>
+      <div style="flex:1;text-align:center"><div class="modal-title" style="margin:0">📅 ${_pdLabel(k)} planen</div>
+        <div style="font-size:12px;color:var(--text3)">${_pdLong(k)}${cap?` · ${cap}`:''}</div></div>
+      <button class="pd-nav" onclick="_pdShift(1)">›</button>
+      <button class="pd-nav" onclick="closePlanDay()" title="Schliessen">✕</button>
+    </div>
+    ${_pdStrip(k)}
+    <div class="pd-lbl">🎯 Hauptfokus</div>
+    <input class="pd-focusin" value="${loEsc(pdFocus(k)).replace(/"/g,'&quot;')}" placeholder="Das Wichtigste an diesem Tag, z. B. Stage #${nextSt?nextSt.id:''} fertig machen" onchange="pdSetFocus('${k}',this.value)">
+    <div class="pd-lbl">＋ Aufgabe eintragen</div>
+    <div class="pd-addrow" style="flex-wrap:wrap">
+      <input id="pd-in" style="flex:3;min-width:180px" placeholder="z. B. Horizon SAP 070-02, Mail an Karin, Theorie #85 lesen…" onkeydown="if(event.key==='Enter')_pdQuickAdd()">
+      <select id="pd-min" class="pd-sel" title="Geschätzte Dauer">${['',15,30,45,60,90,120,180].map(m=>`<option value="${m}">${m?_pdMin(m):'⏱ Dauer'}</option>`).join('')}</select>
+      <select id="pd-st" class="pd-sel" style="max-width:150px" title="Zu einer Stage (optional)"><option value="">Stage (optional)</option>${openStages.map(s=>`<option value="${s.id}">#${s.id} ${loEsc(s.t)}</option>`).join('')}</select>
+      <button class="primary" onclick="_pdQuickAdd()">＋ ${_pdLabel(k)}</button>
+      <button onclick="_pdQuickAdd('back')" title="Nur sammeln, noch keinem Tag zuordnen">📥 Sammeln</button>
+    </div>
+    <div class="pd-lbl" style="display:flex;justify-content:space-between"><span>📋 Geplant für ${_pdLabel(k)} (${list.length})</span><span style="color:var(--text3);text-transform:none;letter-spacing:0">${sumMin?`≈ ${_pdMin(sumMin)} geschätzt`:''}</span></div>
+    ${list.length?list.map(t=>_pdRow(t,{edit:1})).join(''):`<div class="pd-empty">Noch nichts geplant — oben eintragen oder unten aus der Sammelliste übernehmen.</div>`}
+    ${late.length?`<div class="pd-lbl">⏳ Noch offen von früher (${late.length})</div>${late.map(t=>_pdRow(t,{from:1,add:[[k,'→ '+_pdLabel(k)]]})).join('')}`:''}
+    <div class="pd-lbl">📥 Sammelliste (${back.length})</div>
+    ${back.length?back.map(t=>_pdRow(t,{add:[[k,'→ '+_pdLabel(k)]]})).join(''):`<div class="pd-empty">Leer. Mit „📥 Sammeln“ oder im 📝-Todo-Panel Aufgaben sammeln, die noch keinen Tag haben.</div>`}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary" style="flex:1;padding:10px" onclick="closePlanDay()">✓ Fertig</button></div>
+  </div>`;
 }
 
 // ── TODO / IDEEN LISTE ────────────────────────────────────────────
@@ -8302,7 +8503,8 @@ function renderTodos(){
       onkeydown="if(event.key==='Enter')addTodo('task')">
     <button onclick="addTodo('task')" style="font-size:12px;padding:4px 8px" title="Als Todo">+ Todo</button>
   </div>
-  <div style="font-size:10px;color:var(--text3);margin-bottom:8px">🔴🔵⚪ Punkte anklicken um eine Aufgabe einzusortieren</div>`;
+  <div style="font-size:10px;color:var(--text3);margin-bottom:8px">🔴🔵⚪ Punkte anklicken um eine Aufgabe einzusortieren · „→ Morgen“ plant sie für morgen ein</div>
+  <div style="display:flex;gap:6px;margin-bottom:10px"><button onclick="todoClose();showPlanDay(_pdK(1))" style="flex:1;font-size:12px;padding:6px">📅 Morgen planen</button><button onclick="todoClose();showPlanDay('week')" style="flex:1;font-size:12px;padding:6px">🗓 Woche planen</button></div>`;
 
   const catDots=(t)=>`<div style="display:flex;gap:3px;margin-left:6px;flex-shrink:0">
     <span onclick="event.stopPropagation();setTodoCategory(${t.id},'important')" title="Als Wichtig markieren" style="cursor:pointer;width:9px;height:9px;border-radius:50%;background:${t.type==='important'?'#F87171':'var(--border2)'}"></span>
@@ -8316,6 +8518,7 @@ function renderTodos(){
       s+=`<div class="todo-item${extraCls?' '+extraCls:''}" style="align-items:center">
         <div class="chk" onclick="toggleTodo(${t.id})" style="cursor:pointer;margin-top:1px"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>
         <div class="todo-text" onclick="toggleTodo(${t.id})">${t.text}${t.ts?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${t.dt} ${t.ts}</div>`:''}</div>
+        ${t.day?`<span class="pd-chip" style="cursor:pointer" title="Tag ändern" onclick="event.stopPropagation();showPlanDay('${t.day<_pdK(0)?_pdK(0):t.day}')">📅 ${_pdLabel(t.day)}</span>`:`<span class="pd-chip" style="cursor:pointer" title="Für morgen einplanen" onclick="event.stopPropagation();pdSchedule(${t.id},_pdK(1))">→ Morgen</span>`}
         ${catDots(t)}
         <span class="todo-del" onclick="deleteTodo(${t.id})">✕</span>
       </div>`;
