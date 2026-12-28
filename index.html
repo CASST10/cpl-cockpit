@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v459</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v460</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v459</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v460</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=459;
+const APP_VERSION=460;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8529,7 +8529,10 @@ function _pdTimeline(k,opt){
         `<span class="pd-ic${pdIsOrga(t)?' pd-on':''}" onclick="pdToggleOrga(${t.id})" title="${pdIsOrga(t)?'Darf während der Arbeitszeit liegen. Tippen = erst nach der Arbeit':'Wird nicht während der Arbeit eingeplant. Tippen = darf auch während der Arbeit'}">${isP?'⚙️':'🗂'}</span>`+
         (isP&&k===_pdK(0)&&!o.run?`<button class="pd-btn primary" onclick="pdStartPomo(${t.id})">▶ Start</button>`:'')+
         _pdDaySel(t)+`<span class="pd-ic" onclick="pdSchedule(${t.id},null)" title="Zurück in die Sammelliste">📥</span><span class="pd-ic pd-x" onclick="if(confirm('Löschen?'))pdDel(${t.id})">✕</span>`;
-    } else if(isP&&k===_pdK(0)&&!o.run){ acts=`<button class="pd-btn" onclick="pdStartPomo(${t.id})">▶ Start</button>`; }
+    } else {
+      if(isP&&k===_pdK(0)&&!o.run) acts=`<button class="pd-btn" onclick="pdStartPomo(${t.id})">▶ Start</button>`;
+      if(opt.quick&&!o.run) acts+=`<span class="pd-ic" onclick="pdSchedule(${t.id},_pdK(1))" title="Auf morgen verschieben">↷</span><span class="pd-ic" onclick="pdSchedule(${t.id},null)" title="Von heute entfernen (bleibt in der Sammelliste)">📥</span><span class="pd-ic pd-x" onclick="if(confirm('Ganz löschen?'))pdDel(${t.id})" title="Löschen">✕</span>`;
+    }
     const chk=`<div class="chk${t.done?' on':''}" onclick="pdToggle(${t.id})" style="cursor:pointer;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>`;
     let segs='';
     if(isP&&o.segs){ const br=o.segs.filter(s=>s.gap||(!s.w&&((s.tasks&&s.tasks.length)||opt.edit||s.cur)));
@@ -8547,30 +8550,44 @@ function _pdTimeline(k,opt){
 
 setInterval(()=>{ try{ const a=document.activeElement; if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)) return; if(document.getElementById('pd-modal')){ _pdRenderModal(); return; } if(S.tab==='today'&&document.querySelector('.pd-card')) render(); }catch(e){} },60000);
 // Karte im Heute-Tab
+function _pdTodayAdd(){
+  const k=_pdK(0), i=document.getElementById('pd-q'), m=document.getElementById('pd-qm'); if(!i||!i.value.trim()){ i&&i.focus(); return; }
+  pdAdd(k,i.value,m?m.value:0); render(); setTimeout(()=>document.getElementById('pd-q')?.focus(),30);
+}
+function _pdTodayPomo(){ const s=document.getElementById('pd-qs'), n=document.getElementById('pd-qn'); pdAddPomo(_pdK(0),s?s.value:0,n?n.value:2); render(); }
+function _pdTodayAddHTML(){
+  const L=_pdPomoLen(), open=ALL99.filter(s=>!isDone(s.id)).slice(0,25);
+  const nextSt=(S.activeId&&!isDone(S.activeId)&&ALL99.find(x=>x.id===S.activeId))||open[0];
+  return `<div class="pd-addrow" style="flex-wrap:wrap">
+      <input id="pd-q" style="flex:3;min-width:160px" placeholder="Aufgabe für heute…" onkeydown="if(event.key==='Enter')_pdTodayAdd()">
+      <select id="pd-qm" class="pd-sel" title="Dauer">${['',5,10,15,20,30,45,60,90,120].map(m=>`<option value="${m}">${m?_pdMin(m):'⏱'}</option>`).join('')}</select>
+      <button class="primary" onclick="_pdTodayAdd()">＋ Aufgabe</button></div>
+    <div class="pd-addrow" style="flex-wrap:wrap;align-items:center">
+      <select id="pd-qs" class="pd-sel" style="flex:2;min-width:150px">${open.map(s=>`<option value="${s.id}"${nextSt&&s.id===nextSt.id?' selected':''}>📚 #${s.id} ${loEsc(s.t)}</option>`).join('')}</select>
+      <select id="pd-qn" class="pd-sel">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===2?' selected':''}>${n} 🍅 (${_pdMin(n*L.w+(n-1)*L.b)})</option>`).join('')}</select>
+      <button onclick="_pdTodayPomo()">＋ Lernblock</button></div>`;
+}
+// Karte im Heute-Tab
 function dayTasksHTML(){
   const k=_pdK(0), list=pdTasksOn(k), late=pdOverdue(), back=pdBacklog();
   const open=list.filter(t=>!t.done), sumMin=open.reduce((a,t)=>a+_pdDur(t),0);
   const focus=pdFocus(k), eve=new Date().getHours()>=17;
-  const planBtn=`<button onclick="showPlanDay('${_pdK(1)}')" style="font-size:12px;padding:5px 11px;${eve?'background:#1E1A45;border-color:#7c6cf0;color:#c4b5fd;font-weight:700':''}">📅 Morgen planen</button>`;
-  if(!list.length&&!late.length&&!focus){
-    return `<div class="card pd-card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <div style="flex:1;min-width:180px;font-size:13px"><b>📋 Meine Aufgaben</b> <span style="color:var(--text3)">· für heute nichts eingeplant${back.length?` · ${back.length} in der Sammelliste`:''}</span></div>
-      <button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">＋ Heute planen</button>${planBtn}<button onclick="showPlanDay('week')" style="font-size:12px;padding:5px 11px">🗓 Woche</button></div>`;
-  }
+  const btns=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">✏️ Heute im Detail</button>
+      <button onclick="showPlanDay('${_pdK(1)}')" style="font-size:12px;padding:5px 11px;${eve?'background:#1E1A45;border-color:#7c6cf0;color:#c4b5fd;font-weight:700':''}">📅 Morgen planen</button>
+      <button onclick="showPlanDay('week')" style="font-size:12px;padding:5px 11px">🗓 Woche</button>
+      ${back.length?`<button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">📥 Sammelliste (${back.length})</button>`:''}</div>`;
   const done=list.filter(t=>t.done).length;
   return `<div class="card pd-card">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
       <div style="font-size:14px;font-weight:700;flex:1">📋 Mein Tagesplan</div>
-      <span style="font-size:11px;color:${list.length&&done===list.length?'var(--green)':'var(--text3)'}">${done}/${list.length} erledigt${sumMin?` · noch ${_pdMin(sumMin)}`:''}</span>
+      ${list.length?`<span style="font-size:11px;color:${done===list.length?'var(--green)':'var(--text3)'}">${done}/${list.length} erledigt${sumMin?` · noch ${_pdMin(sumMin)}`:''}</span>`:''}
     </div>
     ${focus?`<div class="pd-focus">🎯 ${loEsc(focus)}</div>`:''}
-    ${_pdTimeline(k)}
+    ${list.length||(wdIsWork(k))?_pdTimeline(k,{quick:1,empty:'Für heute ist noch nichts eingetragen.'}):`<div class="pd-empty">Für heute ist noch nichts eingetragen.</div>`}
     ${late.length?`<div class="pd-sub">⏳ Noch offen von früher</div>${late.map(t=>_pdRow(t,{from:1,add:[[k,'→ Heute'],[_pdK(1),'→ Morgen']]})).join('')}`:''}
-    <div class="pd-addrow"><input id="pd-q" placeholder="Aufgabe für heute…" onkeydown="if(event.key==='Enter'){pdAdd('${k}',this.value);this.value='';render();}">
-      <button onclick="const i=document.getElementById('pd-q');pdAdd('${k}',i.value);i.value='';render()">＋</button></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      <button onclick="showPlanDay('${k}')" style="font-size:12px;padding:5px 11px">✏️ Heute bearbeiten</button>${planBtn}<button onclick="showPlanDay('week')" style="font-size:12px;padding:5px 11px">🗓 Woche</button>
-    </div></div>`;
+    ${_pdTodayAddHTML()}
+    ${btns}</div>`;
 }
 
 // Planungs-Dialog
