@@ -784,11 +784,11 @@ html.fx-on .topbar::-webkit-scrollbar{display:none}
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v467</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v468</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v467</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v468</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2625,7 +2625,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=467;
+const APP_VERSION=468;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10254,12 +10254,44 @@ void main(){
     const eqt=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
     const ha=Math.acos(Math.max(-1,Math.min(1,Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(decl))-Math.tan(lat*rad)*Math.tan(decl))))/rad;
     const tz=-d.getTimezoneOffset(); return [720-4*(lon+ha)-eqt+tz, 720-4*(lon-ha)-eqt+tz]; }
-  function autoMood(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(), [r,s]=sunTimes(d);
-    if(m<r-45||m>s+50) return 'Nacht'; if(m<r+90) return 'Morgen'; if(m<s-75) return 'Tag'; return 'Abend'; }
+  let autoMood=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(), [r,s]=sunTimes(d);
+    if(m<r-45||m>s+50) return 'Nacht'; if(m<r+90) return 'Morgen'; if(m<s-75) return 'Tag'; return 'Abend'; };
   function setSky(name,instant){ if(!M[name]) name='Abend'; const ch=name!==mood; mood=name; target=flat(M[name]);
     root.style.setProperty('--sky-a',M[name][9]); U.style.background=`linear-gradient(${GRAD[name]})`;
     root.dataset.sky=name; if(instant||!moving()) settle(); kick(); return ch; }
   function pickMood(){ return skyMode==='auto'?autoMood():skyMode; }
+  // ── Etappe 3: Wetter von Open-Meteo (kein Schlüssel). Höchstens alle 30 min, letzter Stand lokal. Offline: nur Tageszeit, nie eine Meldung. ──
+  M.Bewoelkt=[[.12,.16,.24],[.3,.36,.46],[.58,.64,.72],[.72,.77,.84],[.2,.24,.32],[.6,.7],.3,0,0,'170,195,225'];
+  GRAD.Bewoelkt='#1f2a3d,#4d5d75 40%,#94a3b8 58%,#2f3a4f';
+  const NachtTrueb=M.Nacht.slice(); NachtTrueb[7]=0; NachtTrueb[6]=.25; M.NachtBewoelkt=NachtTrueb; GRAD.NachtBewoelkt=GRAD.Nacht;
+  let wx=null; try{ wx=JSON.parse(ls('cpl_sky_wx','null')); }catch(e){}
+  let geo=null; try{ geo=JSON.parse(ls('cpl_sky_geo','null')); }catch(e){}
+  if(geo&&geo.lat!=null){ lat=geo.lat; lon=geo.lon; }
+  const wxMin=iso=>{ const m=/T(\d{2}):(\d{2})/.exec(iso||''); return m?+m[1]*60+ +m[2]:null; };
+  function wxKind(c){ c=+c; if((c>=51&&c<=67)||(c>=80&&c<=82)||(c>=95&&c<=99)) return 'storm'; if(c===3||c===45||c===48||(c>=71&&c<=77)||c===85||c===86) return 'dim'; return 'clear'; }
+  let wxBusy=false;
+  function askGeo(){ if(geo||!navigator.geolocation) return; geo={pending:1};
+    try{ navigator.geolocation.getCurrentPosition(p=>{ geo={lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=geo.lat; lon=geo.lon; wx=null; fetchWx(true); },
+      ()=>{ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); fetchWx(true); },{maximumAge:6*3600e3,timeout:15000}); }catch(e){ geo={denied:1}; } }
+  function fetchWx(force){
+    if(wxBusy||skyMode!=='auto'||!on()) return; if(navigator.onLine===false) return;
+    const fresh=wx&&wx.t&&Date.now()-wx.t<30*60e3&&Math.abs((wx.lat||0)-lat)<.02&&Math.abs((wx.lon||0)-lon)<.02; if(fresh&&!force) return;
+    if(wx&&wx.t&&Date.now()-wx.t<30*60e3&&!force) return;
+    wxBusy=true;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover,is_day&daily=sunrise,sunset&timezone=auto`,{cache:'no-store'})
+      .then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.current) return; const d=new Date();
+        wx={t:Date.now(),lat,lon,code:j.current.weather_code,cloud:j.current.cloud_cover,isDay:j.current.is_day,rise:(j.daily&&j.daily.sunrise||[])[0],set:(j.daily&&j.daily.sunset||[])[0],day:d.toDateString()};
+        ss('cpl_sky_wx',JSON.stringify(wx)); setSky(pickMood()); })
+      .catch(()=>{}).finally(()=>{ wxBusy=false; }); }
+  autoMood=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(); let [r,s]=sunTimes(d);
+    const ok=wx&&wx.t&&Date.now()-wx.t<3*3600e3;
+    if(ok&&wx.day===d.toDateString()){ const r2=wxMin(wx.rise), s2=wxMin(wx.set); if(r2!=null) r=r2; if(s2!=null) s=s2; }
+    let tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend';
+    if(ok){ const k=wxKind(wx.code); if(k==='storm') return 'Sturm'; if(k==='dim') return tod==='Nacht'?'NachtBewoelkt':'Bewoelkt'; }
+    return tod; };
+  setInterval(()=>fetchWx(),5*60e3); addEventListener('online',()=>fetchWx());
+  setTimeout(()=>{ if(skyMode==='auto'&&on()){ askGeo(); if(!geo||!geo.pending) fetchWx(); setSky(pickMood()); } },1500);
+
 
   // ── Glas: Lichtkante + Schein folgen Maus und Finger ──
   let pv=null, praf=0;
@@ -10559,19 +10591,21 @@ void main(){
       <div class="modal-title" style="display:flex;align-items:center">🎨 Darstellung<button style="margin-left:auto;font-size:12px;padding:3px 10px" onclick="FX.close()">✕</button></div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Himmel</div>
       <div class="fx-opt fx-seg" id="fx-mood">${MOODS.map(v=>`<button data-v="${v}" class="${skyMode===v?'on':''}" aria-pressed="${skyMode===v}" onclick="FX.setSkyMode('${v}')">${v==='auto'?'Automatisch':v}</button>`).join('')}</div>
-      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: nach Sonnenauf- und -untergang (Bern). Jetzt: ${mood}.</div>
+      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: Tageszeit nach Sonnenauf- und -untergang und aktuelles Wetter ${geo&&geo.lat!=null?'an deinem Standort (auf ~1 km gerundet, nur auf diesem Gerät gespeichert)':'in Bern'}. Jetzt: ${({Bewoelkt:'bewölkt',NachtBewoelkt:'Nacht, bewölkt'})[mood]||mood}.${geo&&geo.lat!=null?' <button style="font-size:11px;padding:1px 8px" onclick="FX.forgetGeo()">Standort vergessen</button>':''}</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Darstellung</div>
       <div class="fx-opt fx-seg" id="fx-move">${[['1','Bewegt'],['0','Standbild'],['off','Klassisch']].map(([v,l])=>{ const cur=off?'off':(skyMove?'1':'0'); return `<button data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}" onclick="FX.setMove('${v}')">${l}</button>`; }).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Bewegt: Himmel zieht im Dashboard und in der Fokus-Ansicht. Andere Tabs zeigen immer ein Standbild.${RM.matches?' Dein Gerät wünscht weniger Bewegung, darum bleibt alles ruhig.':''}${prog?'':' WebGL ist hier nicht verfügbar: Verlauf statt Wolken.'}</div>
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
       ${sw('fx-snd','Klicksound','kurzer mechanischer Klick bei Haupt-Knöpfen',snd,'FX.setSnd')}
-      <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div></div>`;
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">ℹ️ <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#c3c9dc">Weather data by Open-Meteo.com</a></div></div>`;
     o.addEventListener('click',e=>{ if(e.target===o) close(); });
     document.body.appendChild(o); setTimeout(()=>{ seg($('fx-mood'),'button.on'); seg($('fx-move'),'button.on'); },20);
   }
   function close(){ $('fx-set')?.remove(); }
   function selOpt(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); }); seg($(id),'button.on'); }
-  function setSkyMode(v){ skyMode=v; ss('cpl_sky_mode',v); setSky(pickMood()); selOpt('fx-mood',v); }
+  function setSkyMode(v){ skyMode=v; ss('cpl_sky_mode',v); if(v==='auto'){ askGeo(); fetchWx(); } setSky(pickMood()); selOpt('fx-mood',v); }
+  function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
   function setMove(v){ off=v==='off'; if(!off) skyMove=v==='1'; ss('cpl_sky_off',off?'1':'0'); ss('cpl_sky_move',skyMove?'1':'0'); applyMode(); selOpt('fx-move',v); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
   function setVib(v){ vib=!!v; ss('cpl_fx_vib',vib?'1':'0'); $('fx-o-vib')?.setAttribute('aria-checked',vib); if(vib) buzz(15); }
   function setSnd(v){ snd=!!v; ss('cpl_fx_snd',snd?'1':'0'); $('fx-snd')?.setAttribute('aria-checked',snd); if(snd) click(); }
@@ -10580,7 +10614,7 @@ void main(){
   applyMode(); size(); setSky(pickMood(),true);
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setMove,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setMove,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} lastTab=S.tab; return x; };
