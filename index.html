@@ -771,6 +771,16 @@ html.fx-on #content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);bo
 html.fx-on #content::-webkit-scrollbar-track,html.fx-on #content::-webkit-scrollbar-corner{background:transparent}
 html.fx-on .topbar{scrollbar-width:none}
 html.fx-on .topbar::-webkit-scrollbar{display:none}
+/* Farbschema der inneren Flächen und schwebenden Knöpfe an den Himmel angleichen */
+html.fx-on #content{--bg2:rgba(16,18,42,.72);--bg:rgba(10,11,30,.62);--border:rgba(255,255,255,.12)}
+html.fx-on #content :is(input,select,textarea){background:rgba(8,10,30,.55);border-color:rgba(255,255,255,.16);color:#fff}
+html.fx-on #content button:not(.primary):not(.sky-btn-main):not(.sky-btn-2):not(.sky-row):not(.fx-sw){border-color:rgba(255,255,255,.18)}
+html.fx-on .todo-fab{background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(8,10,30,.5) 55%),rgba(8,10,30,.35);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:0 10px 28px rgba(4,5,20,.45),0 0 18px rgba(var(--sky-a),.35),inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+html.fx-on #pomo-fab{box-shadow:0 10px 28px rgba(4,5,20,.45),0 0 22px rgba(var(--sky-a),.55),inset 0 -2px 0 rgba(0,0,0,.08)}
+/* lange Listen (Stage-Wochen, Theorie-Abschnitte): ruhige, fast deckende Flächen ohne Blur – lesbar in jeder Himmel-Stimmung */
+html.fx-on #content .fx-panel{background:linear-gradient(140deg,rgba(255,255,255,.05),rgba(0,0,0,0) 40%),rgba(14,16,38,.82);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:8px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px rgba(4,5,20,.3)}
+html.fx-on #content details.fx-panel{margin-bottom:8px;padding:0 4px}
+html.fx-on #content .sec{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.4)}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -784,11 +794,11 @@ html.fx-on .topbar::-webkit-scrollbar{display:none}
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v468</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v469</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v468</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v469</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2625,7 +2635,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=468;
+const APP_VERSION=469;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10570,6 +10580,8 @@ void main(){
     root.classList.add('fx-scope');
     const c=$('content'); if(c){ c.classList.toggle('fx-dash',tab==='dash'); c.classList.toggle('fx-pomo',tab==='pomo'); }
     root.classList.toggle('fx-tabpomo',on()&&tab==='pomo');
+    const mark=()=>{ if(c&&on()){ c.querySelectorAll('.wk-hdr').forEach(h=>h.parentElement.classList.add('fx-panel')); c.querySelectorAll('details.thsec').forEach(d=>d.classList.add('fx-panel')); } };
+    mark(); setTimeout(mark,0); setTimeout(mark,150);
     if(c){ c.classList.toggle('fx-train',tab==='training');
       if(on()&&tab!=='training') c.querySelectorAll('.card').forEach(k=>{ if(k._tint) return; k._tint=1; const v=k.querySelector('.card-value'); if(!v) return;
         const m=getComputedStyle(v).color.match(/\d+/g); if(!m) return; const [r,g,b]=m.map(Number); if(Math.max(r,g,b)-Math.min(r,g,b)<40) return;
