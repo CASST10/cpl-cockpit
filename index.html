@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v453</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v454</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v453</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v454</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=453;
+const APP_VERSION=454;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5879,22 +5879,6 @@ function renderStatFach(){
     </div>`;
   });
   h+=`</div></div>`;
-
-  // ── Notizbuch-Scans pro Fach verlinken ───────────────────────────
-  h+=`<div class="raised" style="margin-top:12px">
-    <div class="sec" style="margin-top:0">📎 Notizbuch-Scans (Google Drive Link pro Fach)</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Ein Sammel-PDF pro Fach statt 99 Einzeldokumente — Drive durchsucht den Text automatisch (OCR), auch bei Handschrift.</div>`;
-  Object.keys(fachTot).sort().forEach(f=>{
-    const link=(S.fachLinks||{})[f]||'';
-    const[bg,tc]=FC[f]||['#333','#eee'];
-    h+=`<div class="fach-link-row">
-      <span class="fach-link-badge" style="background:${bg};color:${tc}">${f}</span>
-      <input type="text" class="fach-link-inp" placeholder="Drive-Link einfügen..." value="${link}"
-        onchange="setFachLink('${f}',this.value)">
-      ${link?`<button class="fach-link-open" onclick="openFachLink('${f}')">↗ Öffnen</button>`:''}
-    </div>`;
-  });
-  h+=`</div>`;
 
   return h;
 }
