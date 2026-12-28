@@ -836,6 +836,13 @@ html.fx-on .todo-panel input,html.fx-on .todo-panel button:not(.primary){backgro
 /* Unterseiten-Leisten am Handy: waagrecht scrollen statt über den Rand laufen */
 html.fx-on #content div:has(> .subbtn){overflow-x:auto;scrollbar-width:none;max-width:100%}
 html.fx-on #content div:has(> .subbtn)::-webkit-scrollbar{display:none}
+.sky-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;padding-top:14px;border-top:.5px solid rgba(255,255,255,.12)}
+.sky-tools:empty{display:none}
+html.fx-on .sky-tools button{font-size:12px;padding:5px 11px;border-radius:999px}
+html.fx-on .sky-tools .sky-tool-link{background:none!important;border:0!important;box-shadow:none!important;color:var(--text2);padding:5px 6px}
+/* offene Häkchen leer, erledigte federn ein */
+.chk:not(.on) svg{opacity:0;transition:opacity .15s}
+.chk:not(.on):hover svg{opacity:.35}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -850,11 +857,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v473</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v474</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v473</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v474</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -889,7 +896,7 @@ const FN={
   '061':'General Nav','062':'Radio Nav','070':'Op. Proc.','081':'Principles of Flight'
 };
 const MOTTOS=[
-  'Jeder Block zaehlt — jede Stunde bringt dich naeher ans Cockpit.',
+  'Jeder Block zählt — jede Stunde bringt dich näher ans Cockpit.',
   'Fokus heute. Flugstunden morgen.',
   'CPL = 99 Stages. Einen nach dem anderen.',
   'Bleib dran — du bist auf dem richtigen Kurs.',
@@ -2691,7 +2698,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=473;
+const APP_VERSION=474;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4975,28 +4982,13 @@ function renderDash(st){
   <div class="pbar"><div class="pfill" style="width:${st.pct}%"></div></div>
   <div class="card" style="margin-bottom:16px"><div style="font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:600">Meilensteine</div><div style="display:flex;flex-wrap:wrap;gap:4px">`;
   milestones.forEach(m=>{const r2=st.done>=m.t;h+=`<span class="milestone ${r2?'reached':'todo'}">${r2?'✓ ':''} ${m.lb}</span>`;});
-  h+=`</div></div><div class="grid2">
-  <div class="raised"><div style="font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:600">Naechster Stage</div>
-    ${next?`<div style="font-size:15px;font-weight:700;margin-bottom:4px">#${next.id} ${next.t}</div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${FN[next.f]}</div>
-    ${STAGE_EQUIPMENT[next.id]?`<div style="margin-bottom:10px">${STAGE_EQUIPMENT[next.id].map(e=>`<span class="equip-badge">${equipIcon(e)} ${e}!</span>`).join('')}</div>`:''}
-    ${STAGE_NLM[next.id]?`<button onclick="copyNLM(${next.id})" style="font-size:11px;padding:4px 10px;margin-bottom:8px">📋 NotebookLM-Prompt kopieren</button>`:''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
-      <button onclick="showTestScore(${next.id},'str')" style="font-size:11px;padding:4px 10px">📝 STR-Ergebnis</button>${testChipsHTML(next.id,'str',true)}
-      <button onclick="showTestScore(${next.id},'sap')" style="font-size:11px;padding:4px 10px">✅ SAP-Ergebnis</button>${testChipsHTML(next.id,'sap',true)}
-    </div>
-    <button class="primary" onclick="quickStart()" style="font-size:14px;font-weight:700;padding:12px 20px;width:100%;justify-content:center">▶ Jetzt starten</button>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-      <button onclick="S.activeId=${next.id};S.tab='today';render()" style="font-size:11px;color:var(--text2);background:none;border:none">manuell: ☀ Heute</button>
-      <button onclick="S.activeId=${next.id};S.tab='pomo';render()" style="font-size:11px;color:var(--text2);background:none;border:none">⏱ Pomodoro-Tab</button>
-    </div>`:'Alle 99 fertig! 🎉'}
-  </div>`;
+  h+=`</div></div><div>`;   // v474: Karte "Nächster Stage" entfällt – ihre Werkzeuge (NotebookLM, STR/SAP, Ausrüstung, Heute/Pomodoro) stehen jetzt in der Abflugkarte oben
   const fachOpen={};ALL99.filter(s=>!isDone(s.id)).forEach(s=>{fachOpen[s.f]=(fachOpen[s.f]||0)+1;});
   const top=Object.entries(fachOpen).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  h+=`<div class="raised"><div style="font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:600">Faecher offen</div>`;
+  h+=`<div class="raised"><div style="font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:600">Fächer offen</div>`;
   top.forEach(([f,n])=>{const tot=ALL99.filter(s=>s.f===f).length;const dn=ALL99.filter(s=>s.f===f&&isDone(s.id)).length;const[bg,tc]=FC[f];h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span class="fbadge" style="background:${bg};color:${tc};min-width:36px;text-align:center">${f}</span><div class="mpbar"><div class="mfill" style="width:${Math.round(dn/tot*100)}%;background:${tc}"></div></div><span style="font-size:11px;color:var(--text2);min-width:32px;text-align:right">${dn}/${tot}</span></div>`;});
   h+=`</div></div>`;
-  if(S.log&&S.log.length){h+=`<div class="sec">Letzte Eintraege</div>`;S.log.slice(0,3).forEach(l=>{const s=ALL99.find(s=>s.id===l.sid);h+=`<div class="log-entry"><div class="log-meta">${l.dt} ${l.ts}${s?` · #${s.id} ${s.t}`:''}${l.pb?` · ${l.pb} Bloecke`:''}</div>${l.txt}</div>`;});}
+  if(S.log&&S.log.length){h+=`<div class="sec">Letzte Einträge</div>`;S.log.slice(0,3).forEach(l=>{const s=ALL99.find(s=>s.id===l.sid);h+=`<div class="log-entry"><div class="log-meta">${l.dt} ${l.ts}${s?` · #${s.id} ${s.t}`:''}${l.pb?` · ${l.pb} Blöcke`:''}</div>${l.txt}</div>`;});}
   h+=`<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px"><span class="save-note"></span><button onclick="saveState()">💾 Speichern</button></div>`;
   return h;
 }
@@ -5373,8 +5365,8 @@ function renderToday(){
   if(!blocks.length) h+=dayTimelineHTML([]);
   if(blocks.length){
     h+=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-      <div class="sec" style="margin-bottom:0;flex:1">Heutige Bloecke (${blocks.length})</div>
-      <button onclick="if(confirm('Alle heutigen Bloecke loeschen?')){S.dayBlocks=[];saveState();render();}" style="font-size:11px;color:var(--text3)">🗑 Tag leeren</button>
+      <div class="sec" style="margin-bottom:0;flex:1">Heutige Blöcke (${blocks.length})</div>
+      <button onclick="if(confirm('Alle heutigen Blöcke löschen?')){S.dayBlocks=[];saveState();render();}" style="font-size:11px;color:var(--text3)">🗑 Tag leeren</button>
     </div>`;
     h+=dayTimelineHTML(blocks);
     h+=`<div style="margin-bottom:8px">`;
@@ -5414,7 +5406,7 @@ function renderToday(){
     });
     h+=`</div>`;
   } else {
-    h+=`<div style="text-align:center;padding:3rem 0;color:var(--text3)">Noch keine Bloecke heute — los geht's! 🚀</div>`;
+    h+=`<div style="text-align:center;padding:3rem 0;color:var(--text3)">Noch keine Blöcke heute — los geht's! 🚀</div>`;
   }
 
   // Day note
@@ -5558,7 +5550,7 @@ function buildWkBlock(w,ws){
         <span onclick="event.stopPropagation();delBlk(${s.id},${b.id})" style="cursor:pointer;color:var(--text3);padding:2px 4px" title="Loeschen">✕</span>
       </div>`;});
       h+=`<div style="display:flex;gap:4px;margin-top:4px">
-          <input type="text" id="bi-${s.id}" placeholder="Block hinzufuegen..." style="flex:1;font-size:12px"
+          <input type="text" id="bi-${s.id}" placeholder="Block hinzufügen..." style="flex:1;font-size:12px"
             onkeydown="if(event.key==='Enter'){event.stopPropagation();addBlk(${s.id})}" onclick="event.stopPropagation()">
           <button style="font-size:12px;padding:4px 10px" onclick="event.stopPropagation();addBlk(${s.id})">+</button>
         </div></div></div>`;
@@ -5845,7 +5837,7 @@ function renderPomo(){
     if(nextAuto&&!S.activeId){
       h+=`<div style="background:${isRep?'var(--green-bg)':'var(--blue-bg)'};border:1px solid ${isRep?'var(--green-dim)':'#1A3A80'};border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;align-items:center;gap:8px">
         <span>${isRep?'🔁':'🤖'}</span>
-        <span>Auto-erkannt: <strong>${isRep?'REP fällig':'Naechster Stage'}</strong> → #${nextAuto.id} ${nextAuto.t}</span>
+        <span>Auto-erkannt: <strong>${isRep?'REP fällig':'Nächster Stage'}</strong> → #${nextAuto.id} ${nextAuto.t}</span>
         <button onclick="S.activeId=${nextAuto.id};render()" style="font-size:11px;padding:2px 8px;margin-left:auto">Nehmen</button>
       </div>`;
     }
@@ -10166,7 +10158,7 @@ function renderLhga(){
     <button onclick="extendBreak(10)" style="font-size:11px;padding:3px 8px;background:var(--green-bg);border-color:var(--green-dim);color:var(--green)">+10min</button>
   </div>
   <div id="pw-total">
-    Bloecke:
+    Blöcke:
     <button id="pwt2" onclick="setPTotal(2)">2</button>
     <button id="pwt4" onclick="setPTotal(4)">4</button>
     <button id="pwt6" onclick="setPTotal(6)">6</button>
@@ -10429,6 +10421,7 @@ void main(){
           <text id="sky-ringt" y="2" text-anchor="middle" fill="#fff" font-size="26" font-weight="600"></text>
           <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div></div>
       <div class="sky-btns"><button class="sky-btn-main" id="sky-start" onclick="FX.startBlock()">Block starten</button><button class="sky-btn-2" id="sky-done" onclick="FX.done()">Erledigt</button></div>
+      <div class="sky-tools" id="sky-tools"></div>
     </section>
     <section class="sky-glass sky-board sky-layer d1" id="sky-board" style="--z:8;--fy:180px" aria-label="Heutige Abflüge"><div class="sky-mark" id="sky-mark"></div></section>`;
     D={el,big:[],rows:new Map(),first:true}; const bg=el.querySelector('#sky-big'); D.big=[0,1,2].map(()=>cell(bg));
@@ -10469,6 +10462,13 @@ void main(){
     fade($('sky-start'),act?'Zur Fokus-Ansicht':'Block starten');
     const pct=d.cap?Math.min(100,d.dayH/d.cap*100):(d.dayH?100:0);
     $('sky-ring').setAttribute('stroke-dasharray',pct+' 200'); $('sky-ringt').textContent=d.dayH+'h'; $('sky-rings').textContent=d.cap?'von '+d.cap+'h':'gelernt';
+    // Werkzeuge zum Stage der Karte (früher eigene Karte „Nächster Stage“)
+    { const tl=$('sky-tools'); const sid=st&&st.id; if(tl){ let h2='';
+      if(sid){ try{ if(STAGE_EQUIPMENT[sid]) h2+=STAGE_EQUIPMENT[sid].map(e=>`<span class="equip-badge">${equipIcon(e)} ${e}!</span>`).join('');
+        if(STAGE_NLM[sid]) h2+=`<button onclick="copyNLM(${sid})">📋 NotebookLM-Prompt</button>`;
+        h2+=`<button onclick="showTestScore(${sid},'str')">📝 STR-Ergebnis</button>${testChipsHTML(sid,'str',true)}<button onclick="showTestScore(${sid},'sap')">✅ SAP-Ergebnis</button>${testChipsHTML(sid,'sap',true)}`;
+        h2+=`<button class="sky-tool-link" onclick="S.activeId=${sid};S.tab='today';render()">☀ Heute</button><button class="sky-tool-link" onclick="S.activeId=${sid};S.tab='pomo';render()">⏱ Pomodoro-Tab</button>`; }catch(e){} }
+      if(tl._h!==h2){ tl._h=h2; tl.innerHTML=h2; } } }
     D.first=false; D.cur=it; D.fbStage=d.fb;
     // übrige Dashboard-Inhalte als Ebenen (fliegen beim Start mit weg)
     let n=0; [...$('content').children].forEach(c=>{ if(c!==D.el){ c.classList.add('sky-layer','d2'); c.style.setProperty('--z',4); c.style.setProperty('--fy',(240+(n++)*20)+'px'); } });
