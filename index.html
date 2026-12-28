@@ -609,15 +609,15 @@ html.fx-on .topbar{position:relative;background:linear-gradient(140deg,rgba(30,3
 html.fx-on .tab.on{color:#fff;border-bottom-color:transparent}
 html.fx-on .logo span{color:rgb(var(--sky-a))}
 /* ── Glas wie Vorlage: Blur + Lichtkante + weicher Schein, beide folgen Zeiger/Finger ── */
-html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised),#pomo-widget){border:0;border-radius:24px;
+html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){border:0;border-radius:24px;
  background:linear-gradient(140deg,rgba(255,255,255,.08),rgba(8,10,30,.46) 45%),rgba(8,10,30,.34);
  -webkit-backdrop-filter:blur(20px) brightness(.5) saturate(170%);backdrop-filter:blur(20px) brightness(.5) saturate(170%);
  box-shadow:0 24px 50px rgba(4,5,20,.42),inset 0 1px 0 rgba(255,255,255,.45)}
-html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised)){position:relative}
-html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
+html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
  background:radial-gradient(320px circle at var(--x,80%) var(--y,0%),rgba(255,255,255,.95),rgba(var(--sky-a),.45) 35%,rgba(255,255,255,.14) 70%);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .4s;
+html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .4s;
  background:radial-gradient(340px circle at var(--x,80%) var(--y,0%),rgba(var(--sky-a),.2),rgba(255,255,255,.05) 40%,transparent 70%)}
 html.fx-on #content,html.fx-on #pomo-widget{--text2:#c3c9dc;--text3:#b9bfd4}
 html.fx-on #content .sec,html.fx-on #content .card-label{color:#c3c9dc}
@@ -781,6 +781,10 @@ html.fx-on #pomo-fab{box-shadow:0 10px 28px rgba(4,5,20,.45),0 0 22px rgba(var(-
 html.fx-on #content .fx-panel{background:linear-gradient(140deg,rgba(255,255,255,.05),rgba(0,0,0,0) 40%),rgba(14,16,38,.82);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:8px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px rgba(4,5,20,.3)}
 html.fx-on #content details.fx-panel{margin-bottom:8px;padding:0 4px}
 html.fx-on #content .sec{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.4)}
+/* Kalendertage: Glas-Kante und Unschärfe, Statusfarbe (Ziel erreicht/verfehlt) bleibt */
+html.fx-on #content .cal-cell{-webkit-backdrop-filter:blur(14px) brightness(.6);backdrop-filter:blur(14px) brightness(.6);border-color:rgba(255,255,255,.14);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+html.fx-on #content .cal-cell:not(.goal-miss):not(.goal-hit):not(.missed):not(.today-c){background:rgba(8,10,30,.45)}
+html.fx-on #content:not(.fx-train) .tbar-wrap{padding:12px 16px;margin-bottom:10px;border-radius:20px}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -794,11 +798,11 @@ html.fx-on #content .sec{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v469</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v470</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v469</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v470</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2635,7 +2639,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=469;
+const APP_VERSION=470;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10305,7 +10309,7 @@ void main(){
 
   // ── Glas: Lichtkante + Schein folgen Maus und Finger ──
   let pv=null, praf=0;
-  const glassSel='.sky-glass,#content:not(.fx-train) .card,#content:not(.fx-train) .raised,#pomo-widget';
+  const glassSel='.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget';
   function light(){ praf=0; if(!pv||!on()) return; const e=pv;
     document.querySelectorAll(glassSel).forEach(g=>{ const q=g.getBoundingClientRect(); if(q.bottom<-200||q.top>innerHeight+200) return;
       g.style.setProperty('--x',(e.x-q.left)+'px'); g.style.setProperty('--y',(e.y-q.top)+'px');
