@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v455</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v456</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v455</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v456</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=455;
+const APP_VERSION=456;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -2466,6 +2466,7 @@ async function syncDiag(){
     out.push(`<tr><td colspan="2" style="padding-top:8px"><table style="width:100%;font-size:12px"><tr style="color:var(--text3)"><td></td><td><b>Dieses Gerät</b></td><td><b>Online (Gist)</b></td><td></td></tr>${tr}</table></td></tr>`);
     out.push(row('Abgleich',diffN?`${diffN} Unterschied(e) – „Jetzt abgleichen“ führt beide Stände zusammen`:'Dieses Gerät und Online sind gleich',!diffN)); }
   const log=(window._syncLog||[]).slice(-8).reverse().map(x=>`${x.t} ${x.s==='error'?'❌':'✅'} ${loEsc(x.m||'')}`).join('<br>')||'–';
+  if(window._gsLastErr) out.push(row('Letzte GitHub-Bremse',`<span style="font-size:11.5px">${loEsc(window._gsLastErr)}${(window._gsBackoffUntil||0)>Date.now()?` · nächster Versuch ${new Date(window._gsBackoffUntil).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}`:''}</span>`));
   out.push(row('Letzte Sync-Ereignisse',`<span style="font-size:11.5px">${log}</span>`));
   const rep=`Cockpit-Diagnose ${new Date().toLocaleString('de-CH')}\n`+document.createElement('div').textContent;
   document.getElementById('sdiag-b').innerHTML=`<table style="width:100%">${out.join('')}</table>
@@ -2735,7 +2736,7 @@ async function gistSave(){
   // v455: GitHub bremst bei zu vielen Schreibzugriffen kurz hintereinander (HTTP 403/429 „secondary rate limit“).
   // Darum höchstens alle 8 s hochladen und nach einer Bremse automatisch später nachholen.
   { const wait=Math.max((window._gsLastPut||0)+8000-Date.now(),(window._gsBackoffUntil||0)-Date.now());
-    if(wait>0){ clearTimeout(window._gsDefer); window._gsDefer=setTimeout(()=>gistSave(),wait+50); if((window._gsBackoffUntil||0)>Date.now()){ syncStatus='ok'; syncMsg='⏳ GitHub bremst kurz – Upload in '+Math.ceil(wait/1000)+' s'; updateSyncUI(); } return; } }
+    if(wait>0){ clearTimeout(window._gsDefer); window._gsDefer=setTimeout(()=>gistSave(),wait+50); if((window._gsBackoffUntil||0)>Date.now()){ const nm='⏳ GitHub bremst – nächster Upload in '+(wait>90000?Math.ceil(wait/60000)+' min':Math.ceil(wait/1000)+' s'); if(syncMsg!==nm&&Math.abs(wait-(window._gsLastShown||0))>30000){ window._gsLastShown=wait; syncStatus='ok'; syncMsg=nm; updateSyncUI(); } } return; } }
   _saveInFlight=true;
   syncStatus='loading'; updateSyncUI();
   try{
@@ -2764,14 +2765,18 @@ async function gistSave(){
       let msg=''; try{ msg=((await res.json())||{}).message||''; }catch(e){}
       const ra=+res.headers.get('retry-after')||0, rem=res.headers.get('x-ratelimit-remaining');
       if(/secondary rate limit|abuse/i.test(msg)||res.status===429||ra||rem==='0'){
-        window._gsBackoffUntil=Date.now()+Math.max(ra*1000,60000);
-        _saveAgain=true; syncStatus='ok'; syncMsg='⏳ GitHub bremst kurz – wird automatisch nachgeholt';
+        // exponentiell länger warten (1, 2, 4, 8, 15 min), sonst verlängert jeder neue Versuch die Sperre
+        window._gsHits=(window._gsHits||0)+1;
+        const back=Math.min(15*60000,60000*Math.pow(2,window._gsHits-1));
+        window._gsBackoffUntil=Date.now()+Math.max(ra*1000,back);
+        window._gsLastErr=new Date().toLocaleTimeString('de-CH')+' · HTTP '+res.status+' · '+(msg||'ohne Text').slice(0,140)+(ra?' · retry-after '+ra+'s':'')+(rem!=null?' · Kontingent '+rem:'');
+        _saveAgain=true; syncStatus='ok'; syncMsg='⏳ GitHub bremst ('+window._gsHits+'. Mal) – nächster Versuch in '+Math.round((window._gsBackoffUntil-Date.now())/60000)+' min · Daten sind auf dem Gerät gespeichert';
         return;
       }
       throw new Error('HTTP '+res.status+(msg?' – '+msg:''));
     }
     if(!res.ok) throw new Error('HTTP '+res.status);
-    window._gsBackoffUntil=0;
+    window._gsBackoffUntil=0; window._gsHits=0;
     syncStatus='ok';
     syncMsg='↑ '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
     showSaved();
@@ -4063,6 +4068,7 @@ function pomoPublish(){
   _pomoPubTimer=setTimeout(_pomoPush,400);
 }
 async function _pomoPush(){
+  if((window._gsBackoffUntil||0)>Date.now()) return;   // v456: während GitHub bremst, keine Timer-Uploads
   if(_pomoPubInFlight){ _pomoPubAgain=true; return; }
   _pomoPubInFlight=true;
   try{
