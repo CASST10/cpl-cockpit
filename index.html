@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v452</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v453</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v452</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v453</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=452;
+const APP_VERSION=453;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -7651,6 +7651,25 @@ function getWeeklyCompletionBreakdown(){
   return Object.entries(weekMap).sort((a,b)=>a[0].localeCompare(b[0])).map(([key,v])=>v);
 }
 
+const STD_WEEK_H=DAY_CAP_STD_SUM();
+function DAY_CAP_STD_SUM(){ return [8,1.5,1.5,8,8,8,8].reduce((a,b)=>a+b,0); }
+// Wie viele Tage braucht es für `remaining` Stages bei `weeklyRate` Stages pro Standardwoche,
+// wenn jeder Tag nur seine echte Lernkapazität (getDayCap) beiträgt?
+function capWalkFinish(remaining,weeklyRate){
+  const perH=weeklyRate/STD_WEEK_H; const t0=new Date(); t0.setHours(0,0,0,0);
+  let done=0, i=0, stdDone=0, stdDays=null;
+  const over=new Date().getHours()>=21;
+  for(;i<730&&done<remaining;i++){
+    const d=new Date(t0); d.setDate(d.getDate()+i);
+    if(i===0&&over) continue;
+    const ds=d.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
+    done+=getDayCap(ds,d)*perH;
+  }
+  // Vergleich: wie lange mit Standardwoche (ohne deine Änderungen)?
+  for(let j=0;j<730;j++){ const d=new Date(t0); d.setDate(d.getDate()+j); if(j===0&&over) continue; stdDone+=DAY_CAP[(d.getDay()+6)%7]*perH; if(stdDone>=remaining){ stdDays=j; break; } }
+  const fin=new Date(t0); fin.setDate(fin.getDate()+Math.max(0,i-1));
+  return {date:fin,days:Math.max(0,i-1),delta:stdDays!=null?(i-1)-stdDays:0};
+}
 function getConfidenceProjection(){
   // Nur die letzten 4 Wochen fürs "aktuelle Tempo" — alte Startwochen (langsamer)
   // sollen die Prognose nicht verzerren.
@@ -7668,21 +7687,22 @@ function getConfidenceProjection(){
   const pessimisticRate=Math.max(WEEKLY_STAGE_TARGET*0.85,1);
 
   const now=new Date();
-  function addWeeks(w){ const d=new Date(now); d.setDate(d.getDate()+Math.round(w*7)); return d; }
   function fmt(d){ return d.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'}); }
-
-  const expectedWeeks=remaining/expectedRate;
-  const optimisticWeeks=remaining/optimisticRate;
-  const pessimisticWeeks=remaining/pessimisticRate;
+  // v453: Tempo pro Lernstunde einer Standardwoche → Tag für Tag mit der echten Kapazität
+  // (Arbeitstage, freie Tage, Termine) vorwärts rechnen. Mehr Arbeitstage = späteres Enddatum.
+  const eW=capWalkFinish(remaining,expectedRate), oW=capWalkFinish(remaining,optimisticRate), pW=capWalkFinish(remaining,pessimisticRate);
+  const addWeeks=w=>w.date;
+  const expectedWeeks=eW, optimisticWeeks=oW, pessimisticWeeks=pW;
 
   return {
     avg:Math.round(recentAvg*10)/10, remaining,
-    expectedDate:fmt(addWeeks(expectedWeeks)),
-    optimisticDate:fmt(addWeeks(optimisticWeeks)),
-    pessimisticDate:fmt(addWeeks(pessimisticWeeks)),
-    expectedWeeks:Math.round(expectedWeeks*10)/10,
-    optimisticWeeks:Math.round(optimisticWeeks*10)/10,
-    pessimisticWeeks:Math.round(pessimisticWeeks*10)/10
+    expectedDate:fmt(eW.date),
+    optimisticDate:fmt(oW.date),
+    pessimisticDate:fmt(pW.date),
+    expectedWeeks:Math.round(eW.days/7*10)/10,
+    optimisticWeeks:Math.round(oW.days/7*10)/10,
+    pessimisticWeeks:Math.round(pW.days/7*10)/10,
+    capDelta:eW.delta
   };
 }
 
@@ -7861,14 +7881,16 @@ function renderAnalytics(){
     </div>
     <div class="stat-row"><span>Ø Stages/Woche (letzte 4 Wochen)</span><span>${cp.avg}</span></div>
     <div class="stat-row"><span>Verbleibende Stages</span><span>${cp.remaining}</span></div>
-    <div style="margin-top:8px;font-size:11px;color:var(--text3)">Basierend auf Streuung deiner letzten Wochen. Je konstanter dein Tempo, desto enger das Intervall.</div>`;
+    ${cp.capDelta?`<div class="stat-row"><span>Effekt deiner Kalender-Anpassungen (Arbeitstage, freie Tage, Termine)</span><span style="color:${cp.capDelta>0?'var(--amber)':'var(--green)'}">${cp.capDelta>0?'+':''}${cp.capDelta} Tage</span></div>`:''}
+    <div style="margin-top:8px;font-size:11px;color:var(--text3)">Tempo aus deinen letzten Wochen, Tag für Tag mit deiner echten Lernzeit gerechnet: Arbeitstage zählen 1.5h, freie Tage 0h, zusätzliche oder verschobene Arbeitstage und Termine werden berücksichtigt.</div>`;
   }
   h+=`</div>`;
 
   // ── Ziel-Verschiebung: Minimum-Tempo (4/Wo) vs. dein Tempo ─────────
   const remainingStages=99-ALL99.filter(s=>isDone(s.id)).length;
-  const minWeeksNeeded=Math.ceil(remainingStages/WEEKLY_STAGE_TARGET);
-  const minFinish=new Date(); minFinish.setDate(minFinish.getDate()+minWeeksNeeded*7);
+  const _mw=capWalkFinish(remainingStages,WEEKLY_STAGE_TARGET);
+  const minWeeksNeeded=_mw.days/7;
+  const minFinish=_mw.date;
   const minFinishStr=minFinish.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
 
   if(!cp.insufficientData&&!cp.done){
