@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v451</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v452</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v451</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v452</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=451;
+const APP_VERSION=452;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8850,6 +8850,7 @@ function calToday(){ calViewDate=null; render(); }
 function _k2ds(k){ const [y,m,d]=k.split('-'); return d+'.'+m+'.'+y; }
 function wdGet(ds){ const w=(S.workDays||{})[ds]; return w&&(w.v==='work'||w.v==='off')?w:null; }
 function wdDefault(k){ const [y,m,d]=k.split('-').map(Number); const dow=(new Date(y,m-1,d).getDay()+6)%7; return dow===1||dow===2; }
+function wdIsWorkDs(ds,d){ const w=wdGet(ds); if(w) return w.v==='work'; const dow=(d.getDay()+6)%7; return dow===1||dow===2; }
 function wdIsWork(k){ const w=wdGet(_k2ds(k)); return w?w.v==='work':wdDefault(k); }
 function wdTimes(k){ const w=(S.workDays||{})[_k2ds(k)]||{}; const d=(S.workDays||{})['_def']||{}; return {from:w.from||d.from||'08:00',to:w.to||d.to||'17:30'}; }
 function wdSet(k,v,from,to){ if(!S.workDays) S.workDays={}; const ds=_k2ds(k); const o=Object.assign({},S.workDays[ds]||{});
@@ -8860,14 +8861,17 @@ function wdSet(k,v,from,to){ if(!S.workDays) S.workDays={}; const ds=_k2ds(k); c
   saveState(); _pdRefresh(); }
 function wdToggle(k){ wdSet(k,wdIsWork(k)?'off':'work'); }
 function wdMove(k,to){ if(!to) return; const t=wdTimes(k); wdSet(k,'off'); wdSet(to,'work',t.from,t.to); try{ loFlash('⚙️ Arbeitstag verschoben: '+_pdLabel(k)+' → '+_pdLabel(to)); }catch(e){} }
+function wdReset(k){ if(!S.workDays) return; const ds=_k2ds(k); const o=Object.assign({},S.workDays[ds]||{}); o.v=null; o.mt=Date.now(); S.workDays[ds]=o; saveState(); _pdRefresh(); }
 function wdPanel(k){
-  const on=wdIsWork(k), t=wdTimes(k), w=wdGet(_k2ds(k));
+  const on=wdIsWork(k), t=wdTimes(k), w=wdGet(_k2ds(k)), def=wdDefault(k);
   const targets=[...Array(14)].map((_,i)=>_pdK(i)).filter(x=>x!==k&&!wdIsWork(x));
+  const seg=(v,l)=>`<button class="pd-btn${(v==='work')===on?' primary':''}" onclick="${(v==='work')===on?'':`wdSet('${k}','${v}')`}">${l}</button>`;
   return `<div class="pd-wd${on?' on':''}">
-    <button class="pd-btn${on?' primary':''}" onclick="wdToggle('${k}')" title="Diesen Tag als Arbeitstag markieren oder freigeben">⚙️ ${on?'Arbeitstag':'kein Arbeitstag'}</button>
-    ${on?`<span style="font-size:12px;color:var(--text2)">Arbeit</span><input type="time" class="pd-time" value="${t.from}" onchange="wdSet('${k}',null,this.value)" title="Arbeitsbeginn"><span>–</span><input type="time" class="pd-time" value="${t.to}" onchange="wdSet('${k}',null,undefined,this.value)" title="Arbeitsende">
-      <select class="pd-sel" onchange="wdMove('${k}',this.value)" title="Arbeitstag auf einen anderen Tag verschieben"><option value="">🔄 verschieben auf…</option>${targets.map(x=>`<option value="${x}">${_pdLabel(x)}</option>`).join('')}</select>`:''}
-    ${w&&w.v?`<span class="pd-chip">${w.v==='work'?'zusätzlich':'verschoben'}</span>`:''}
+    <span style="font-size:12px;color:var(--text2)">⚙️ Arbeiten?</span>${seg('work','Ja')}${seg('off','Nein')}
+    ${on?`<input type="time" class="pd-time" value="${t.from}" onchange="wdSet('${k}',null,this.value)" title="Arbeitsbeginn"><span>–</span><input type="time" class="pd-time" value="${t.to}" onchange="wdSet('${k}',null,undefined,this.value)" title="Arbeitsende">
+      <select class="pd-sel" onchange="wdMove('${k}',this.value)" title="Diesen Arbeitstag auf einen anderen Tag verschieben"><option value="">🔄 Arbeitstag verschieben auf…</option>${targets.map(x=>`<option value="${x}">${_pdLabel(x)}</option>`).join('')}</select>`:''}
+    <span style="font-size:11px;color:var(--text3)">${w?(w.v==='work'?'zusätzlicher Arbeitstag':'normalerweise Arbeit, hier frei'):(def?'normaler Arbeitstag (Di/Mi)':'normalerweise frei')}</span>
+    ${w?`<button class="pd-btn" onclick="wdReset('${k}')" title="Auf den Standard (Di + Mi = Arbeit) zurücksetzen">↺ Standard</button>`:''}
   </div>`;
 }
 function getDayCap(ds, d){
@@ -8937,10 +8941,10 @@ function getDayLabel(ds, d){
   if(override==='half') return '🌗 Halber Tag';
   const dow=(d.getDay()+6)%7;
   const _wd=wdGet(ds);
-  if(_wd&&_wd.v==='work') return `⚙️ Arbeitstag${_wd.from?` ${_wd.from}${_wd.to?'–'+_wd.to:''}`:''} · ${getDayCap(ds,d)}h`;
-  if(_wd&&_wd.v==='off'&&(dow===1||dow===2)) return `🔄 Arbeit verschoben · ${getDayCap(ds,d)}h`;
-  if(dow===1) return `🧗 Boulder+Arbeit · ${getDayCap(ds,d)}h`;
-  if(dow===2) return `⚙️ Arbeitstag · ${getDayCap(ds,d)}h`;
+  if(_wd&&_wd.v==='work') return `⚙️ Arbeit (zusätzlich) · ${getDayCap(ds,d)}h lernen`;
+  if(_wd&&_wd.v==='off'&&(dow===1||dow===2)) return `🏖 Arbeitsfrei (statt Arbeit) · ${getDayCap(ds,d)}h lernen`;
+  if(dow===1&&wdIsWorkDs(ds,d)) return `🧗 Boulder+Arbeit · ${getDayCap(ds,d)}h lernen`;
+  if(dow===2&&wdIsWorkDs(ds,d)) return `⚙️ Arbeit · ${getDayCap(ds,d)}h lernen`;
   return null;
 }
 function buildSchedule(){
@@ -8985,7 +8989,7 @@ function buildSchedule(){
       if(cap>=3){
         schedule[ds].push({type:'java',label:'Java 30min'});
       }
-      if(dow===1||dow===2){
+      if(wdIsWorkDs(ds,d)){
         if(si<remaining.length){
           const _wh=Math.min(cap,WORKDAY_H);
           schedule[ds].push({type:'stage_part',stageId:remaining[si].id,label:'#'+remaining[si].id+' '+remaining[si].t.split(' ').slice(0,2).join(' ')+' ('+_wh+'h)'});
