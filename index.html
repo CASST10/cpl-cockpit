@@ -603,28 +603,30 @@ html.fx-on #sky-u{display:block}
 html.fx-on body{background:#14123f}
 html.fx-on .app{position:relative;z-index:1}
 #sky-egg{position:fixed;left:-80px;top:120px;width:60px;height:60px;visibility:hidden;pointer-events:none;z-index:2}
-html.fx-on.fx-scope{--blue:rgb(var(--sky-a));--blue-bg:rgba(var(--sky-a),.16);--purple:rgb(var(--sky-a));--border:rgba(255,255,255,.14);--border2:rgba(255,255,255,.22);--bg3:rgba(255,255,255,.08);--text3:#b9bfd4}
+html.fx-on.fx-scope{--blue:rgb(var(--sky-a));--blue-bg:rgba(var(--sky-a),.16);--purple:rgb(var(--sky-a));--border:rgba(255,255,255,.14);--border2:rgba(255,255,255,.22);--bg3:rgba(255,255,255,.08);--text3:#c6cbdc}
 /* Header: dunkel ohne backdrop-filter (sonst wird das fixe Menü abgeschnitten) */
 html.fx-on .topbar{position:relative;background:linear-gradient(140deg,rgba(30,32,58,.92),rgba(10,11,28,.94));border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 14px 34px rgba(4,5,20,.4),inset 0 -1px 0 rgba(255,255,255,.1);transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s}
 html.fx-on .tab.on{color:#fff;border-bottom-color:transparent}
 html.fx-on .logo span{color:rgb(var(--sky-a))}
-/* ── Glas wie Vorlage: Blur + Lichtkante + weicher Schein, beide folgen Zeiger/Finger ── */
+/* ── Glas (ruhig, nach Apple): neutrales Milchglas, feine Kante, Glanz folgt dem Zeiger gedämpft ── */
+@property --x{syntax:'<length-percentage>';inherits:false;initial-value:50%}
+@property --y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){border:0;border-radius:24px;
- background:linear-gradient(140deg,rgba(255,255,255,.08),rgba(8,10,30,.46) 45%),rgba(8,10,30,.34);
- -webkit-backdrop-filter:blur(20px) brightness(.5) saturate(170%);backdrop-filter:blur(20px) brightness(.5) saturate(170%);
- box-shadow:0 24px 50px rgba(4,5,20,.42),inset 0 1px 0 rgba(255,255,255,.45)}
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,30,.48);
+ -webkit-backdrop-filter:blur(28px) brightness(.55) saturate(180%);backdrop-filter:blur(28px) brightness(.55) saturate(180%);
+ box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.14);transition:--x .35s ease-out,--y .35s ease-out}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
- background:radial-gradient(320px circle at var(--x,80%) var(--y,0%),rgba(255,255,255,.95),rgba(var(--sky-a),.45) 35%,rgba(255,255,255,.14) 70%);
+ background:radial-gradient(420px circle at var(--x) var(--y),rgba(255,255,255,.42),rgba(255,255,255,.12) 45%,rgba(255,255,255,.07) 75%);transition:--x .35s ease-out,--y .35s ease-out;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .4s;
- background:radial-gradient(340px circle at var(--x,80%) var(--y,0%),rgba(var(--sky-a),.2),rgba(255,255,255,.05) 40%,transparent 70%)}
-html.fx-on #content,html.fx-on #pomo-widget{--text2:#c3c9dc;--text3:#b9bfd4}
+html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .6s ease,--x .35s ease-out,--y .35s ease-out;
+ background:radial-gradient(520px circle at var(--x) var(--y),rgba(255,255,255,.065),transparent 65%)}
+html.fx-on #content,html.fx-on #pomo-widget{--text2:#d0d5e4;--text3:#c6cbdc}
 html.fx-on #content .sec,html.fx-on #content .card-label{color:#c3c9dc}
 /* übrige Tabs (Etappe 3): ruhige, fast deckende Flächen */
 /* Akzente: Karten mit farbiger Kennzahl bekommen eine leichte Tönung in dieser Farbe */
-html.fx-on #content:not(.fx-train) .card.fx-tint{background:radial-gradient(120% 90% at 0% 0%,rgba(var(--tint),.22),transparent 60%),linear-gradient(140deg,rgba(255,255,255,.08),rgba(8,10,30,.46) 45%),rgba(8,10,30,.34)}
-html.fx-on #content:not(.fx-train) .card.fx-tint::before{background:radial-gradient(320px circle at var(--x,80%) var(--y,0%),rgba(255,255,255,.95),rgba(var(--tint),.55) 35%,rgba(255,255,255,.14) 70%)}
+html.fx-on #content:not(.fx-train) .card.fx-tint{background:radial-gradient(120% 90% at 0% 0%,rgba(var(--tint),.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,30,.48)}
+html.fx-on #content:not(.fx-train) .card.fx-tint::before{background:radial-gradient(420px circle at var(--x) var(--y),rgba(255,255,255,.42),rgba(var(--tint),.22) 45%,rgba(255,255,255,.07) 75%)}
 /* Training (Lernkarten, Prüfungsfragen): ruhige, dunkle Fläche ohne Blur und ohne Animation */
 html.fx-on #content.fx-train :is(.card,.raised){background:rgb(18,19,36);border:1px solid rgba(255,255,255,.1);border-radius:18px}
 html.fx-on #content.fx-train *{transition:none!important;animation:none!important}
@@ -673,7 +675,7 @@ html.fx-on .sky-btn-2{height:54px;padding:0 22px;border-radius:27px;background:r
 .sky-row.st-DELAYED .sky-flap{color:#ffcf7a}
 .sky-row.st-LANDED .sky-flap{color:#7ff0bd}
 /* Ebenen (Vorlage): Tiefe per Maus, beim Start weg, beim Zurückkommen gestaffelt */
-html.fx-on .sky-layer{transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s;transform:translate3d(calc(var(--mx,0)*var(--z,4)*1px),calc(var(--my,0)*var(--z,4)*1px),0)}
+html.fx-on .sky-layer{transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s;transform:translate3d(calc(var(--mx,0)*var(--z,4)*.25px),calc(var(--my,0)*var(--z,4)*.25px),0)}
 html.sky-focus .sky-layer{transform:translate3d(0,var(--fy,0px),0) scale(.94)!important;opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
 html.sky-back .sky-layer{transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s}
 html.sky-back .sky-layer.d1{transition-delay:.12s}
@@ -688,7 +690,7 @@ html.sky-focus #sky-ringbox,html.sky-closing #sky-ringbox{opacity:0;transition:n
 html.sky-focus #sky-focus{visibility:visible;pointer-events:auto}
 html.sky-closing #sky-focus{visibility:visible}
 #sky-dialwrap{position:relative;perspective:900px}
-.sky-dial{width:320px;height:320px;border-radius:50%!important;--p:0deg;transform:rotateX(calc(var(--my,0)*-10deg)) rotateY(calc(var(--mx,0)*12deg));transition:transform .3s ease-out}
+.sky-dial{width:320px;height:320px;border-radius:50%!important;--p:0deg;transform:rotateX(calc(var(--my,0)*-3deg)) rotateY(calc(var(--mx,0)*4deg));transition:transform .6s ease-out}
 .sky-dial svg{position:absolute;inset:0;overflow:visible}
 .sky-trail{position:absolute;inset:0;border-radius:50%;transition:opacity .5s;background:conic-gradient(rgba(var(--sky-a),0),rgba(var(--sky-a),.95) calc(var(--p)*.75),#fff var(--p),transparent var(--p));-webkit-mask:radial-gradient(closest-side,transparent 79%,#000 79.8% 84.6%,transparent 85.4%);mask:radial-gradient(closest-side,transparent 79%,#000 79.8% 84.6%,transparent 85.4%)}
 .sky-trail.soft{filter:blur(14px);opacity:.9}
@@ -728,16 +730,14 @@ html.fx-on .fx-seg .mode-btn,html.fx-on .fx-seg .pomo-mode-btn,html.fx-on .fx-se
 .fx-ring{position:relative;display:grid;place-items:center;margin:4px auto 6px}
 .fx-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .fx-ring .trk{fill:none;stroke:rgba(255,255,255,.16)}
-.fx-ring .prg{fill:none;stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 8px rgba(255,255,255,.8))}
-.fx-ring.brk .prg{stroke:rgb(var(--sky-a));filter:drop-shadow(0 0 4px rgba(var(--sky-a),.6))}
+.fx-ring .prg{fill:none;stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.fx-ring.brk .prg{stroke:rgb(var(--sky-a))}
 html.fx-on .fx-ring #pt,html.fx-on .fx-ring #pw-clock{position:relative;margin:0;padding:0;color:#fff}
 html.fx-on .fx-ring #pt{font-size:54px;font-weight:600;letter-spacing:-.02em}
 html.fx-on #pomo-widget{padding:18px 18px 14px}
 html.fx-on #pw-stage{background:rgba(255,255,255,.08);border:0}
 html.fx-on #pomo-fab{background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(8,10,30,.5) 60%),rgba(8,10,30,.35);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);color:#fff;box-shadow:0 10px 28px rgba(4,5,20,.45),0 0 18px rgba(var(--sky-a),.35),inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1px 0 rgba(255,255,255,.55)}
 html.fx-on.fx-scope .pomo-mode-sel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px}
-#fx-tabind{position:absolute;left:0;top:0;height:2px;width:100px;transform-origin:0 0;background:#fff;border-radius:2px;box-shadow:0 0 10px rgba(255,255,255,.8);transition:transform .45s cubic-bezier(.3,1.35,.5,1),opacity .2s;pointer-events:none;display:none}
-html.fx-on #fx-tabind{display:block}
 .fx-enter{animation:fxin .22s ease-out}
 @keyframes fxin{from{opacity:0;transform:translateX(calc(var(--tdir,0)*8px))}to{opacity:1;transform:none}}
 html.fx-on .pfill.fx-edge{position:relative}
@@ -809,6 +809,33 @@ html.fx-on #content .sec{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0
 html.fx-on #content .cal-cell{-webkit-backdrop-filter:blur(14px) brightness(.6);backdrop-filter:blur(14px) brightness(.6);border-color:rgba(255,255,255,.14);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 html.fx-on #content .cal-cell:not(.goal-miss):not(.goal-hit):not(.missed):not(.today-c){background:rgba(8,10,30,.45)}
 html.fx-on #content:not(.fx-train) .tbar-wrap{padding:12px 16px;margin-bottom:10px;border-radius:20px}
+/* Etappe B: klebrige Auswahl, swap, Häkchen, Lernkarten ohne Himmel, Todos als Glas */
+.sky-stk-mark{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.2);border-radius:999px;will-change:transform,width,height;transition:opacity .2s}
+.sky-stk-mark.sky-stk-tab{border-radius:12px;background:rgba(255,255,255,.11)}
+.sky-stk-mark.sky-stk-board{border-radius:16px;background:linear-gradient(100deg,rgba(var(--sky-a),.36),rgba(255,255,255,.08));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+.sky-stk-item{position:relative;z-index:1}
+html.fx-on .sky-stk > .sky-stk-item{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html.fx-on .sky-stk > .sky-stk-item.on,html.fx-on .sky-stk > .sky-stk-item.active,html.fx-on .sky-stk > .sky-stk-item.primary{color:#fff!important}
+.sky-stk-touch{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sky-stk-v{user-select:none;-webkit-user-select:none}
+#fx-tabind,#sky-mark,.fx-seg-ind{display:none!important}
+.sky-row .nr,.sky-row .name{transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.sky-row[aria-pressed=false] .name{opacity:.86}
+.sky-row[aria-pressed=true] .name{transform:translateX(5px)}
+.sky-row:active .name,.sky-row:active .nr{transform:scale(.97)}
+.sky-swap{position:relative;white-space:nowrap}.sky-swap span{display:inline-block}.sky-swap .old{position:absolute;left:0;top:0;right:0}
+button.sky-swap{overflow:hidden}button.sky-swap .old{display:flex;align-items:center;justify-content:center;bottom:0}
+html.fx-on input[type=checkbox]{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+html.fx-on input[type=checkbox]:active{transform:scale(.85)}
+html.fx-nosky #sky-u{display:none!important}
+html.fx-nosky body{background:#0d0f1a}
+html.fx-on :is(#micro-modal,#test-modal){background:rgba(8,9,20,.94)}
+html.fx-on .todo-panel{background:linear-gradient(180deg,rgba(40,42,66,.9),rgba(14,15,30,.96));-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border-left:0;box-shadow:-20px 0 50px rgba(0,0,0,.4),inset .5px 0 0 rgba(255,255,255,.18);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+html.fx-on .todo-item{background:rgba(255,255,255,.05);border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);border-radius:14px}
+html.fx-on .todo-panel input,html.fx-on .todo-panel button:not(.primary){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+/* Unterseiten-Leisten am Handy: waagrecht scrollen statt über den Rand laufen */
+html.fx-on #content div:has(> .subbtn){overflow-x:auto;scrollbar-width:none;max-width:100%}
+html.fx-on #content div:has(> .subbtn)::-webkit-scrollbar{display:none}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -823,11 +850,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v472</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v473</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v472</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v473</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2664,7 +2691,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=472;
+const APP_VERSION=473;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6719,7 +6746,7 @@ function _mrAdopt(){
   MR=m; _mrSig=_mrSigOf(MR);
   try{ if(MR) localStorage.setItem('cpl_mr',JSON.stringify({at:Date.now(),t:_mrT,MR:MR})); else localStorage.removeItem('cpl_mr'); }catch(e){}
   if(open){ if(MR) renderMicroRep(); else document.getElementById('micro-modal')?.remove(); }
-  else if(MR&&!had){ try{ _toast('⚡ Mikro-Rep vom anderen Gerät — unten links weitermachen'); }catch(e){} }
+  // v473: kein Hinweis mehr – angefangene Runde unter "Heute" → Karteikarten fortsetzen
   updMrPill();
 }
 // Aktive Zeit: zählt nur, solange das Fenster offen + sichtbar ist und in den letzten 2 Min etwas angetippt wurde
@@ -6737,6 +6764,8 @@ document.addEventListener('visibilitychange',()=>{ if(MR&&document.visibilitySta
 function mrHide(){ document.getElementById('micro-modal')?.remove(); _mrSave(true,true); updMrPill(); }
 function mrCancel(){ MR=null; document.getElementById('micro-modal')?.remove(); _mrSave(); updMrPill(); }
 function updMrPill(){
+  // v473: Pille "Continue micro-rep" entfernt – Fortsetzen über "Heute" → Karteikarten
+  document.getElementById('mr-pill')?.remove(); if(S.tab==='today'&&!document.getElementById('micro-modal')&&!!MR!==!!window._mrShown){ window._mrShown=!!MR; try{ render(); }catch(e){} } return;
   let el=document.getElementById('mr-pill'); const open=!!document.getElementById('micro-modal');
   if(!MR||open){ if(el) el.style.display='none'; return; }
   if(!el){ el=document.createElement('button'); el.id='mr-pill';
@@ -7105,7 +7134,7 @@ function todayPlanHTML(withStats){
     ${r1}${r2}${(()=>{ const cs=curCardStage(); if(!cs) return ''; const q=curCardStats(cs), st2=ALL99.find(x=>x.id===cs); const ok=q.n&&q.seen>=q.n&&q.due===0; return row(ok,'📖','Aktuelles Stage #'+cs,`${loEsc(st2?st2.t:'')} · <b>${q.seen}/${q.n}</b> Karten geübt${q.due?` · <b>${q.due}</b> davon heute fällig`:''}${ok?' · alle Karten erledigt':' · ideal zum Festigen im Zug'}`,ok?`<button style="${btn}" onclick="startCurrentStageCards()">📖 Nochmals üben</button>`:`<button class="primary" style="${btn}" onclick="startCurrentStageCards()">📖 Karten üben</button>`); })()}${(cdue||cnew||mistakeCount()||CS.cards)?(()=>{ const ok=CS.cards>0&&cdue===0; const tot=CS.cards+cdue; const pb=tot?`<div style="height:5px;background:#2a2f45;border-radius:3px;margin-top:6px;overflow:hidden;max-width:320px"><div style="height:100%;width:${Math.round(CS.cards/tot*100)}%;background:${ok?'var(--green)':'var(--blue)'}"></div></div>`:'';
       const st=CS.cards?`<div style="margin-top:4px">Heute: <b>${CS.cards}</b> Karte${CS.cards>1?'n':''} · ✅ ${CS.sure} sicher · 〰️ ${CS.shaky} geraten · ❌ ${CS.no} falsch · <b style="color:${CS.pct>=80?'var(--green)':CS.pct>=60?'#facc15':'var(--red)'}">${CS.pct} %</b> sicher</div>`:'';
       return row(ok,'⚡','Karteikarten',(cdue?`<b>${cdue}</b> Wiederholung${cdue>1?'en':''} noch fällig (nach Vergessenskurve) · 5 Karten ≈ 3 Minuten`:CS.cards?'Alle fälligen Wiederholungen erledigt 🎉'+(cnew?` · ${cnew} neue Karten verfügbar`:''):`Keine Wiederholung fällig · ${cnew} neue Karten verfügbar`)+st+pb,
-      `<button ${ok?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}${(()=>{ const m=markedCount(); return m?`<button style="${btn};color:#2dd4bf;border-color:#2dd4bf" onclick="showCardMarks()">🔖 Gemerkt (${m})</button>`:''; })()}`); })():''}${r3}${r4}
+      `${MR&&MR.keys?`<button class="primary" style="${btn}" onclick="renderMicroRep()">⚡ Mikro-Rep fortsetzen (${Object.keys(MR.ans||{}).length}/${MR.keys.length})</button>`:''}<button ${ok||MR?'':'class="primary"'} style="${btn}" onclick="startMicroRep()">⚡ ${ok?'Weitere Karten':'Mikro-Rep starten'}</button>${(()=>{ const m=mistakeCount(); return m?`<button style="${btn}" onclick="startMistakeRep()">🩸 Fehlerkarten (${m})</button>`:''; })()}${(()=>{ const m=markedCount(); return m?`<button style="${btn};color:#2dd4bf;border-color:#2dd4bf" onclick="showCardMarks()">🔖 Gemerkt (${m})</button>`:''; })()}`); })():''}${r3}${r4}
     ${withStats?`<div class="dtp-row" style="border-top:1px solid #2a2f45;padding-top:10px;margin-top:2px">
       <span class="card-label" style="margin:0">Heute</span>
       ${stat(A.learnH+'h','Lernzeit','var(--blue)')}${stat(A.stagesDone.length,'Stages fertig','var(--green)')}${stat(A.lo,'Lernziele','#2DD4BF')}${stat(A.focus,'Fokus-Blöcke','#F87171')}
@@ -10230,7 +10259,7 @@ const FX=(()=>{
   let mood='Abend', target=flat(M.Abend), SK=target.slice();
   const FRAG=`precision highp float;
 uniform vec2 R;uniform float T,D,B,K,I,N,W,L;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float h(vec2 p){p=mod(p,289.);p=fract(p*vec2(.12334,.45621)*1000.);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
 void main(){
@@ -10239,10 +10268,10 @@ void main(){
   vec3 c=mix(c2,c1,smoothstep(0.,.2,g));c=mix(c,c0,smoothstep(.12,.52,g));
   vec2 s=vec2((P.x-.5)*as,P.y);float d=length(vec2(p.x,y)-s);
   if(N>.01){vec2 q=vec2(p.x,y)*95.;float r=h(floor(q));vec2 o=fract(q)-.5;c+=N*step(.972,r)*smoothstep(.22,0.,length(o))*(.55+.45*sin(T*1.7+r*900.))*smoothstep(.02,.25,g);}
-  float ci=f(vec2(p.x*2.2+D*.02,g*9.+f(vec2(p.x*3.,g*5.))*1.6));c=mix(c,mix(c3,c2,.4),smoothstep(.5,.85,ci)*.42*smoothstep(0.,.14,g));
+  float ci=f(vec2(p.x*2.2+mod(D*.02,289.),g*9.+f(vec2(p.x*3.,g*5.))*1.6));c=mix(c,mix(c3,c2,.4),smoothstep(.5,.85,ci)*.42*smoothstep(0.,.14,g));
   c+=I*c3*(exp(-d*5.5)*.5+exp(-d*17.)*.55);c=mix(c,vec3(1.,.97,.9),I*smoothstep(.038,.033,d));
   for(int i=0;i<8;i++){
-    float k=float(i)/7.,z=mix(8.5,1.35,pow(k,.6)),b=H+.015-k*k*.44-k*.06;float X=p.x*z+D*mix(.05,.34,k)+float(i)*13.7;
+    float k=float(i)/7.,z=mix(8.5,1.35,pow(k,.6)),b=H+.015-k*k*.44-k*.06;float X=p.x*z+mod(D*mix(.05,.34,k),289.)+float(i)*13.7;
     float a=f(vec2(X,float(i)*3.3+T*.012)),e=f(vec2(X*2.6,y*z*2.6+float(i)*5.));
     float t=b+(a-.42)*mix(.07,.36,k)+(e-.5)*mix(.03,.15,k);float al=smoothstep(t+mix(.004,.03,k),t-mix(.008,.035,k),y);
     float li=smoothstep(t-mix(.05,.2,k),t,y);float pr=exp(-abs(p.x-s.x)*2.4);
@@ -10258,7 +10287,10 @@ void main(){
     const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
     prog=gl.createProgram();
     gl.attachShader(prog,mk(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-    gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(prog);
+    // Präzision: highp wo möglich; sonst mediump und die Drift periodisch halten (sonst wird der Himmel blockig)
+    let hp=true; try{ const pf=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT); hp=!!(pf&&pf.precision>=20); }catch(e){}
+    const SRC=hp?FRAG.replace('mod(D*mix(.05,.34,k),289.)','D*mix(.05,.34,k)').replace('mod(D*.02,289.)','D*.02'):FRAG.replace('precision highp float;','precision mediump float;');
+    gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,SRC));gl.linkProgram(prog);
     if(gl.getProgramParameter(prog,gl.LINK_STATUS)){
       gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -10393,7 +10425,7 @@ void main(){
         <p class="sky-title" id="sky-title" aria-live="polite"></p></div>
         <div id="sky-ringbox"><svg class="sky-ring" width="100%" height="100%" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
           <circle r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
-          <circle id="sky-ring" r="56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="transition:stroke-dasharray 1.2s cubic-bezier(.5,0,.1,1);filter:drop-shadow(0 0 8px rgba(255,255,255,.8))"/>
+          <circle id="sky-ring" r="56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="transition:stroke-dasharray 1.2s cubic-bezier(.5,0,.1,1)"/>
           <text id="sky-ringt" y="2" text-anchor="middle" fill="#fff" font-size="26" font-weight="600"></text>
           <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div></div>
       <div class="sky-btns"><button class="sky-btn-main" id="sky-start" onclick="FX.startBlock()">Block starten</button><button class="sky-btn-2" id="sky-done" onclick="FX.done()">Erledigt</button></div>
@@ -10415,7 +10447,7 @@ void main(){
     let em=board.querySelector('.sky-empty'); if(!d.items.length){ if(!em) board.insertAdjacentHTML('beforeend','<div class="sky-empty">Heute ist noch nichts geplant.<button class="sky-btn-2" style="height:38px;padding:0 16px;font-size:13px" onclick="showPlanDay(_pdK(0))">📅 Heute planen</button></div>'); } else if(em) em.remove();
     d.items.forEach((x,i)=>{ let r=D.rows.get(x.key);
       if(!r){ const b=document.createElement('button'); b.className='sky-row'; b.innerHTML='<span class="nr"></span><span class="name"></span><span class="sky-flaps-small" aria-hidden="true"></span>';
-        b.onclick=()=>{ picked=x.key; dash(); }; r={b,c:Array.from({length:8},()=>cell(b.lastElementChild)),st:null,isNew:!D.first}; D.rows.set(x.key,r); }
+        b.onclick=()=>{ const L=[...board.querySelectorAll('.sky-row')]; swapDir=L.indexOf(b)<L.findIndex(z=>z.getAttribute('aria-pressed')==='true')?-1:1; picked=x.key; dash(); }; r={b,c:Array.from({length:8},()=>cell(b.lastElementChild)),st:null,isNew:!D.first}; D.rows.set(x.key,r); }
       board.appendChild(r.b);
       r.b.children[0].textContent=x.s>=0&&x.s<1440?fmt(x.s):'—'; fade(r.b.children[1],x.t.text||'');
       if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status; }
@@ -10424,7 +10456,8 @@ void main(){
     // FLIP: verschobene Zeilen gleiten an ihren Platz, neue blenden ein
     if(!calm()) D.rows.forEach((r,k)=>{ if(first.has(k)){ const dy=first.get(k)-r.b.getBoundingClientRect().top; if(Math.abs(dy)>1) r.b.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'}); }
       else if(r.isNew){ r.b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}); r.isNew=false; } });
-    const idx=it?d.items.indexOf(it):-1, mk=D.el.querySelector('#sky-mark'); mk.style.opacity=idx<0?0:1; if(idx>=0) mk.style.transform=`translateY(${idx*56}px)`;
+    const idx=it?d.items.indexOf(it):-1; D.el.querySelector('#sky-mark').style.display='none';
+    stickyAttach('board',board,{items:()=>[...board.querySelectorAll(':scope > .sky-row')],idx:()=>idx,vertical:true,cls:'sky-stk-board',pick:(n,el)=>el&&el.click()});
     // Karte
     const st=it?it.st:d.fb, code=st?String(st.f||'').padStart(3,' ').slice(-3):'---';
     [...code].forEach((ch,k)=>flip(D.big[k],ch,k*90,DIGITS,62));
@@ -10639,11 +10672,6 @@ void main(){
     fade($('sky-fskip'),P.phase==='break'?'Pause überspringen':'Pause jetzt');
     fade($('sky-fplus'),P.phase==='break'?'+5 min':'+10 min'); }
   // ── Pomodoro-Ring, Segmente (aus v464) ──
-  function seg(box,selOn){ if(!box) return; box.classList.add('fx-seg'); let ind=box.querySelector(':scope > .fx-seg-ind'); if(!ind){ ind=document.createElement('span'); ind.className='fx-seg-ind'; box.prepend(ind); }
-    const o=box.querySelector(selOn); if(!o||!on()){ ind.style.opacity=0; return; } ind.style.opacity=1;
-    const b=box.getBoundingClientRect(), r=o.getBoundingClientRect(); if(!b.width) return;
-    const fresh=!ind.style.getPropertyValue('--sw'); if(fresh) ind.style.transition='none';
-    ind.style.setProperty('--sx',(r.left-b.left)+'px'); ind.style.setProperty('--sw',r.width+'px'); ind.style.setProperty('--sy',(r.top-b.top)+'px'); ind.style.setProperty('--sh',r.height+'px'); if(fresh){ void ind.offsetWidth; ind.style.transition=''; } }
   function ring(clockId,size,stroke){ const c=$(clockId); if(!c) return null;
     let w=c.parentElement.classList.contains('fx-ring')?c.parentElement:null;
     if(!w){ w=document.createElement('div'); w.className='fx-ring'; c.before(w); w.appendChild(c);
@@ -10659,7 +10687,7 @@ void main(){
     const f=tot?Math.max(0,Math.min(1,el/tot)):0;
     rings.forEach(w=>{ if(!w) return; const C=+w.dataset.c; w.querySelector('.prg').style.strokeDashoffset=C*(1-f); w.classList.toggle('brk',P.phase==='break'); });
     try{ if(lastRun===false&&P.run) buzz(12); if(lastPhase&&P.phase!==lastPhase){ buzz([20,80,20]); flare=Math.max(flare,.6); kick(); } lastRun=!!P.run; lastPhase=P.phase; }catch(e){}
-    seg(document.querySelector('#pomo-widget .pomo-mode'),'.mode-btn.active');
+    { const pw=document.querySelector('#pomo-widget .pomo-mode'); if(pw) stickyAttach('pm-w',pw,{items:()=>[...pw.querySelectorAll('.mode-btn')],idx:()=>[...pw.querySelectorAll('.mode-btn')].findIndex(x=>x.classList.contains('active')),touch:true}); }
     fUpd();
   }
   // ── Zahlen rollen, Balken-Lichtkante, Tab-Wechsel (aus v464) ──
@@ -10669,7 +10697,7 @@ void main(){
     const sep=m[2].includes(',')?',':'.', dec=(m[2].split(/[.,]/)[1]||'').length;
     return {v:parseFloat(m[2].replace(',','.')), f:v=>m[1]+v.toFixed(dec).replace('.',sep)+m[3]}; }
   function roll(el,from){ if(calm()||!on()||el.children.length) return; const p=parseNum(el.textContent); if(!p||p.v===from) return;
-    const txt=el.textContent, t0=performance.now(), Dd=700;
+    const txt=el.textContent, t0=performance.now(), Dd=500;
     const step=t=>{ if(!el.isConnected) return; const k=Math.min(1,(t-t0)/Dd), e=1-Math.pow(1-k,3); el.textContent=k<1?p.f(from+(p.v-from)*e):txt; if(k<1) requestAnimationFrame(step); };
     el.textContent=p.f(from); requestAnimationFrame(step); }
   const prevV=new Map(), prevW=new Map(); let prevTab=null;
@@ -10681,13 +10709,11 @@ void main(){
     document.querySelectorAll('#content .pfill').forEach((el,i)=>{ const k=tab+i, m=(el.style.width||'').match(/^([\d.]+)%$/); if(!m) return; const w=+m[1], o=prevW.get(k); prevW.set(k,w);
       if(live&&o!=null&&w>o+.3&&on()&&!calm()){ el.style.transition='none'; el.style.width=o+'%'; void el.offsetWidth; el.style.transition=''; el.style.width=w+'%'; el.classList.add('fx-edge'); setTimeout(()=>el.classList.remove('fx-edge'),1500); } });
     const c=$('content');
-    if(prevTab!==null&&!same&&c&&on()&&!calm()){ const dir=Math.sign(TABIDX.indexOf(tab)-TABIDX.indexOf(prevTab))||1;
+    if(false){ const dir=Math.sign(TABIDX.indexOf(tab)-TABIDX.indexOf(prevTab))||1;
       c.style.setProperty('--tdir',dir); [...c.children].forEach(f=>{ f.classList.remove('fx-enter'); void f.offsetWidth; f.classList.add('fx-enter'); f.addEventListener('animationend',()=>f.classList.remove('fx-enter'),{once:true}); }); }
     prevTab=tab; }
-  const tb=document.querySelector('.topbar'); let tabInd=null;
-  if(tb){ tabInd=document.createElement('span'); tabInd.id='fx-tabind'; tb.appendChild(tabInd); tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>'); }
-  function tabs(){ if(!tabInd) return; const o=document.querySelector('#tabs .tab.on'); if(!o||!o.offsetWidth){ tabInd.style.opacity=0; return; }
-    tabInd.style.opacity=1; tabInd.style.transform=`translate(${o.offsetLeft}px,${o.offsetTop+o.offsetHeight-2}px) scaleX(${o.offsetWidth/100})`; }
+  const tb=document.querySelector('.topbar');
+  if(tb) tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>');
   // NETZ-Lampe
   const tr=document.querySelector('.topbar-right');
   if(tr) tr.insertAdjacentHTML('afterbegin','<span class="fx-ann"><span class="fx-lamp" id="fx-lamp-net" title="Netzwerk: verbunden">NETZ</span></span>');
@@ -10757,6 +10783,129 @@ void main(){
         Object.assign(g.style,{position:'fixed',left:b.r.left+'px',top:b.r.top+'px',width:b.r.width+'px',height:b.r.height+'px',margin:0,pointerEvents:'none',zIndex:10001});
         document.body.appendChild(g); g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(14px)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove(); }); }); }
   function wrapFlip(name){ const f=window[name]; if(typeof f!=='function') return; window[name]=function(){ const b=snap(); const x=f.apply(this,arguments); try{ play(b); }catch(e){} return x; }; }
+  // ══ Etappe B: klebrige Auswahl (Vorlage sticky), swap(), Tabwechsel, Federn, Akkordeons, weiches Scrollen ══
+  // Eine gemeinsame Funktion für alle Auswahlen. Zwei Federn: die vordere Kante eilt voraus, die hintere klebt und zieht nach.
+  const STK=new Map(); let stkRO=null;
+  function stickyAttach(key,box,opt){
+    if(!box||!on()) return;
+    let st=STK.get(key); if(!st){ st={a:null,b:null,va:0,vb:0,ta:0,tb:0,run:false,lastT:0,drag:null,moved:false}; STK.set(key,st); }
+    if(st.box&&st.box!==box&&stkRO) stkRO.unobserve(st.box);
+    st.box=box; st.opt=opt; const V=!!opt.vertical;
+    if(getComputedStyle(box).position==='static') box.style.position='relative';
+    box.classList.add('sky-stk'); if(V) box.classList.add('sky-stk-v'); if(opt.touch) box.classList.add('sky-stk-touch');
+    let mark=box.querySelector(':scope > .sky-stk-mark'); if(!mark){ mark=document.createElement('span'); mark.className='sky-stk-mark'+(opt.cls?' '+opt.cls:''); mark.setAttribute('aria-hidden','true'); box.prepend(mark); }
+    st.mark=mark; opt.items().forEach(e=>e.classList.add('sky-stk-item'));
+    if(!box._stkKey){ box._stkKey=key; stkBind(box); }
+    box._stkKey=key;
+    if(!stkRO&&window.ResizeObserver) stkRO=new ResizeObserver(es=>es.forEach(en=>{ const k=en.target._stkKey, s=k&&STK.get(k); if(s&&s.box===en.target) stkGo(s,...stkAt(s,s.idx),true); }));
+    if(stkRO) stkRO.observe(box);
+    stkSet(key);
+  }
+  function stkAt(st,i){ const e=st.opt.items()[i]; if(!e) return [st.ta,st.tb]; st.cross=st.opt.vertical?[e.offsetLeft,e.offsetWidth]:[e.offsetTop,e.offsetHeight]; st.rad=getComputedStyle(e).borderRadius;
+    return st.opt.vertical?[e.offsetTop,e.offsetTop+e.offsetHeight]:[e.offsetLeft,e.offsetLeft+e.offsetWidth]; }
+  function stkPaint(st){ const m=st.mark, V=st.opt.vertical, n=Math.max(1,st.tb-st.ta), x=Math.max(0,Math.min(.07,((st.b-st.a)/n-1)*.06));
+    m.style.transform=V?`translateY(${st.a}px) scaleX(${1-x})`:`translateX(${st.a}px) scaleY(${1-x})`;
+    m.style[V?'height':'width']=Math.max(8,st.b-st.a)+'px';
+    if(st.cross){ m.style[V?'left':'top']=st.cross[0]+'px'; m.style[V?'width':'height']=st.cross[1]+'px'; }
+    if(st.rad&&!st.opt.cls) m.style.borderRadius=st.rad; }
+  function stkFrame(st,t){ const d=Math.min(.032,(t-st.lastT)/1000||.016); st.lastT=t; const fwd=st.ta+st.tb>=st.a+st.b, kA=fwd?150:430, kB=fwd?430:150;
+    for(let i=0;i<4;i++){ const h=d/4; st.va+=((st.ta-st.a)*kA-st.va*(kA>300?31:19))*h; st.vb+=((st.tb-st.b)*kB-st.vb*(kB>300?31:19))*h; st.a+=st.va*h; st.b+=st.vb*h; }
+    if(Math.abs(st.ta-st.a)+Math.abs(st.tb-st.b)<.15&&Math.abs(st.va)+Math.abs(st.vb)<2){ st.a=st.ta; st.b=st.tb; st.va=st.vb=0; st.run=false; stkPaint(st); return; }
+    stkPaint(st); requestAnimationFrame(t2=>stkFrame(st,t2)); }
+  function stkGo(st,x,y,now){ st.ta=x; st.tb=y; if(now||calm()||st.a==null){ st.a=x; st.b=y; st.va=st.vb=0; stkPaint(st); return; }
+    if(!st.run){ st.run=true; st.lastT=performance.now(); requestAnimationFrame(t=>stkFrame(st,t)); } }
+  function stkSet(key,idx){ const st=STK.get(key); if(!st||!st.box.isConnected) return; const i=idx!=null?idx:st.opt.idx(); st.idx=i;
+    if(i<0){ st.mark.style.opacity=0; return; }
+    const was=st.mark.style.opacity==='0'; st.mark.style.opacity=1;
+    const e=st.opt.items()[i], [x,y]=stkAt(st,i);
+    // Ziel ausserhalb des sichtbaren Bereichs: weich aus- und einblenden statt weit zu gleiten
+    let far=false; if(e&&st.a!=null&&!calm()){ const r=e.getBoundingClientRect(), b=st.box.getBoundingClientRect();
+      const vis=(r.right>Math.max(0,b.left)&&r.left<Math.min(innerWidth,b.right)&&r.bottom>0&&r.top<innerHeight); const oldVis=st.lastVis!==false; far=!vis||!oldVis; st.lastVis=vis; }
+    if(st.drag&&st.moved) return;
+    if(far&&st.mark.animate){ st.mark.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards'}).onfinish=a=>{ stkGo(st,x,y,true); st.mark.animate([{opacity:0},{opacity:1}],{duration:180}); a.target&&a.target.cancel&&a.target.cancel(); }; return; }
+    stkGo(st,x,y,was); }
+  function stkBind(box){
+    const S0=()=>STK.get(box._stkKey);
+    box.addEventListener('pointerover',e=>{ const st=S0(); if(!st||e.pointerType!=='mouse'||st.drag||calm()) return; const it=e.target.closest('.sky-stk-item'); if(!it) return;
+      const L=st.opt.items(), i=L.indexOf(it); if(i<0||i===st.idx) return; const p=stkAt(st,st.idx), k=i>st.idx?1:-1; stkGo(st,p[0]-(k<0?7:0),p[1]+(k>0?7:0)); });
+    box.addEventListener('pointerleave',()=>{ const st=S0(); if(st&&!st.drag&&st.idx>=0) stkGo(st,...stkAt(st,st.idx)); });
+    box.addEventListener('pointerdown',e=>{ const st=S0(); if(!st) return; const touchOk=st.opt.touch&&e.pointerType!=='mouse'&&box.scrollWidth<=box.clientWidth+1;
+      if((e.pointerType==='mouse'&&e.button===0)||touchOk){ st.drag={p:st.opt.vertical?e.clientY:e.clientX,id:e.pointerId,n:st.idx}; st.moved=false; } });
+    box.addEventListener('pointermove',e=>{ const st=S0(); if(!st||!st.drag||e.pointerId!==st.drag.id) return; const V=st.opt.vertical, p=V?e.clientY:e.clientX;
+      if(!st.moved){ if(Math.abs(p-st.drag.p)<7) return; st.moved=true; try{ box.setPointerCapture(e.pointerId); }catch(x){} }
+      const q=box.getBoundingClientRect(), m=p-(V?q.top:q.left)+(V?box.scrollTop:box.scrollLeft), L=st.opt.items(), mid=L.map((_,i)=>{ const r=stkAt(st,i); return (r[0]+r[1])/2; });
+      let n=0; mid.forEach((c,i)=>{ if(Math.abs(c-m)<Math.abs(mid[n]-m)) n=i; });
+      const r=stkAt(st,n), o=Math.max(-16,Math.min(16,(m-mid[n])*.45));   // klebt magnetisch am nächsten Feld
+      st.drag.n=n; stkGo(st,r[0]+(n===0?Math.max(0,o):o),r[1]+(n===mid.length-1?Math.min(0,o):o)); });
+    const up=()=>{ const st=S0(); if(!st||!st.drag) return; const n=st.drag.n, moved=st.moved; st.drag=null;
+      if(moved){ if(n!==st.idx&&n>=0){ const it=st.opt.items()[n]; st.idx=n; if(st.opt.pick) st.opt.pick(n,it); else if(it) it.click(); } box._stkEat=Date.now(); setTimeout(()=>{ st.moved=false; stkSet(box._stkKey); },0); } };
+    box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+    box.addEventListener('click',e=>{ if(box._stkEat&&Date.now()-box._stkEat<60&&!e._stkSynth){ e.stopPropagation(); e.preventDefault(); } },true);
+    // Auswahl ohne Neuaufbau (z. B. Unterseiten-Tabs): Markierung sofort mitnehmen
+    box.addEventListener('click',e=>{ const st=S0(); if(!st||!st.opt.toggleOn) return; const it=e.target.closest('.sky-stk-item'); if(!it) return;
+      st.opt.items().forEach(x=>x.classList.toggle(st.opt.toggleOn,x===it)); stkSet(box._stkKey); });
+  }
+  // Alle Auswahlen im Cockpit verbinden (nach jedem Render)
+  function stickyAll(){
+    if(!on()) return;
+    const T=$('tabs'); if(T) stickyAttach('tabs',T,{items:()=>[...T.querySelectorAll('.tab')],idx:()=>[...T.querySelectorAll('.tab')].findIndex(x=>x.classList.contains('on')),cls:'sky-stk-tab'});
+    document.querySelectorAll('#content .subbtn').forEach(b=>{ const box=b.parentElement; if(box._stkDone) return; box._stkDone=1; const key='sub:'+(S.tab||'')+':'+[...box.querySelectorAll(':scope > .subbtn')].length;
+      stickyAttach(key,box,{items:()=>[...box.querySelectorAll(':scope > .subbtn')],idx:()=>[...box.querySelectorAll(':scope > .subbtn')].findIndex(x=>x.classList.contains('on')),touch:true,toggleOn:'on'}); });
+    const pw=document.querySelector('#pomo-widget .pomo-mode'); if(pw) stickyAttach('pm-w',pw,{items:()=>[...pw.querySelectorAll('.mode-btn')],idx:()=>[...pw.querySelectorAll('.mode-btn')].findIndex(x=>x.classList.contains('active')),touch:true});
+    const pt=document.querySelector('#content .pomo-mode'); if(pt) stickyAttach('pm-t',pt,{items:()=>[...pt.querySelectorAll('.mode-btn')],idx:()=>[...pt.querySelectorAll('.mode-btn')].findIndex(x=>x.classList.contains('active')),touch:true});
+    const ps=document.querySelector('#content .pomo-mode-sel'); if(ps) stickyAttach('pm-sel',ps,{items:()=>[...ps.querySelectorAll('.pomo-mode-btn')],idx:()=>[...ps.querySelectorAll('.pomo-mode-btn')].findIndex(x=>x.classList.contains('on')),touch:true});
+    const sf=document.querySelector('#content button[onclick^="S.stageFilter="]'); if(sf){ const box=sf.parentElement, its=()=>[...box.querySelectorAll(':scope > button[onclick^="S.stageFilter="]')];
+      stickyAttach('stfilt',box,{items:its,idx:()=>its().findIndex(x=>/background:\s*var\(--blue\)/.test(x.getAttribute('style')||'')),touch:true}); }
+    if(S.tab==='theory'){ const tb=document.querySelector('#content .card button.primary'); const box=tb&&tb.parentElement; if(box&&box.querySelectorAll(':scope > button').length>3){ const its=()=>[...box.querySelectorAll(':scope > button')];
+      stickyAttach('thfach',box,{items:its,idx:()=>its().findIndex(x=>x.classList.contains('primary'))}); } }
+    ['fx-mood'].forEach(id=>{ const box=$(id); if(box) stickyAttach(id,box,{items:()=>[...box.querySelectorAll('button')],idx:()=>[...box.querySelectorAll('button')].findIndex(x=>x.classList.contains('on')),touch:true}); });
+  }
+  // swap() aus der Vorlage: Text weich wechseln, dir 1 = nach oben weiter, -1 = zurück; Knöpfe ändern ihre Breite federnd
+  let swapDir=1;
+  function swap(e,text,dir){ if(!e) return; dir=dir||swapDir; if(e.dataset.text===text) return; const first=e.dataset.text===undefined, old=e.dataset.text; e.dataset.text=text;
+    if(first||calm()||!e.isConnected||!e.animate){ e.textContent=text; return; }
+    const w0=e.offsetWidth, btn=e.tagName==='BUTTON'; e.textContent=''; e.classList.add('sky-swap');
+    const n=document.createElement('span'), o=document.createElement('span'); n.textContent=text; o.textContent=old; o.className='old'; o.setAttribute('aria-hidden','true'); e.append(n,o);
+    o.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-14*dir}px)`}],{duration:200,easing:'ease-in',fill:'both'}).onfinish=()=>o.remove();
+    n.animate([{opacity:0,transform:`translateY(${18*dir}px)`},{opacity:1,transform:'none'}],{duration:420,delay:110,easing:'cubic-bezier(.2,1.2,.3,1)',fill:'backwards'});
+    if(btn) e.animate([{width:w0+'px'},{width:e.offsetWidth+'px'}],{duration:380,easing:'cubic-bezier(.3,1.3,.5,1)'}); }
+  fade=(el,txt)=>swap(el,txt);
+  // Tabwechsel: alter Inhalt gleitet in Tab-Richtung weg, neue Karten kommen gestaffelt
+  let tabGhost=null;
+  function tabBefore(from){ const c=$('content'); if(!c||!on()||calm()) return null; return {kids:[...c.children],r:c.getBoundingClientRect(),st:c.scrollTop,pad:getComputedStyle(c).padding,from}; }
+  function tabAfter(snap){ if(!snap||snap.from===S.tab) return; const c=$('content'); if(!c) return;
+    const quick=S.tab==='training'||snap.from==='training';
+    const dir=Math.sign(TABIDX.indexOf(S.tab)-TABIDX.indexOf(snap.from))||1;
+    if(tabGhost) tabGhost.remove();
+    const g=document.createElement('div'); g.className='sky-tabghost'; g.setAttribute('aria-hidden','true');
+    Object.assign(g.style,{position:'fixed',left:snap.r.left+'px',top:snap.r.top+'px',width:snap.r.width+'px',height:snap.r.height+'px',overflow:'hidden',pointerEvents:'none',zIndex:2});
+    const inner=document.createElement('div'); inner.style.cssText=`position:absolute;left:0;right:0;top:${-snap.st}px;padding:${snap.pad}`;
+    snap.kids.forEach(k=>{ if(k.id==='sky-dash') return; k.querySelectorAll&&k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); k.removeAttribute&&k.removeAttribute('id'); inner.appendChild(k); });
+    g.appendChild(inner); document.body.appendChild(g); tabGhost=g;
+    g.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*(quick?0:28)}px)`}],{duration:quick?120:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{ g.remove(); if(tabGhost===g) tabGhost=null; };
+    const vis=[...c.children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; });
+    const targets=vis.length===1&&vis[0].children.length>1?[...vis[0].children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }):vis;
+    targets.slice(0,10).forEach((k,i)=>k.animate([{opacity:0,transform:`translateX(${dir*(quick?0:22)}px)`},{opacity:1,transform:'none'}],{duration:quick?120:320,delay:quick?0:60+i*40,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}));
+    if(!quick) c.querySelectorAll('.pfill,.mfill').forEach(b=>{ const r=b.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight) b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:500,delay:120,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}); });
+  }
+  // Häkchen federn
+  let popKey=null; document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.chk[onclick]'); popKey=c?c.getAttribute('onclick'):null; },true);
+  function popChecks(){ if(!popKey||calm()) return; const k=popKey; popKey=null; requestAnimationFrame(()=>{ document.querySelectorAll('.chk').forEach(x=>{ if(x.getAttribute('onclick')===k) x.animate([{transform:'scale(.7)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.6,.5,1)'}); }); }); }
+  // Akkordeons (<details>) öffnen und schliessen gleitend
+  document.addEventListener('click',e=>{ const sm=e.target.closest&&e.target.closest('summary'); if(!sm||!on()||calm()) return; const d=sm.parentElement;
+    if(!d||d.tagName!=='DETAILS'||d.closest('#content.fx-train,#micro-modal,#test-modal,#lo-flash')) return;
+    e.preventDefault(); const h0=d.offsetHeight; if(d._an){ d._an.cancel(); d._an=null; }
+    if(!d.open){ d.open=true; const h1=d.offsetHeight; d.style.overflow='hidden';
+      d._an=d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:Math.min(420,200+(h1-h0)*.12),easing:'cubic-bezier(.2,.9,.25,1)'}); d._an.onfinish=d._an.oncancel=()=>{ d.style.overflow=''; d._an=null; }; }
+    else { d.open=false; const h1=d.offsetHeight; d.open=true; d.style.overflow='hidden';
+      d._an=d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:Math.min(320,160+(h0-h1)*.08),easing:'cubic-bezier(.4,0,.6,1)'}); d._an.onfinish=()=>{ d.open=false; d.style.overflow=''; d._an=null; }; d._an.oncancel=()=>{ d.style.overflow=''; }; } },true);
+  // Weiches Scrollen auch wenn Windows "weniger Bewegung" meldet (Browser scrollt dann sonst hart)
+  const _nScrollTo=Element.prototype.scrollTo;
+  function tween(el,top,ms){ if(el._tw) cancelAnimationFrame(el._tw); const y0=el.scrollTop, dy=top-y0, t0=performance.now(); if(Math.abs(dy)<1) return;
+    const stp=t=>{ const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); el.scrollTop=y0+dy*e; if(k<1) el._tw=requestAnimationFrame(stp); else el._tw=0; }; el._tw=requestAnimationFrame(stp); }
+  Element.prototype.scrollTo=function(a,b){ if(a&&typeof a==='object'&&a.behavior==='smooth'&&!calm()&&a.top!=null){ const quick=!!this.closest('#micro-modal,#test-modal,.fx-train'); tween(this,Math.max(0,Math.min(a.top,this.scrollHeight-this.clientHeight)),quick?180:320); return; } return _nScrollTo.apply(this,arguments); };
+  function noSky(){ root.classList.toggle('fx-nosky',on()&&((typeof S!=='undefined'&&S.tab==='training')||!!$('micro-modal')||!!$('test-modal'))); }
+  new MutationObserver(()=>noSky()).observe(document.body,{childList:true});
   // ── Easter Egg: Flugzeug beim Tippen in den Himmel ──
   document.addEventListener('click',e=>{ if(!on()||calm()||go) return; const t=e.target;
     if(!(t===document.body||t.id==='content'||t.classList&&t.classList.contains('app'))) return;
@@ -10777,9 +10926,8 @@ void main(){
     if(tab==='dash') dash();
     if(tab==='pomo'){ const w=c&&c.firstElementChild; const t=$('pt'); const tc=t&&t.closest('#content > div > .raised');
       if(w&&tc&&on()&&!w.querySelector(':scope > .fx-pside')){ w.classList.add('fx-pgrid'); const side=document.createElement('div'); side.className='fx-pside'; tc.before(side); side.appendChild(tc); const cap=side.nextElementSibling; if(cap&&cap.classList.contains('pomo-capture')) side.appendChild(cap); } }
-    seg(document.querySelector('#content .pomo-mode'),'.mode-btn.active');
-    seg(document.querySelector('#content .pomo-mode-sel'),'.pomo-mode-btn.on');
-    pomo(); tabs(); track(tab); kick();
+    stickyAll(); popChecks(); noSky();
+    pomo(); track(tab); kick();
   }
   // ── Einstellungen (Menü → 🎨 Darstellung) ──
   const MOODS=['auto','Morgen','Tag','Abend','Nacht','Sturm'];
@@ -10799,10 +10947,10 @@ void main(){
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
       <div style="font-size:11px;color:var(--text3);margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">ℹ️ <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#c3c9dc">Weather data by Open-Meteo.com</a></div></div>`;
     o.addEventListener('click',e=>{ if(e.target===o) close(); });
-    document.body.appendChild(o); setTimeout(()=>{ seg($('fx-mood'),'button.on'); seg($('fx-move'),'button.on'); },20);
+    document.body.appendChild(o); setTimeout(stickyAll,20);
   }
   function close(){ $('fx-set')?.remove(); }
-  function selOpt(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); }); seg($(id),'button.on'); }
+  function selOpt(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); }); stkSet(id); }
   function setSkyMode(v){ skyMode=v; ss('cpl_sky_mode',v); if(v==='auto'){ askGeo(); fetchWx(); } setSky(pickMood()); selOpt('fx-mood',v); }
   function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
@@ -10814,10 +10962,10 @@ void main(){
   applyMode(); size(); setSky(pickMood(),true);
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
-(function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} lastTab=S.tab; return x; };
+(function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
   FX.wrapFlip('_pdRenderModal');
   const u0=updP; updP=function(){ const x=u0.apply(this,arguments); try{ FX.pomo(); }catch(e){} return x; };
   setTimeout(()=>{ try{ FX.after(); }catch(e){} },0); })();
