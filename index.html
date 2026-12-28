@@ -605,7 +605,7 @@ html.fx-on .app{position:relative;z-index:1}
 #sky-egg{position:fixed;left:-80px;top:120px;width:60px;height:60px;visibility:hidden;pointer-events:none;z-index:2}
 html.fx-on.fx-scope{--blue:rgb(var(--sky-a));--blue-bg:rgba(var(--sky-a),.16);--purple:rgb(var(--sky-a));--border:rgba(255,255,255,.14);--border2:rgba(255,255,255,.22);--bg3:rgba(255,255,255,.08);--text3:#c6cbdc}
 /* Header: dunkel ohne backdrop-filter (sonst wird das fixe Menü abgeschnitten) */
-html.fx-on .topbar{position:relative;background:linear-gradient(140deg,rgba(30,32,58,.92),rgba(10,11,28,.94));border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 14px 34px rgba(4,5,20,.4),inset 0 -1px 0 rgba(255,255,255,.1);transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s}
+html.fx-on .topbar{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01)),rgba(14,16,32,.55);border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 14px 34px rgba(4,5,20,.4),inset 0 -1px 0 rgba(255,255,255,.1);transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s}
 html.fx-on .tab.on{color:#fff;border-bottom-color:transparent}
 html.fx-on .logo span{color:rgb(var(--sky-a))}
 /* ── Glas (ruhig, nach Apple): neutrales Milchglas, feine Kante, Glanz folgt dem Zeiger gedämpft ── */
@@ -843,6 +843,22 @@ html.fx-on .sky-tools .sky-tool-link{background:none!important;border:0!importan
 /* offene Häkchen leer, erledigte federn ein */
 .chk:not(.on) svg{opacity:0;transition:opacity .15s}
 .chk:not(.on):hover svg{opacity:.35}
+/* ═══ Liquid Glass (nach Apple): Lichtbruch im Glas (nur Chromium), spiegelnde Kanten, weiches Nachgeben beim Drücken ═══ */
+/* Header als echtes Glas: Unschärfe auf einer Unterlage, damit das fixe Menü nicht abgeschnitten wird */
+html.fx-on .topbar::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(26px) brightness(.6) saturate(180%);backdrop-filter:blur(26px) brightness(.6) saturate(180%)}
+html.fx-lg.fx-lens .topbar::after{-webkit-backdrop-filter:url(#lg-lens) blur(22px) brightness(.6) saturate(185%);backdrop-filter:url(#lg-lens) blur(22px) brightness(.6) saturate(185%)}
+html.fx-on .topbar{box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 -.5px 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s,padding .35s cubic-bezier(.2,.9,.25,1),border-radius .35s}
+html.fx-on.fx-scrolled .topbar{border-radius:0 0 26px 26px;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 -.5px 0 rgba(255,255,255,.22)}
+/* Lichtbruch: das Glas verzieht den Himmel dahinter leicht wie eine Flüssigkeit */
+html.fx-lg.fx-lens :is(.sky-hero,.sky-dial,.sky-fnav .sky-glass,#pomo-widget){-webkit-backdrop-filter:url(#lg-lens) blur(24px) brightness(.55) saturate(185%);backdrop-filter:url(#lg-lens) blur(24px) brightness(.55) saturate(185%)}
+/* spiegelnde Kante: oben links hell, unten rechts schwächer, seitlich fast unsichtbar */
+html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 1px rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.04),inset 0 0 0 .5px rgba(255,255,255,.14)}
+html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{background:conic-gradient(from 210deg at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,.08) 18%,rgba(255,255,255,.04) 40%,rgba(255,255,255,.28) 55%,rgba(255,255,255,.05) 72%,rgba(255,255,255,.55));opacity:.75}
+/* Knöpfe geben beim Drücken flüssig nach und federn zurück */
+html.fx-lg.fx-scope button:not(.sky-row):not(.tab):not(.fx-sw),html.fx-lg #pomo-widget button,html.fx-lg .sky-btn-main,html.fx-lg .sky-btn-2,html.fx-lg .todo-fab,html.fx-lg #pomo-fab{transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .25s}
+html.fx-lg.fx-scope button:not(.sky-row):not(.tab):not(.fx-sw):active,html.fx-lg #pomo-widget button:active,html.fx-lg .sky-btn-main:active,html.fx-lg .sky-btn-2:active,html.fx-lg .todo-fab:active,html.fx-lg #pomo-fab:active{transform:scale(1.04,.93);transition-duration:.12s}
+html.fx-lg .sky-btn-2,html.fx-lg .sky-fctl button,html.fx-lg .todo-fab,html.fx-lg #pomo-fab{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.25)}
+html.fx-lg .sky-stk-mark{box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.18)}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -857,11 +873,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v474</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v475</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v474</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v475</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2698,7 +2714,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=474;
+const APP_VERSION=475;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10227,7 +10243,7 @@ const FX=(()=>{
   let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1';
   const calm=()=>!anim;
   const on=()=>root.classList.contains('fx-on');
-  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
+  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
   function buzz(p){ if(!vib||!on()) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
   let ac=null;
   function click(){ if(!snd) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const t=ac.currentTime;
@@ -10238,6 +10254,10 @@ const FX=(()=>{
   document.addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('button.primary,#pw-start,.sky-btn-main,.sky-btn-2,.fx-sw,.fx-opt button,.mode-btn,.pomo-mode-btn')) click(); },true);
 
   // ── Himmel (Vorlage: Wolkenmeer-Shader, Stimmungen) ──
+  // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
+  let lg=ls('cpl_lg','1')!=='0';
+  document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
+  const lensOK=/Chrome|Chromium|Edg\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod/.test(navigator.userAgent);
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas>'; document.body.prepend(U);
   document.body.insertAdjacentHTML('beforeend','<svg id="sky-egg" viewBox="-40 -40 80 80" aria-hidden="true"><path transform="rotate(84)" fill="#10122a" d="M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z"/></svg>');
   const M={
@@ -10245,12 +10265,22 @@ const FX=(()=>{
     Tag:[[.05,.24,.6],[.22,.52,.86],[.72,.88,.98],[.96,.98,1],[.4,.57,.82],[.7,.86],1,0,0,'110,185,255'],
     Abend:[[.07,.06,.25],[.46,.15,.42],[1,.46,.2],[1,.52,.34],[.2,.09,.3],[.72,.5],1,0,0,'255,130,90'],
     Nacht:[[.008,.015,.06],[.025,.06,.18],[.1,.2,.42],[.36,.5,.78],[.025,.045,.13],[.76,.84],.55,1,0,'120,155,255'],
-    Sturm:[[.04,.06,.1],[.11,.15,.22],[.28,.35,.43],[.4,.47,.56],[.06,.08,.13],[.6,.7],.12,0,1,'140,175,205']};
-  const GRAD={Morgen:'#21305f,#9a7aad 40%,#ffb780 58%,#5a4f8f',Tag:'#0d3d99,#3885db 40%,#b8e0fa 58%,#6691d1',Abend:'#14123f,#7a2b6b 40%,#ff7a38 58%,#381c4d',Nacht:'#02040f,#06102e 40%,#1a336b 58%,#060b21',Sturm:'#0a0f1a,#1c2638 40%,#475970 58%,#0f1421'};
-  const flat=m=>[...m[0],...m[1],...m[2],...m[3],...m[4],...m[5],m[6],m[7],m[8]];
+    Sturm:[[.04,.06,.1],[.11,.15,.22],[.28,.35,.43],[.4,.47,.56],[.06,.08,.13],[.6,.7],.12,0,1,'140,175,205',0,.15],
+    Nebel:[[.4,.46,.55],[.56,.61,.68],[.76,.78,.8],[.86,.87,.89],[.48,.53,.6],[.68,.62],.35,0,0,'200,212,230',0,1],
+    Schnee:[[.18,.25,.38],[.4,.48,.61],[.72,.78,.86],[.87,.91,.98],[.36,.44,.58],[.64,.66],.2,0,0,'170,200,240',1,.35]};
+  // Nachts Sturm, Nebel und Schnee deutlich abdunkeln (Sterne bleiben aus)
+  const darken=(m,k)=>[0,1,2,3,4].map(i=>m[i].map(v=>v*k)).concat([m[5],m[6]*.35,0,m[8],m[9].split(',').map(v=>Math.round(v*.75)).join(','),m[10]||0,m[11]||0]);
+  M.SturmNacht=darken(M.Sturm,.32); M.NebelNacht=darken(M.Nebel,.22); M.SchneeNacht=darken(M.Schnee,.3);
+  // Nebel mit halber Stärke (weather_code 3): Tageszeit-Himmel mit halbem Nebel
+  const blendM=(a,b,k)=>[0,1,2,3,4].map(i=>a[i].map((v,j)=>v+(b[i][j]-v)*k)).concat([a[5],a[6]+(b[6]-a[6])*k,a[7]*(1-k),0,a[9],0,(b[11]||0)*k]);
+  ['Morgen','Tag','Abend','Nacht'].forEach(t=>{ M['Dunst'+t]=blendM(M[t],t==='Nacht'?M.NebelNacht:M.Nebel,.5); });
+  const MOOD_LBL={SturmNacht:'Sturm (Nacht)',NebelNacht:'Nebel (Nacht)',SchneeNacht:'Schnee (Nacht)',DunstMorgen:'Morgen, leichter Nebel',DunstTag:'Tag, leichter Nebel',DunstAbend:'Abend, leichter Nebel',DunstNacht:'Nacht, leichter Nebel'};
+  const GRAD={Morgen:'#21305f,#9a7aad 40%,#ffb780 58%,#5a4f8f',Tag:'#0d3d99,#3885db 40%,#b8e0fa 58%,#6691d1',Abend:'#14123f,#7a2b6b 40%,#ff7a38 58%,#381c4d',Nacht:'#02040f,#06102e 40%,#1a336b 58%,#060b21',Sturm:'#0a0f1a,#1c2638 40%,#475970 58%,#0f1421',Nebel:'#66758c,#8f9bad 40%,#c2c7cc 58%,#7a8799',Schnee:'#2e405f,#667a9b 40%,#b8c7db 58%,#5c7094'};
+  ['SturmNacht','NebelNacht','SchneeNacht','DunstNacht'].forEach(k=>GRAD[k]=GRAD.Nacht); ['Morgen','Tag','Abend'].forEach(t=>GRAD['Dunst'+t]=GRAD[t]);
+  const flat=m=>[...m[0],...m[1],...m[2],...m[3],...m[4],...m[5],m[6],m[7],m[8],m[10]||0,m[11]||0];
   let mood='Abend', target=flat(M.Abend), SK=target.slice();
   const FRAG=`precision highp float;
-uniform vec2 R;uniform float T,D,B,K,I,N,W,L;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P;
+uniform vec2 R;uniform float T,D,B,K,I,N,W,L,Q,G;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P;
 float h(vec2 p){p=mod(p,289.);p=fract(p*vec2(.12334,.45621)*1000.);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
@@ -10269,8 +10299,13 @@ void main(){
     float li=smoothstep(t-mix(.05,.2,k),t,y);float pr=exp(-abs(p.x-s.x)*2.4);
     vec3 q=mix(c4,c3,li*(.4+.6*pr)*(.65+.6*e));q+=c3*I*pr*pow(li,4.)*.28;q=mix(q,c2,(1.-k)*.5);c=mix(c,q,al*.97);
   }
-  if(W>.01){vec2 q=vec2(p.x*70.+y*9.,y*3.2+T*3.6);float r=h(vec2(floor(q.x),3.));float l=fract(q.y+r*7.);
-    c+=W*.17*step(.55,r)*smoothstep(.5,0.,abs(fract(q.x)-.5)*3.)*smoothstep(0.,.3,l)*smoothstep(.42,.3,l);c+=W*L*vec3(.3,.36,.46);}
+  if(G>.01){float a=f(vec2(p.x*1.5+T*.035,y*3.2-T*.01)),b=f(vec2(p.x*3.1-T*.05,y*5.+a*2.));
+    c=mix(c,c2,G*clamp(a*.75+b*.55-.12,0.,.85)*smoothstep(1.,.45,y));}
+  if(W>.01){float lx=(h(vec2(floor(T/11.),7.))-.5)*as;float gl=exp(-length(vec2((p.x-lx)*1.1,y-.4))*4.2);c+=W*L*gl*(c*1.7+vec3(.05,.06,.09));
+    float gu=.65+.35*sin(T*.37)*sin(T*.23+1.);for(int i=0;i<2;i++){float k=float(i);vec2 q=vec2(p.x*(58.+k*46.)+y*(8.+5.*gu),y*(2.4+k*1.3)+T*(2.5-k*.6));
+      float r=h(vec2(floor(q.x),3.+k)),l=fract(q.y+r*7.);c+=W*gu*(.1-k*.035)*step(.5,r)*smoothstep(.5,0.,abs(fract(q.x)-.5)*2.6)*smoothstep(0.,.35,l)*smoothstep(.5,.35,l);}}
+  if(Q>.01){for(int i=0;i<4;i++){float k=float(i),z=24.-k*5.;vec2 q=vec2(p.x+sin(T*.32+k*2.+y*3.)*.025+T*.012,y+T*(.028+k*.014))*z;
+      vec2 id=floor(q);float r=h(id+k*31.);vec2 o=fract(q)-.5-vec2(sin(r*40.),cos(r*70.))*.28;float w=.05+.05*r;c=mix(c,vec3(.97,.98,1.),Q*step(.45,r)*smoothstep(w+.05,w*.4,length(o))*(.35+k*.16));}}
   c+=K*c3*(.55*exp(-d*2.));c*=1.-.32*dot(u-.5,u-.5);c+=(h(gl_FragCoord.xy+fract(T))-.5)*.018;gl_FragColor=vec4(c,1.);
 }`;
   const cv=$('sky-cv'); let gl=null, prog=null; const loc={};
@@ -10287,7 +10322,7 @@ void main(){
       gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-      ['R','T','D','B','K','I','N','W','L','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
+      ['R','T','D','B','K','I','N','W','L','Q','G','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
     } else prog=null; }catch(e){ prog=null; } }
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
@@ -10295,14 +10330,15 @@ void main(){
     if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); } }
   function draw(t){ if(!prog) return; const u=(k,v)=>gl.uniform1f(loc[k],v);
     gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist);u('B',bank);u('K',flare);
-    u('I',SK[17]);u('N',SK[18]);u('W',SK[19]);const q=t%9000;u('L',q<420?Math.sin(q/420*3.14)*.8:0);
+    u('I',SK[17]);u('N',SK[18]);u('W',SK[19]);u('Q',SK[20]);u('G',SK[21]);
+    const q=t%11000; u('L',calm()?0:Math.exp(-Math.pow((q-500)/190,2))*.55+Math.exp(-Math.pow((q-1050)/330,2)));   // Wetterleuchten: weich, höchstens alle 11 s
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
     gl.uniform2f(loc.P,SK[15],SK[16]);gl.drawArrays(gl.TRIANGLES,0,3); }
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
   const moving=()=>on()&&prog&&!calm()&&!document.hidden&&(root.classList.contains('sky-focus')||(typeof S!=='undefined'&&S.tab==='dash'));
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
     const d=Math.min(.05,(t-last)/1000||0); last=t; tNow=t;
-    for(let i=0;i<20;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
+    for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
     boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
     const b=boost>.4?Math.sin(Math.min(1,boost/6)*3.14)*.13:Math.sin(t*.00023)*.012;
     bank+=(b-bank)*Math.min(1,d*2.4); draw(t); }
@@ -10324,14 +10360,11 @@ void main(){
     root.dataset.sky=name; if(instant||!moving()) settle(); kick(); return ch; }
   function pickMood(){ return skyMode==='auto'?autoMood():skyMode; }
   // ── Etappe 3: Wetter von Open-Meteo (kein Schlüssel). Höchstens alle 30 min, letzter Stand lokal. Offline: nur Tageszeit, nie eine Meldung. ──
-  M.Bewoelkt=[[.12,.16,.24],[.3,.36,.46],[.58,.64,.72],[.72,.77,.84],[.2,.24,.32],[.6,.7],.3,0,0,'170,195,225'];
-  GRAD.Bewoelkt='#1f2a3d,#4d5d75 40%,#94a3b8 58%,#2f3a4f';
-  const NachtTrueb=M.Nacht.slice(); NachtTrueb[7]=0; NachtTrueb[6]=.25; M.NachtBewoelkt=NachtTrueb; GRAD.NachtBewoelkt=GRAD.Nacht;
   let wx=null; try{ wx=JSON.parse(ls('cpl_sky_wx','null')); }catch(e){}
   let geo=null; try{ geo=JSON.parse(ls('cpl_sky_geo','null')); }catch(e){}
   if(geo&&geo.lat!=null){ lat=geo.lat; lon=geo.lon; }
   const wxMin=iso=>{ const m=/T(\d{2}):(\d{2})/.exec(iso||''); return m?+m[1]*60+ +m[2]:null; };
-  function wxKind(c){ c=+c; if((c>=51&&c<=67)||(c>=80&&c<=82)||(c>=95&&c<=99)) return 'storm'; if(c===3||c===45||c===48||(c>=71&&c<=77)||c===85||c===86) return 'dim'; return 'clear'; }
+  function wxKind(c){ c=+c; if(c===45||c===48) return 'fog'; if((c>=71&&c<=77)||c===85||c===86) return 'snow'; if(c===3) return 'haze'; if((c>=51&&c<=67)||(c>=80&&c<=82)||(c>=95&&c<=99)) return 'storm'; if(c===3||c===45||c===48||(c>=71&&c<=77)||c===85||c===86) return 'dim'; return 'clear'; }
   let wxBusy=false;
   function askGeo(){ if(geo||!navigator.geolocation) return; geo={pending:1};
     try{ navigator.geolocation.getCurrentPosition(p=>{ geo={lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=geo.lat; lon=geo.lon; wx=null; fetchWx(true); },
@@ -10350,7 +10383,7 @@ void main(){
     const ok=wx&&wx.t&&Date.now()-wx.t<3*3600e3;
     if(ok&&wx.day===d.toDateString()){ const r2=wxMin(wx.rise), s2=wxMin(wx.set); if(r2!=null) r=r2; if(s2!=null) s=s2; }
     let tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend';
-    if(ok){ const k=wxKind(wx.code); if(k==='storm') return 'Sturm'; if(k==='dim') return tod==='Nacht'?'NachtBewoelkt':'Bewoelkt'; }
+    if(ok){ const k=wxKind(wx.code), nt=tod==='Nacht'; if(k==='storm') return nt?'SturmNacht':'Sturm'; if(k==='fog') return nt?'NebelNacht':'Nebel'; if(k==='snow') return nt?'SchneeNacht':'Schnee'; if(k==='haze') return 'Dunst'+tod; }
     return tod; };
   setInterval(()=>fetchWx(),5*60e3); addEventListener('online',()=>fetchWx());
   setTimeout(()=>{ if(skyMode==='auto'&&on()){ askGeo(); if(!geo||!geo.pending) fetchWx(); setSky(pickMood()); } },1500);
@@ -10580,8 +10613,8 @@ void main(){
   // Zustand des Flugzeugs: 'cruise' | 'takeoff' | 'approach' | 'park'
   let mode='cruise', mT0=0, mSpeed=1, pd=null, lastF=0, apSt={}, apP0=0, apNext=null, parkA=-120, parkT0=0;
   function firstToday(){ const k=new Date().toDateString(); if(ls('cpl_sky_firstto','')===k) return false; ss('cpl_sky_firstto',k); return true; }
-  function startTakeoff(){ if(calm()){ mode='cruise'; gearGoal=0; gearPos=0; return; } mode='takeoff'; mT0=performance.now(); mSpeed=firstToday()?1:2; gearGoal=1; gearPos=1; ticks.forEach(l=>l.classList.remove('on')); }
-  function startApproach(next){ apNext=next; if(calm()){ finishApproach(); return; } mode='approach'; mT0=performance.now(); apSt={}; apP0=pd==null?1:pd; }
+  function startTakeoff(){ if(calm()){ mode='cruise'; gearGoal=0; gearPos=0; return; } mode='takeoff'; mT0=performance.now(); mSpeed=firstToday()?.75:1.05; gearGoal=1; gearPos=1; ticks.forEach(l=>l.classList.remove('on')); }
+  function startApproach(next){ apNext=next; if(calm()){ finishApproach(); return; } mode='approach'; mT0=performance.now(); mSpeed=.82; apSt={}; apP0=pd==null?1:pd; }
   function finishApproach(){ const n=apNext; apNext=null; gearGoal=1; gearPos=1; if(n==='leave'){ mode='park'; parkA=120; parkT0=performance.now(); closeFocus(); } else { mode='park'; parkA=120; parkT0=performance.now(); } }
   function skipAnim(){ if(mode==='takeoff'){ mode='cruise'; gearGoal=0; gearPos=0; pd=null; } else if(mode==='approach'){ finishApproach(); } }
   // Restzeit live aus P (zwischen zwei Sekunden-Ticks weich interpoliert)
@@ -10713,6 +10746,7 @@ void main(){
       c.style.setProperty('--tdir',dir); [...c.children].forEach(f=>{ f.classList.remove('fx-enter'); void f.offsetWidth; f.classList.add('fx-enter'); f.addEventListener('animationend',()=>f.classList.remove('fx-enter'),{once:true}); }); }
     prevTab=tab; }
   const tb=document.querySelector('.topbar');
+  { const c0=$('content'); if(c0) c0.addEventListener('scroll',()=>root.classList.toggle('fx-scrolled',c0.scrollTop>12),{passive:true}); }
   if(tb) tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>');
   // NETZ-Lampe
   const tr=document.querySelector('.topbar-right');
@@ -10930,7 +10964,7 @@ void main(){
     pomo(); track(tab); kick();
   }
   // ── Einstellungen (Menü → 🎨 Darstellung) ──
-  const MOODS=['auto','Morgen','Tag','Abend','Nacht','Sturm'];
+  const MOODS=['auto','Morgen','Tag','Abend','Nacht','Sturm','Nebel','Schnee'];
   function open(){
     $('fx-set')?.remove();
     const o=document.createElement('div'); o.className='modal-overlay'; o.id='fx-set';
@@ -10938,9 +10972,10 @@ void main(){
     o.innerHTML=`<div class="modal-box" style="max-width:420px">
       <div class="modal-title" style="display:flex;align-items:center">🎨 Darstellung<button style="margin-left:auto;font-size:12px;padding:3px 10px" onclick="FX.close()">✕</button></div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Himmel</div>
-      <div class="fx-opt fx-seg" id="fx-mood">${MOODS.map(v=>`<button data-v="${v}" class="${skyMode===v?'on':''}" aria-pressed="${skyMode===v}" onclick="FX.setSkyMode('${v}')">${v==='auto'?'Automatisch':v}</button>`).join('')}</div>
-      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: Tageszeit nach Sonnenauf- und -untergang und aktuelles Wetter ${geo&&geo.lat!=null?'an deinem Standort (auf ~1 km gerundet, nur auf diesem Gerät gespeichert)':'in Bern'}. Jetzt: ${({Bewoelkt:'bewölkt',NachtBewoelkt:'Nacht, bewölkt'})[mood]||mood}.${geo&&geo.lat!=null?' <button style="font-size:11px;padding:1px 8px" onclick="FX.forgetGeo()">Standort vergessen</button>':''}</div>
+      <div class="fx-opt fx-seg" id="fx-mood">${MOODS.map(v=>`<button data-v="${v}" class="${skyMode===v?'on':''}" aria-pressed="${skyMode===v}" onclick="FX.setSkyMode('${v}')">${v==='auto'?'Auto':v}</button>`).join('')}</div>
+      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: Tageszeit nach Sonnenauf- und -untergang und aktuelles Wetter ${geo&&geo.lat!=null?'an deinem Standort (auf ~1 km gerundet, nur auf diesem Gerät gespeichert)':'in Bern'}. Jetzt: ${MOOD_LBL[mood]||mood}.${geo&&geo.lat!=null?' <button style="font-size:11px;padding:1px 8px" onclick="FX.forgetGeo()">Standort vergessen</button>':''}</div>
       ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
+      ${sw('fx-lg','Liquid Glass','Lichtbruch im Glas, spiegelnde Kanten, Knöpfe geben beim Drücken nach'+(lensOK?'':' (Lichtbruch nur in Chrome/Edge)'),lg,'FX.setLG')}
       ${sw('fx-classic','Klassische Ansicht','ohne Himmel und Glas',off,'FX.setClassic')}
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
       ${sw('fx-snd','Klicksound','kurzer mechanischer Klick bei Haupt-Knöpfen',snd,'FX.setSnd')}
@@ -10955,6 +10990,7 @@ void main(){
   function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
   function toggleAnim(){ setAnim(!anim); }
+  function setLG(v){ lg=!!v; ss('cpl_lg',lg?'1':'0'); $('fx-lg')?.setAttribute('aria-checked',lg); applyMode(); }
   function setClassic(v){ off=!!v; ss('cpl_sky_off',off?'1':'0'); $('fx-classic')?.setAttribute('aria-checked',off); applyMode(); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
   function setVib(v){ vib=!!v; ss('cpl_fx_vib',vib?'1':'0'); $('fx-o-vib')?.setAttribute('aria-checked',vib); if(vib) buzz(15); }
   function setSnd(v){ snd=!!v; ss('cpl_fx_snd',snd?'1':'0'); $('fx-snd')?.setAttribute('aria-checked',snd); if(snd) click(); }
@@ -10962,7 +10998,7 @@ void main(){
   applyMode(); size(); setSky(pickMood(),true);
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
