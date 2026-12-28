@@ -587,11 +587,11 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v456</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v457</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v456</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v457</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2428,7 +2428,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=456;
+const APP_VERSION=457;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8425,7 +8425,7 @@ function pdPlan(k){
   const brkQ=open.filter(t=>t.brk&&t.kind!=='pomo'&&_hm2m(t.at)==null);
   const flex=open.filter(t=>_hm2m(t.at)==null&&!(t.brk&&t.kind!=='pomo'));
   const out=[];
-  const fit=(s,d)=>{ let moved=true; while(moved){ moved=false; for(const f of fixed){ if(s<f.e&&s+d>f.s){ s=f.e; moved=true; } } } return s; };
+  const fit=(s,d,org)=>{ let moved=true; while(moved){ moved=false; for(const f of fixed){ if(org&&(f.work||pdIsOrga(f.t))) continue; if(s<f.e&&s+d>f.s){ s=f.e; moved=true; } } } return s; };
   const takeBrk=(cap)=>{ const got=[]; let used=0; while(brkQ.length){ const d=Math.max(+brkQ[0].min||5,1); if(!got.length||used+d<=cap){ got.push(brkQ.shift()); used+=d; } else break; } return {got,len:Math.max(cap,used)}; };
   let runningUsed=false;
   for(const t of flex){
@@ -8449,17 +8449,22 @@ function pdPlan(k){
       }
       out.push({t,s,e:c,segs,split}); cur=c;
     } else {
-      const d=Math.max(+t.min||0,0); const s=fit(cur,Math.max(d,1)); out.push({t,s,e:s+d,nodur:!d}); cur=s+d;
+      const d=Math.max(+t.min||0,0); const og=pdIsOrga(t); const s=fit(cur,Math.max(d,1),og); out.push({t,s,e:s+d,nodur:!d,org:og}); cur=s+d;
     }
   }
   // Pausen-Aufgaben ohne passende Pause → eigener Slot am Ende
   brkQ.forEach(t=>{ const d=+t.min||5; const s=fit(cur,d); out.push({t,s,e:s+d,nobrk:1}); cur=s+d; });
   const _busy=o=>o.segs?o.segs.filter(s=>!s.gap):[o];
-  fixed.forEach(f=>{ f.clash=out.some(o=>_busy(o).some(x=>x.s<f.e&&x.e>f.s))||fixed.some(g=>g!==f&&g.s<f.e&&g.e>f.s); out.push(f); });
+  // v457: Orga-Aufgaben dürfen sich mit der Arbeit (und untereinander mit Orga) überschneiden
+  const _okPair=(a,b)=>{ const ao=a.org||(a.t&&pdIsOrga(a.t)), bo=b.org||(b.t&&pdIsOrga(b.t)); return (a.work&&bo)||(b.work&&ao)||(ao&&bo&&(a.work||b.work)); };
+  fixed.forEach(f=>{ f.clash=out.some(o=>!_okPair(f,o)&&_busy(o).some(x=>x.s<f.e&&x.e>f.s))||fixed.some(g=>g!==f&&!_okPair(f,g)&&g.s<f.e&&g.e>f.s); out.push(f); });
   out.sort((a,b)=>a.s-b.s||(a.fixed?-1:1));
   const end=out.length?Math.max(...out.map(o=>o.e)):null;
   return {items:out,done:all.filter(t=>t.done),end,start:_hm2m(pdDayStart(k)),isToday};
 }
+// Orga = alles ausser Lernblöcken und Aufgaben mit Stage (umschaltbar). Orga darf während der Arbeit liegen.
+function pdIsOrga(t){ if(!t||t.pseudo||t.kind==='pomo') return false; if(t.orga===true) return true; if(t.orga===false) return false; return !t.stageId; }
+function pdToggleOrga(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.orga=!pdIsOrga(t); _pdTouch(t); saveState(); _pdRefresh(); }
 function pdToggleBrk(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.brk=!t.brk; if(t.brk) delete t.at; _pdTouch(t); saveState(); _pdRefresh(); }
 function pdSetAt(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; if(_hm2m(v)!=null){ t.at=v; delete t.brk; } else delete t.at; _pdTouch(t); saveState(); _pdRefresh(); }
 function pdSetN(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.n=Math.max(1,Math.min(8,+v||1)); _pdTouch(t); saveState(); _pdRefresh(); }
@@ -8509,7 +8514,7 @@ function _pdTimeline(k,opt){
     const tm=o.nodur?`<b>${_m2hm(o.s)}</b>`:`<b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span>`;
     const ic=o.run?'▶️':isP?'📚':o.fixed?'📌':t.brk?'☕':'•';
     const chips=[_pdStageChip(t), isP?`<span class="pd-chip">🍅 ${o.run?(P.total||t.n):t.n||1}× ${L.w}′</span>`:'', !isP&&t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'',
-      o.fixed?`<span class="pd-chip">📌 fix ${t.at}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
+      o.fixed?`<span class="pd-chip">📌 fix ${t.at}</span>`:'', !isP&&pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Organisatorisches darf während der Arbeit erledigt werden">🗂 Orga</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
       o.run?`<span class="pd-chip" style="color:#60A5FA;border-color:#1A3A80">läuft</span>`:'', t.day&&t.day<_pdK(0)?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
     let acts='';
     if(opt.edit){
@@ -8517,7 +8522,7 @@ function _pdTimeline(k,opt){
         (isP?`<select class="pd-sel" onchange="pdSetN(${t.id},this.value)" title="Anzahl Pomodoros">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${(+t.n||1)===n?' selected':''}>${n} 🍅</option>`).join('')}</select>`
           :`<select class="pd-sel" onchange="pdSetMin(${t.id},this.value)" title="Dauer">${['',5,10,15,20,30,45,60,90,120,180].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?_pdMin(m):'⏱'}</option>`).join('')}</select>`)+
         `<input type="time" class="pd-time" value="${t.at||''}" title="Feste Uhrzeit (leer = flexibel)" onchange="pdSetAt(${t.id},this.value)">`+
-        (isP?'':`<span class="pd-ic${t.brk?' pd-on':''}" onclick="pdToggleBrk(${t.id})" title="In einer Pomodoro-Pause erledigen">☕</span>`)+
+        (isP?'':`<span class="pd-ic${t.brk?' pd-on':''}" onclick="pdToggleBrk(${t.id})" title="In einer Pomodoro-Pause erledigen">☕</span><span class="pd-ic${pdIsOrga(t)?' pd-on':''}" onclick="pdToggleOrga(${t.id})" title="${pdIsOrga(t)?'Organisatorisch – darf während der Arbeit liegen. Tippen = als Lernaufgabe behandeln':'Lernaufgabe – nicht während der Arbeit. Tippen = als organisatorisch markieren'}">🗂</span>`)+
         (isP&&k===_pdK(0)&&!o.run?`<button class="pd-btn primary" onclick="pdStartPomo(${t.id})">▶ Start</button>`:'')+
         _pdDaySel(t)+`<span class="pd-ic" onclick="pdSchedule(${t.id},null)" title="Zurück in die Sammelliste">📥</span><span class="pd-ic pd-x" onclick="if(confirm('Löschen?'))pdDel(${t.id})">✕</span>`;
     } else if(isP&&k===_pdK(0)&&!o.run){ acts=`<button class="pd-btn" onclick="pdStartPomo(${t.id})">▶ Start</button>`; }
@@ -8618,7 +8623,7 @@ function _pdRenderModal(){
       <button onclick="pdAddPomo('${k}',document.getElementById('pd-pst').value,document.getElementById('pd-pn').value);const a=document.getElementById('pd-pat').value;if(a){const t=pdTasksOn('${k}').filter(x=>x.kind==='pomo').sort((x,y)=>y.id-x.id)[0];if(t)pdSetAt(t.id,a);}_pdRenderModal()">＋ Lernblock</button>
     </div>
     <div class="pd-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🕒 Zeitplan ${_pdLabel(k)}</span><span style="color:var(--text3);text-transform:none;letter-spacing:0;font-weight:400">Beginn <input type="time" class="pd-time" value="${pdDayStart(k)}" onchange="pdSetDayStart('${k}',this.value)"> ${sumMin?` · ≈ ${_pdMin(sumMin)}`:''}</span></div>
-    <div class="pd-hint">Einträge ohne feste Uhrzeit laufen der Reihe nach (↑↓ zum Verschieben) und rutschen automatisch nach hinten, wenn etwas länger dauert. 📌 = feste Uhrzeit. ☕ = wird in einer Pomodoro-Pause erledigt; ist sie länger als die Pause, wird die Pause verlängert und der nächste Block startet später.</div>
+    <div class="pd-hint">🗂 Organisatorisches (Aufgaben ohne Stage, umschaltbar) darf während der Arbeitszeit liegen; Lernblöcke und Lernaufgaben nicht. Einträge ohne feste Uhrzeit laufen der Reihe nach (↑↓ zum Verschieben) und rutschen automatisch nach hinten, wenn etwas länger dauert. 📌 = feste Uhrzeit. ☕ = wird in einer Pomodoro-Pause erledigt; ist sie länger als die Pause, wird die Pause verlängert und der nächste Block startet später.</div>
     ${_pdTimeline(k,{edit:1,empty:'Noch nichts geplant — oben eintragen oder unten aus der Sammelliste übernehmen.'})}
     ${late.length?`<div class="pd-lbl">⏳ Noch offen von früher (${late.length})</div>${late.map(t=>_pdRow(t,{from:1,add:[[k,'→ '+_pdLabel(k)]]})).join('')}`:''}
     <div class="pd-lbl">📥 Sammelliste (${back.length})</div>
