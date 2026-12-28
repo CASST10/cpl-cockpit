@@ -761,6 +761,16 @@ html.fx-tabpomo #pomo-widget,html.fx-tabpomo #pomo-fab{display:none!important}
  html.fx-on .fx-pgrid > .fx-pside{order:1;margin-bottom:6px}
 }
 @media (max-width:480px){.sky-hero-row{flex-wrap:nowrap;align-items:flex-start}.sky-ring{width:92px;height:92px}.sky-hero{padding:20px}.sky-flaps-big{--w:50px;--c:70px;--f:46px}.sky-flaps-small{--w:12px;--c:23px;--f:12px;gap:1px}.sky-row{gap:8px;padding:0 10px;font-size:14px}.sky-row .nr{width:42px}}
+/* Etappe 2: Ziehen im Tagesplan braucht einen Dialog ohne backdrop-filter (sonst sitzt die gezogene Zeile falsch) */
+html.fx-on #pd-modal .modal-box{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(140deg,rgb(36,37,64),rgb(12,13,30) 45%)}
+html.fx-on .tb-menu.open,html.fx-on .topbar-right.open{transform-origin:top right;background:linear-gradient(140deg,rgba(40,42,70,.97),rgba(10,11,28,.98) 45%);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 24px 50px rgba(4,5,20,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+/* Scrollleisten: schmal und durchsichtig; kein waagrechtes Scrollen durch den Tiefeneffekt */
+html.fx-on #content{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+html.fx-on #content::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+html.fx-on #content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:8px}
+html.fx-on #content::-webkit-scrollbar-track,html.fx-on #content::-webkit-scrollbar-corner{background:transparent}
+html.fx-on .topbar{scrollbar-width:none}
+html.fx-on .topbar::-webkit-scrollbar{display:none}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -774,11 +784,11 @@ html.fx-tabpomo #pomo-widget,html.fx-tabpomo #pomo-fab{display:none!important}
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v466</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v467</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v466</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v467</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2615,7 +2625,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=466;
+const APP_VERSION=467;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10472,7 +10482,51 @@ void main(){
     h.addEventListener('keydown',start); h.addEventListener('keyup',stop); h.addEventListener('blur',stop);
     h.addEventListener('click',e=>e.preventDefault());
   }
-  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1&&n.id==='day-end-modal'&&on()) try{ holdify(n); }catch(e){} }))).observe(document.body,{childList:true});
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.id==='day-end-modal'&&on()) try{ holdify(n); }catch(e){} if(n.classList&&n.classList.contains('modal-overlay')) try{ modalFx(n); }catch(e){} }))).observe(document.body,{childList:true});
+  // ── Etappe 2: Übergänge für Dialoge, Menü und Listen ──
+  const CALM_MODALS=new Set(['lo-flash','micro-modal','fig-zoom','theory-modal','test-modal','gloss-modal','aq-modal','hz-modal']);
+  const EZ='cubic-bezier(.2,.9,.2,1)';
+  function modalFx(n){ if(!on()||calm()||CALM_MODALS.has(n.id)) return;
+    const box=n.querySelector('.modal-box')||n.firstElementChild;
+    n.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-out'});
+    if(box) box.animate([{transform:'scale(.96)'},{transform:'none'}],{duration:250,easing:EZ});
+    const rm=Element.prototype.remove;
+    n.remove=function(){ if(n._closing) return; n._closing=1;
+      if(!n.isConnected||!on()||calm()){ rm.call(n); return; }
+      // sofort "weg" für den Code (ids frei), nur das Bild blendet noch 250 ms aus
+      [n,...n.querySelectorAll('[id]')].forEach(e=>{ if(e.id) e.id=e.id+'--fx-closing'; }); n.style.pointerEvents='none';
+      const o=+getComputedStyle(n).opacity; n.getAnimations().forEach(a=>a.cancel());
+      const a=n.animate([{opacity:o},{opacity:0}],{duration:250*o,easing:'ease-in',fill:'forwards'});
+      if(box){ box.getAnimations().forEach(x=>x.cancel()); box.animate([{transform:'none'},{transform:'scale(.96)'}],{duration:250*o,easing:'ease-in',fill:'forwards'}); }
+      a.onfinish=()=>rm.call(n); setTimeout(()=>{ if(n.isConnected) rm.call(n); },400); };
+  }
+  // Menü (☰): 250 ms ein, beim Schliessen rückwärts; erneutes Tippen startet vom aktuellen Stand
+  let lastDown=null; document.addEventListener('pointerdown',e=>{ lastDown=e.target; },true);
+  function menuFx(el){ if(!el) return; let closing=null, guard=false; el._wasOpen=el.classList.contains('open');
+    const setOpen=v=>{ guard=true; el.classList.toggle('open',v); guard=false; };
+    const animIn=from=>el.animate([{opacity:from,transform:`scale(${.96+.04*from})`},{opacity:1,transform:'none'}],{duration:250*(1-from)+1,easing:EZ});
+    new MutationObserver(()=>{ if(guard) return; const isOpen=el.classList.contains('open');
+      if(!on()||calm()){ el._wasOpen=isOpen; return; }
+      if(closing){ if(!isOpen){ const btn=lastDown&&lastDown.closest&&lastDown.closest('.tb-menu-btn,.mob-menu-btn');
+          setOpen(true); if(btn){ const o=+getComputedStyle(el).opacity; closing.cancel(); closing=null; animIn(o); } } return; }
+      if(isOpen&&!el._wasOpen){ el._wasOpen=true; animIn(0); }
+      else if(!isOpen&&el._wasOpen){ setOpen(true); closing=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:250,easing:'ease-in',fill:'forwards'});
+        closing.onfinish=()=>{ closing.cancel(); closing=null; el._wasOpen=false; setOpen(false); }; } }).observe(el,{attributes:true,attributeFilter:['class']}); }
+  menuFx($('tb-menu')); menuFx(document.querySelector('.topbar-right'));
+  // Listen: neue, entfernte und verschobene Zeilen gleiten an ihren Platz (FLIP, 300 ms)
+  const LISTS=[['.pd-trow',e=>e.dataset.pdid],['#content .stage-row',e=>e.getAttribute('onclick')]];
+  function snap(){ if(!on()||calm()||(typeof S!=='undefined'&&S.tab==='training')) return null; const m=[];
+    LISTS.forEach(([sel,kf])=>{ const mp=new Map(); document.querySelectorAll(sel).forEach(e=>{ const k=kf(e); if(k&&e.offsetParent) mp.set(k,{r:e.getBoundingClientRect(),e}); }); m.push(mp); }); return m; }
+  function play(before){ if(!before) return;
+    LISTS.forEach(([sel,kf],i)=>{ const B=before[i]; if(!B.size) return; const seen=new Set();
+      document.querySelectorAll(sel).forEach(e=>{ const k=kf(e); if(!k||!e.offsetParent) return; seen.add(k); const b=B.get(k), r=e.getBoundingClientRect();
+        if(b){ const dy=b.r.top-r.top; if(Math.abs(dy)>1&&Math.abs(dy)<innerHeight) e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'}); }
+        else if(r.bottom>0&&r.top<innerHeight) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}); });
+      let n=0; B.forEach((b,k)=>{ if(seen.has(k)||b.e.isConnected||n++>12||b.r.bottom<0||b.r.top>innerHeight) return;
+        const g=b.e.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+        Object.assign(g.style,{position:'fixed',left:b.r.left+'px',top:b.r.top+'px',width:b.r.width+'px',height:b.r.height+'px',margin:0,pointerEvents:'none',zIndex:10001});
+        document.body.appendChild(g); g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(14px)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove(); }); }); }
+  function wrapFlip(name){ const f=window[name]; if(typeof f!=='function') return; window[name]=function(){ const b=snap(); const x=f.apply(this,arguments); try{ play(b); }catch(e){} return x; }; }
   // ── Easter Egg: Flugzeug beim Tippen in den Himmel ──
   document.addEventListener('click',e=>{ if(!on()||calm()||go) return; const t=e.target;
     if(!(t===document.body||t.id==='content'||t.classList&&t.classList.contains('app'))) return;
@@ -10526,10 +10580,11 @@ void main(){
   applyMode(); size(); setSky(pickMood(),true);
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {after,pomo,open,close,setSkyMode,setMove,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setMove,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
-(function(){ const r0=render; render=function(){ const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } return x; };
+(function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} lastTab=S.tab; return x; };
+  FX.wrapFlip('_pdRenderModal');
   const u0=updP; updP=function(){ const x=u0.apply(this,arguments); try{ FX.pomo(); }catch(e){} return x; };
   setTimeout(()=>{ try{ FX.after(); }catch(e){} },0); })();
 
