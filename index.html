@@ -672,30 +672,55 @@ html.fx-on .sky-btn-2{height:54px;padding:0 22px;border-radius:27px;background:r
 .sky-row.st-DELAYED .sky-flaps-small{--flapc:#ffcf7a}
 .sky-row.st-DELAYED .sky-flap{color:#ffcf7a}
 .sky-row.st-LANDED .sky-flap{color:#7ff0bd}
-/* Ebenen: Tiefe per Maus, Abflug in die Fokus-Ansicht */
-html.fx-on #content.fx-dash{perspective:900px}
+/* Ebenen (Vorlage): Tiefe per Maus, beim Start weg, beim Zurückkommen gestaffelt */
 html.fx-on .sky-layer{transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s;transform:translate3d(calc(var(--mx,0)*var(--z,4)*1px),calc(var(--my,0)*var(--z,4)*1px),0)}
-html.sky-focus .sky-layer{transform:translate3d(0,var(--fy,60px),520px)!important;opacity:0;pointer-events:none}
-html.sky-focus .sky-layer.d1{transition-delay:.07s}
-html.sky-focus .sky-layer.d2{transition-delay:.14s}
-html.sky-focus .topbar{transform:translateY(-140px);opacity:0}
+html.sky-focus .sky-layer{transform:translate3d(0,var(--fy,0px),0) scale(.94)!important;opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
+html.sky-back .sky-layer{transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s}
+html.sky-back .sky-layer.d1{transition-delay:.12s}
+html.sky-back .sky-layer.d2{transition-delay:.22s}
+html.fx-on .topbar{transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
+html.sky-focus .topbar{transform:translateY(-120px);opacity:0}
 html.sky-focus #pomo-widget,html.sky-focus #pomo-fab,html.sky-focus .todo-fab,html.sky-focus #mr-pill{opacity:0!important;pointer-events:none!important}
-/* Fokus-Ansicht */
-#sky-focus{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;pointer-events:none;transform:scale(.72);transition:transform .9s cubic-bezier(.2,.9,.2,1),opacity .5s;color:#fff;padding:16px}
-html.sky-focus #sky-focus{opacity:1;pointer-events:auto;transform:none;transition-delay:.45s}
-.sky-dial{width:290px;height:290px;border-radius:50%!important}
-.sky-dial svg{position:absolute;inset:0;z-index:1}
-.sky-dial-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;text-align:center;padding:0 34px}
-.sky-time{font-size:66px;line-height:1.1;letter-spacing:-.02em;font-weight:600}
-.sky-ftitle{font-size:15px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sky-fphase{font-size:12px;color:#d5d9e8;margin-top:4px}
+#sky-ringbox{width:132px;height:132px;flex-shrink:0;transition:opacity .3s}
+html.sky-focus #sky-ringbox,html.sky-closing #sky-ringbox{opacity:0;transition:none}
+/* Fokus-Ansicht mit Timer der Vorlage */
+#sky-focus{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;visibility:hidden;pointer-events:none;color:#fff;padding:16px}
+html.sky-focus #sky-focus{visibility:visible;pointer-events:auto}
+html.sky-closing #sky-focus{visibility:visible}
+#sky-dialwrap{position:relative;perspective:900px}
+.sky-dial{width:320px;height:320px;border-radius:50%!important;--p:0deg;transform:rotateX(calc(var(--my,0)*-10deg)) rotateY(calc(var(--mx,0)*12deg));transition:transform .3s ease-out}
+.sky-dial svg{position:absolute;inset:0;overflow:visible}
+.sky-trail{position:absolute;inset:0;border-radius:50%;transition:opacity .5s;background:conic-gradient(rgba(var(--sky-a),0),rgba(var(--sky-a),.95) calc(var(--p)*.75),#fff var(--p),transparent var(--p));-webkit-mask:radial-gradient(closest-side,transparent 79%,#000 79.8% 84.6%,transparent 85.4%);mask:radial-gradient(closest-side,transparent 79%,#000 79.8% 84.6%,transparent 85.4%)}
+.sky-trail.soft{filter:blur(14px);opacity:.9}
+.sky-tick{stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.28;transition:opacity .4s,stroke-width .4s}
+.sky-tick.on{opacity:1;stroke-width:3}
+.sky-plane{filter:drop-shadow(0 0 8px rgb(var(--sky-a)))}
+.sky-dial-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#sky-phase{position:relative;height:20px;width:180px;text-align:center;font-size:14px}
+#sky-phase span{position:absolute;inset:0}
+#sky-time{display:flex;justify-content:center;font-size:76px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.sky-roll{position:relative;display:block;width:.62em;height:1.15em;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18% 82%,transparent);mask:linear-gradient(transparent,#000 18% 82%,transparent)}
+.sky-roll b{position:absolute;inset:0;text-align:center;font-weight:inherit}
+.sky-colon{width:.3em;text-align:center}
+.sky-ftitle{font-size:15px;max-width:200px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sky-wave{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px;border-radius:50%;border:2px solid #fff;pointer-events:none;box-shadow:0 0 40px rgb(var(--sky-a)),inset 0 0 40px rgb(var(--sky-a))}
+html.sky-hold .sky-trail{opacity:.4}
+#sky-shadow{filter:blur(4px)}
+/* Fahrwerksanzeige: Bugrad oben, Hauptfahrwerk unten. Rot = in Bewegung, Grün = verriegelt, aus = eingefahren */
+#sky-greens{position:absolute;left:50%;bottom:46px;width:44px;height:30px;margin-left:-22px;z-index:3}
+#sky-greens i{position:absolute;width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14);opacity:0;transition:background .2s,box-shadow .2s,opacity .5s}
+#sky-greens i:nth-child(1){left:16.5px;top:0}#sky-greens i:nth-child(2){left:0;top:17px}#sky-greens i:nth-child(3){right:0;top:17px}
+#sky-greens .move{opacity:1;background:#ff4a3d;box-shadow:0 0 10px #ff4a3d}
+#sky-greens .lock{opacity:1;background:#35ff8a;box-shadow:0 0 12px #35ff8a}
+.sky-strobe{animation:skystrobe 1.6s infinite}@keyframes skystrobe{0%,8%,16%,100%{opacity:0}4%,12%{opacity:1}}
 .sky-fctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 html.fx-on .sky-fctl button{height:38px;padding:0 16px;border-radius:19px;background:rgba(8,10,30,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26);font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .sky-fnav{display:flex;gap:10px}
 .sky-fhint{font-size:12px;text-shadow:0 0 8px #000,0 0 3px #000;color:#fff}
+@media(max-height:620px){#sky-focus{gap:10px}.sky-dial{zoom:.75}}
+@media(max-width:360px){.sky-dial{zoom:.85}}
 /* Text direkt auf dem Himmel: weiss mit Schatten, in jeder Stimmung lesbar */
 html.fx-on #content > :not(.card):not(.raised):not(#sky-dash):not(.config-banner):not([style*="background"]){color:#fff;--text2:#fff;--text3:#eef0f7;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.45)}
-
 /* Pomodoro-Ring, Segment-Auswahl, Tabs (aus v464 behalten) */
 .fx-seg{position:relative;isolation:isolate}
 .fx-seg-ind{position:absolute;z-index:-1;top:var(--sy,0);left:0;height:var(--sh,100%);width:var(--sw,0);transform:translateX(var(--sx,0));border-radius:999px;background:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:transform .45s cubic-bezier(.3,1.4,.5,1),width .45s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
@@ -760,7 +785,7 @@ html.fx-tabpomo #pomo-widget,html.fx-tabpomo #pomo-fab{display:none!important}
  html.fx-on .fx-pgrid > .pomo-mode-sel{order:0}
  html.fx-on .fx-pgrid > .fx-pside{order:1;margin-bottom:6px}
 }
-@media (max-width:480px){.sky-hero-row{flex-wrap:nowrap;align-items:flex-start}.sky-ring{width:92px;height:92px}.sky-hero{padding:20px}.sky-flaps-big{--w:50px;--c:70px;--f:46px}.sky-flaps-small{--w:12px;--c:23px;--f:12px;gap:1px}.sky-row{gap:8px;padding:0 10px;font-size:14px}.sky-row .nr{width:42px}}
+@media (max-width:480px){.sky-hero-row{flex-wrap:nowrap;align-items:flex-start}#sky-ringbox{width:92px;height:92px}.sky-hero{padding:20px}.sky-flaps-big{--w:50px;--c:70px;--f:46px}.sky-flaps-small{--w:12px;--c:23px;--f:12px;gap:1px}.sky-row{gap:8px;padding:0 10px;font-size:14px}.sky-row .nr{width:42px}}
 /* Etappe 2: Ziehen im Tagesplan braucht einen Dialog ohne backdrop-filter (sonst sitzt die gezogene Zeile falsch) */
 html.fx-on #pd-modal .modal-box{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(140deg,rgb(36,37,64),rgb(12,13,30) 45%)}
 html.fx-on .tb-menu.open,html.fx-on .topbar-right.open{transform-origin:top right;background:linear-gradient(140deg,rgba(40,42,70,.97),rgba(10,11,28,.98) 45%);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 24px 50px rgba(4,5,20,.55),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -791,24 +816,25 @@ html.fx-on #content:not(.fx-train) .tbar-wrap{padding:12px 16px;margin-bottom:10
 .fx-sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .3s var(--fx-spring)}
 .fx-sw[aria-checked="true"]{background:rgba(var(--sky-a),.85)}
 .fx-sw[aria-checked="true"]::after{transform:translateX(22px)}
-@media (prefers-reduced-motion:reduce){html.fx-on *,html.fx-on *::before,html.fx-on *::after{animation:none!important;transition:none!important}}
+/* Einstellung „Animationen: aus“ (ersetzt prefers-reduced-motion) */
+html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v471</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v472</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v471</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v472</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
       </div>
       <div class="tb-menu-wrap"><button class="icon-btn tb-menu-btn" onclick="toggleTbMenu(event)" title="Sync, Export und weitere Aktionen">☰ Menü ▾</button><div class="tb-menu" id="tb-menu" onclick="if(event.target.closest('.icon-btn'))this.classList.remove('open')">
       <button class="icon-btn" onclick="syncDiag()" title="Prüfen, ob Sync und Version stimmen – mit Reparatur">🩺 Sync &amp; Update prüfen</button><button class="icon-btn" onclick="gistSave()" title="Jetzt speichern">↑ Push</button><button class="icon-btn" onclick="forcePullGist()" title="Vom Gist laden">↓ Pull</button><button class="icon-btn" onclick="showAddSession()" title="Vergessene Lern-Session nachträglich eintragen">➕ Session</button><button class="icon-btn" onclick="showEditSessions()" title="Gebuchte Lernzeit eines Tages korrigieren oder löschen">✏️ Korrigieren</button><button class="icon-btn" onclick="showSyncSetup()" title="Gist-Sync auf diesem Gerät einrichten">🔑 Sync</button><button class="icon-btn" onclick="showConnectDevice()" title="Weiteres Gerät per QR-Code verbinden">📲 Gerät</button><button class="icon-btn" onclick="recoverFromGistHistory(21)" title="Fehlende Lerntage aus dem Sync-Verlauf (letzte 21 Tage) wiederherstellen">🕘 Verlauf</button>
-      <button class="icon-btn" onclick="FX.open()" title="Lichtfarbe, Effekte, Klicksound">🎨 Darstellung</button><button class="icon-btn" onclick="exportPDFReport()" title="Wochenreport als PDF">📄 PDF</button>
+      <button class="icon-btn" onclick="FX.open()" title="Himmel, Animationen, Klicksound">🎨 Darstellung</button><button class="icon-btn" id="fx-anim-btn" onclick="FX.toggleAnim()" title="Animationen an/aus (nur dieses Gerät)">🎞 Animationen: an</button><button class="icon-btn" onclick="exportPDFReport()" title="Wochenreport als PDF">📄 PDF</button>
       <button class="icon-btn" onclick="exportData()">⬇ Export</button>
       <button class="icon-btn" onclick="importData()">⬆ Import</button>
       </div></div>
@@ -2638,7 +2664,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=471;
+const APP_VERSION=472;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10175,12 +10201,12 @@ const FX=(()=>{
   const ls=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } };
   const ss=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
   const root=document.documentElement, $=i=>document.getElementById(i);
-  const RM=matchMedia('(prefers-reduced-motion: reduce)');
-  let skyMode=ls('cpl_sky_mode','auto'), skyMove=ls('cpl_sky_move','1')==='1', off=ls('cpl_sky_off','0')==='1';
+  // „Animationen: an/aus“ – Standard an, unabhängig von prefers-reduced-motion (ausdrücklicher Wunsch). Nur diese Einstellung entscheidet.
+  let skyMode=ls('cpl_sky_mode','auto'), anim=ls('cpl_anim','1')!=='0', off=ls('cpl_sky_off','0')==='1', skyCalm=false;
   let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1';
-  const calm=()=>RM.matches;
+  const calm=()=>!anim;
   const on=()=>root.classList.contains('fx-on');
-  function applyMode(){ root.classList.toggle('fx-on',!off); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
+  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
   function buzz(p){ if(!vib||!on()) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
   let ac=null;
   function click(){ if(!snd) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const t=ac.currentTime;
@@ -10249,11 +10275,11 @@ void main(){
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
     gl.uniform2f(loc.P,SK[15],SK[16]);gl.drawArrays(gl.TRIANGLES,0,3); }
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
-  const moving=()=>on()&&prog&&skyMove&&!calm()&&!document.hidden&&(root.classList.contains('sky-focus')||(typeof S!=='undefined'&&S.tab==='dash'));
+  const moving=()=>on()&&prog&&!calm()&&!document.hidden&&(root.classList.contains('sky-focus')||(typeof S!=='undefined'&&S.tab==='dash'));
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
     const d=Math.min(.05,(t-last)/1000||0); last=t; tNow=t;
     for(let i=0;i<20;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
-    boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost);
+    boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
     const b=boost>.4?Math.sin(Math.min(1,boost/6)*3.14)*.13:Math.sin(t*.00023)*.012;
     bank+=(b-bank)*Math.min(1,d*2.4); draw(t); }
   function settle(){ SK=target.slice(); flare=0; boost=0; if(on()) draw(tNow); }
@@ -10365,11 +10391,11 @@ void main(){
         <p class="sky-label" id="sky-label">Nächster Abflug</p>
         <div class="sky-flaps-big" id="sky-big" aria-hidden="true"></div>
         <p class="sky-title" id="sky-title" aria-live="polite"></p></div>
-        <svg class="sky-ring" width="132" height="132" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
+        <div id="sky-ringbox"><svg class="sky-ring" width="100%" height="100%" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
           <circle r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
           <circle id="sky-ring" r="56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="transition:stroke-dasharray 1.2s cubic-bezier(.5,0,.1,1);filter:drop-shadow(0 0 8px rgba(255,255,255,.8))"/>
           <text id="sky-ringt" y="2" text-anchor="middle" fill="#fff" font-size="26" font-weight="600"></text>
-          <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div>
+          <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div></div>
       <div class="sky-btns"><button class="sky-btn-main" id="sky-start" onclick="FX.startBlock()">Block starten</button><button class="sky-btn-2" id="sky-done" onclick="FX.done()">Erledigt</button></div>
     </section>
     <section class="sky-glass sky-board sky-layer d1" id="sky-board" style="--z:8;--fy:180px" aria-label="Heutige Abflüge"><div class="sky-mark" id="sky-mark"></div></section>`;
@@ -10419,39 +10445,199 @@ void main(){
     if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage);
       if(it&&it.t&&it.t.kind==='pomo'&&!it.t.done) pdStartPomo(it.t.id);
       else { if(st&&!isDone(st.id)&&S.activeId!==st.id){ S.activeId=st.id; saveState(); } toggleP(); } }
-    enterFocus();
+    enterFocus(!act);
   }
   function done(){ const it=D&&D.cur; if(!it){ const st=D&&D.fbStage; if(st) toggleStage(st.id); return; }
     const wasLanded=it.status==='LANDED';
     if(it.st&&it.t.kind!=='pomo') toggleStage(it.st.id); else pdToggle(it.t.id);
     if(!wasLanded){ flare=1; buzz(20); kick(); picked=null; } else picked=it.key;
     if(S.tab==='dash') render(); }
-  // ── Fokus-Ansicht ──
+  // ── Fokus-Ansicht: Timer der Vorlage (Lichtschweif, Skala, rollende Ziffern, Flugphasen, Start/Landung) ──
+  // Einzige Zeitquelle bleibt die Pomodoro-Logik (P). Hier wird nur angezeigt.
   const F=document.createElement('div'); F.id='sky-focus'; F.inert=true; F.setAttribute('role','dialog'); F.setAttribute('aria-label','Fokus-Ansicht');
-  F.innerHTML=`<div class="sky-glass sky-dial"><svg viewBox="-145 -145 290 290" aria-hidden="true"><circle r="128" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="4"/><circle id="sky-fring" r="128" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="filter:drop-shadow(0 0 10px #fff)"/></svg>
-      <div class="sky-dial-in"><p class="sky-time" id="sky-time">--:--</p><p class="sky-ftitle" id="sky-ftitle"></p><p class="sky-fphase" id="sky-fphase"></p></div></div>
-    <div class="sky-fctl"><button id="sky-fpause" onclick="toggleP()">Pause</button><button id="sky-fskip" onclick="FX.fSkip()">Skip</button><button id="sky-fplus" onclick="FX.fPlus()">+10 min</button></div>
-    <div class="sky-fnav"><button class="sky-btn-2 sky-glass" onclick="FX.leave(false)">‹ Cockpit</button><button class="sky-btn-2 sky-glass" onclick="FX.leave(true)">Landen</button></div>
+  const PLANE='M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z';
+  F.innerHTML=`<div id="sky-dialwrap"><div class="sky-glass sky-dial" id="sky-dial">
+      <div class="sky-trail soft"></div><div class="sky-trail"></div>
+      <svg viewBox="-160 -160 320 320" aria-hidden="true"><circle id="sky-track" r="131.5" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="8"/><g id="sky-ticks"></g>
+        <defs><linearGradient id="sky-lineFade" gradientUnits="userSpaceOnUse" x1="-190" y1="0" x2="190" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".17" stop-color="#fff"/><stop offset=".83" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="sky-beam" x1="0" x2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".7"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient></defs>
+        <path id="sky-line" fill="none" stroke="url(#sky-lineFade)" stroke-width="2.5" opacity="0"/>
+        <g id="sky-streaks" stroke="url(#sky-lineFade)" stroke-width="1.5" stroke-linecap="round"></g><g id="sky-wake"></g>
+        <g id="sky-topView"><path id="sky-shadow" fill="#05060f" d="${PLANE}"/><path class="sky-plane" fill="#fff" d="${PLANE}"/>
+          <g class="sky-nav" opacity="0"><circle cx="-33" cy="11" r="4" fill="#ff3b3b"/><circle cx="33" cy="11" r="4" fill="#2dff83"/><circle class="sky-strobe" cy="33" r="4.5" fill="#fff"/></g></g>
+        <g id="sky-sideView" opacity="0">
+          <path id="sky-light" d="M43-14L135-30V6z" fill="url(#sky-beam)" opacity="0"/>
+          <g id="sky-legNose"><path d="M0 0V6" stroke="#dfe5f3" stroke-width="1.6"/><circle cy="6.6" r="2.5" fill="#1a1e33" stroke="#dfe5f3"/></g>
+          <g id="sky-legMain"><path d="M0 0V6M-3.6 6H3.6" stroke="#dfe5f3" stroke-width="2"/><circle cx="-3.8" cy="6" r="3" fill="#1a1e33" stroke="#dfe5f3"/><circle cx="3.8" cy="6" r="3" fill="#1a1e33" stroke="#dfe5f3"/></g>
+          <path class="sky-plane" fill="#fff" d="M45-15C41-21 33-23 25-23H-23L-34-42H-43L-38-20C-40-18-38-16-34-15-26-11-14-9-4-9H28C38-9 45-11 45-15z"/>
+          <path d="M-23-17.8H29" stroke="#3b4468" stroke-width="1.7" stroke-dasharray="1.7 2.5"/><path d="M34-20.6L40-18.2H34z" fill="#3b4468"/>
+          <path d="M-29-20L-45-23H-49L-38-17z" fill="#cfd7ea"/><path d="M12-14L-17-9.5H-25L-7-15.5z" fill="#c3cce2"/><rect x="-3" y="-11.5" width="14" height="6" rx="3" fill="#aeb9d6"/>
+          <g class="sky-nav" opacity="0"><circle cx="-22" cy="-10" r="2" fill="#2dff83"/><circle class="sky-strobe" cx="-45" cy="-36" r="2.4" fill="#fff"/></g>
+        </g></svg>
+      <div class="sky-dial-in"><div id="sky-phase" aria-live="polite"></div><div id="sky-time" role="timer" aria-label="Restzeit"></div><p class="sky-ftitle" id="sky-ftitle"></p></div>
+      <div id="sky-greens" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div></div>
+    <div class="sky-fctl"><button id="sky-fpause" onclick="toggleP()">Pause</button><button id="sky-fskip" onclick="FX.fSkip()">Pause jetzt</button><button id="sky-fplus" onclick="FX.fPlus()">+10 min</button></div>
+    <div class="sky-fnav"><button class="sky-btn-2 sky-glass" id="sky-fback" onclick="FX.leave(false)">‹ Cockpit</button><button class="sky-btn-2 sky-glass" id="sky-fland" onclick="FX.leave(true)">Landen</button></div>
     <p class="sky-fhint">‹ Cockpit: Timer läuft weiter · Landen: Block beenden</p>`;
   document.body.appendChild(F);
-  let fTr=0;
-  function enterFocus(){ if(!on()){ showPW(); return; } root.classList.add('sky-focus'); go=true; boost=calm()?0:8; flare=.8; kick();
-    const a=document.querySelector('.app'); if(a) a.inert=true; F.inert=false; fUpd(); setTimeout(()=>F.querySelector('#sky-fpause').focus({preventScroll:true}),calm()?0:500); buzz(12); }
-  function leave(land){ go=false; boost=calm()?0:2.5; flare=1; root.classList.remove('sky-focus'); kick();
+  const svgEl=(n,p)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',n); p.appendChild(e); return e; };
+  const clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,k)=>a+(b-a)*k;
+  const step=(a,b,x)=>{ x=clamp((x-a)/(b-a)); return x*x*(3-2*x); }, ease=x=>{ x=clamp(x); return x*x*x*(x*(x*6-15)+10); };
+  const RAD=131.5, LAP=2*Math.PI*RAD;
+  function onLine(a,curl){ const k=curl/RAD; return k<1e-5?[a,-RAD,0]:[Math.sin(k*a)/k,-RAD+(1-Math.cos(k*a))/k,k*a]; }
+  const ticks=Array.from({length:60},(_,i)=>{ const l=svgEl('line',$('sky-ticks')); l.setAttribute('class','sky-tick'); l.setAttribute('y1',-147); l.setAttribute('y2',i%5?-150:-154); l.setAttribute('transform',`rotate(${i*6})`); return l; });
+  const streaks=Array.from({length:14},()=>({l:svgEl('line',$('sky-streaks')),x:Math.random()*400,y:5+Math.random()*15,z:.6+Math.random()*.7}));
+  // rollende Ziffern (Struktur passt sich an, z. B. 50:00 oder 1:15:00)
+  let digits=[], digStr='';
+  function rollTo(d,ch){ if(d.v===ch) return; const now=performance.now(), fast=now-d.at<400; d.v=ch; d.at=now;
+    if(calm()||fast){ d.e.innerHTML='<b></b>'; d.e.firstChild.textContent=ch; return; }
+    const old=d.e.lastElementChild, b=document.createElement('b'); b.textContent=ch; d.e.appendChild(b);
+    const o={duration:380,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'both'};
+    b.animate([{transform:'translateY(70%)',opacity:0},{transform:'none',opacity:1}],o);
+    if(old) old.animate([{transform:'none',opacity:1},{transform:'translateY(-70%)',opacity:0}],o).onfinish=()=>old.remove(); }
+  function setTime(t){ const box=$('sky-time'); const shape=t.replace(/\d/g,'0');
+    if(shape!==digStr){ digStr=shape; box.innerHTML=''; digits=[...t].map(ch=>{ const e=document.createElement('span'); box.appendChild(e);
+        if(!/\d/.test(ch)){ e.className='sky-colon'; e.textContent=ch; return null; } e.className='sky-roll'; e.innerHTML='<b></b>'; e.firstChild.textContent=ch; return {e,v:ch,at:0}; }); return; }
+    digits.forEach((d,i)=>d&&rollTo(d,t[i])); }
+  let phaseTxt='';
+  function setPhase(t){ if(t===phaseTxt) return; phaseTxt=t; const box=$('sky-phase'), old=[...box.children], n=document.createElement('span'); n.textContent=t; box.appendChild(n);
+    if(calm()){ old.forEach(o=>o.remove()); return; }
+    old.forEach(o=>o.animate([{opacity:1},{opacity:0,transform:'translateY(-6px)'}],{duration:180,fill:'both'}).onfinish=()=>o.remove());
+    n.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,delay:140,fill:'backwards'}); }
+  function wave(size,ms){ if(calm()) return; const w=document.createElement('div'); w.className='sky-wave'; $('sky-dialwrap').prepend(w);
+    w.animate([{transform:'scale(1)',opacity:.8},{transform:`scale(${size})`,opacity:0}],{duration:ms,easing:'cubic-bezier(.1,.6,.3,1)'}).onfinish=()=>w.remove(); }
+  // Fahrwerk: 1 = ausgefahren, 0 = eingefahren, fährt in ca. 1 s
+  let gearPos=0, gearGoal=0, lastT2=0;
+  function gear(d){ gearPos=clamp(gearPos+Math.sign(gearGoal-gearPos)*Math.min(d,Math.abs(gearGoal-gearPos)));
+    const n=step(0,.8,gearPos), m=step(.2,1,gearPos);
+    $('sky-legNose').setAttribute('transform',`translate(${28+3*(1-n)} ${-9-7*(1-n)}) rotate(${-95*(1-n)})`);
+    $('sky-legMain').setAttribute('transform',`translate(${-6+4*(1-m)} ${-9-8*(1-m)}) rotate(${-90*(1-m)})`);
+    [n,step(.15,.93,gearPos),m].forEach((e,i)=>$('sky-greens').children[i].className=e>=1?'lock':e>0?'move':''); }
+  // a = Weg auf der Linie, h = Höhe, pitch in Grad, roll 0 = Seite / 1 = Draufsicht, curl 0 = Linie / 1 = Ring, v = Bodengeschwindigkeit
+  function draw2({a=0,h=0,pitch=0,roll=1,curl=1,v=0}){
+    const now=performance.now()/1000, d=Math.min(.05,now-lastT2); lastT2=now; gear(d);
+    const len=mix(100,35,roll), sc=len/90, off=(1-roll)*16*sc+h, [lx,ly,la]=onLine(a,curl), w=calm()?0:SK[19]*Math.min(1,h/20+roll);
+    let x=lx+Math.sin(la)*off, y=ly-Math.cos(la)*off, deg=la*57.2958;
+    x+=w*(Math.sin(now*7.3)+Math.sin(now*11.9))*.9; y+=w*(Math.sin(now*8.7+1)+Math.sin(now*13.1))*.9; deg+=w*Math.sin(now*5.1)*3;   // Turbulenz im Sturm
+    const f=roll*Math.PI/2, co=Math.cos(f), si=Math.sin(f);
+    $('sky-sideView').setAttribute('transform',`translate(${x} ${y}) rotate(${deg-pitch}) scale(${sc} ${sc*Math.max(.02,co)}) translate(0 16)`);
+    $('sky-sideView').setAttribute('opacity',1-step(.55,.8,roll));
+    $('sky-topView').setAttribute('transform',`translate(${x} ${y}) rotate(${deg-pitch+90}) scale(${len/70*Math.max(.02,si)} ${len/70})`);
+    $('sky-topView').setAttribute('opacity',step(.3,.6,roll));
+    const r=-(deg+90)/57.2958, sx=6, sy=15; $('sky-shadow').setAttribute('transform',`translate(${sx*Math.cos(r)-sy*Math.sin(r)} ${sx*Math.sin(r)+sy*Math.cos(r)})`); $('sky-shadow').setAttribute('opacity',.4*step(.7,1,roll));
+    F.querySelectorAll('.sky-nav').forEach(n=>n.setAttribute('opacity',SK[18])); $('sky-light').setAttribute('opacity',SK[18]*gearPos*.8);   // Lichter nur nachts
+    let p=''; if(curl<1) for(let i=-48;i<=48;i++){ const q=onLine(i/48*LAP/2,curl); p+=(i>-48?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }
+    $('sky-line').setAttribute('d',p); $('sky-line').setAttribute('opacity',.85*(1-step(.9,1,curl)));
+    const vis=step(.75,1,curl); $('sky-track').style.opacity=vis; $('sky-ticks').style.opacity=vis; F.querySelectorAll('.sky-trail').forEach(e=>e.style.opacity=curl<1?vis:'');
+    streaks.forEach(k=>{ k.x=((k.x-v*k.z*d)%400+400)%400; const X=k.x-200, L=v*k.z*.07; k.l.setAttribute('x1',X-L); k.l.setAttribute('x2',X+L); k.l.setAttribute('y1',-RAD+k.y); k.l.setAttribute('y2',-RAD+k.y+.01); k.l.setAttribute('opacity',.45*clamp(v/300)*(1-step(0,.25,curl))*(1-h/70)); });
+  }
+  function puff(x){ if(calm()) return; for(let i=0;i<7;i++){ const c=svgEl('circle',$('sky-wake')); c.setAttribute('r',4); c.setAttribute('fill','#fff');   // Reifenrauch beim Aufsetzen
+    c.animate([{transform:`translate(${x-8}px,${-RAD-2}px) scale(.4)`,opacity:.75},{transform:`translate(${x-30-i*13}px,${-RAD-5-i*1.8}px) scale(${1.4+i*.25})`,opacity:0}],{duration:650+i*70,easing:'ease-out'}).onfinish=()=>c.remove(); } }
+  const UP=4.1;
+  function takeoffAt(t,p){ const u=t-.5; if(u>1.65) gearGoal=0;   // t = Sekunden seit Start der Animation
+    draw2({a:-120*(1-ease(u/2.5))+p*LAP*step(2.5,3.5,u),h:38*step(1.35,2.5,u)*(1-step(2.6,3.5,u)),pitch:12*step(1.1,1.6,u)*(1-step(2.4,3.1,u)),roll:step(2.5,3.4,u),curl:ease((u-2.35)/1.2),v:650*step(0,1.4,u)*(1-step(2.2,2.9,u))});
+    setPhase(u<1.5?'Takeoff':gearPos>0||u<1.7?'Gear up':'Steigflug'); }
+  // Landeweg (Vorlage approach), u = Sekunden nach dem Eindrehen
+  const APP_END=4.7;
+  function approachAt(u,st){ if(u>.8) gearGoal=1; const side=step(.1,1.1,u);
+    draw2({a:-70*step(.1,1.3,u)+190*ease((u-1.1)/3.2),h:38*side*(1-step(1.2,2.75,u)),pitch:-3*step(1.1,1.5,u)*(1-step(1.9,2.3,u))+6*step(2,2.6,u)*(1-step(2.8,3.4,u)),roll:1-side,curl:1-ease((u-.05)/1.2),v:650*step(.7,1.4,u)*(1-step(2.8,4.2,u))});
+    if(!st.down) setPhase(u>.8&&gearPos<1?'Gear down':'Anflug');
+    if(!st.down&&u>2.7){ st.down=true; setPhase('Touchdown'); puff(-70+190*ease((u-1.1)/3.2)); flare=1; kick(); wave(2.2,1300); } }
+  // Zustand des Flugzeugs: 'cruise' | 'takeoff' | 'approach' | 'park'
+  let mode='cruise', mT0=0, mSpeed=1, pd=null, lastF=0, apSt={}, apP0=0, apNext=null, parkA=-120, parkT0=0;
+  function firstToday(){ const k=new Date().toDateString(); if(ls('cpl_sky_firstto','')===k) return false; ss('cpl_sky_firstto',k); return true; }
+  function startTakeoff(){ if(calm()){ mode='cruise'; gearGoal=0; gearPos=0; return; } mode='takeoff'; mT0=performance.now(); mSpeed=firstToday()?1:2; gearGoal=1; gearPos=1; ticks.forEach(l=>l.classList.remove('on')); }
+  function startApproach(next){ apNext=next; if(calm()){ finishApproach(); return; } mode='approach'; mT0=performance.now(); apSt={}; apP0=pd==null?1:pd; }
+  function finishApproach(){ const n=apNext; apNext=null; gearGoal=1; gearPos=1; if(n==='leave'){ mode='park'; parkA=120; parkT0=performance.now(); closeFocus(); } else { mode='park'; parkA=120; parkT0=performance.now(); } }
+  function skipAnim(){ if(mode==='takeoff'){ mode='cruise'; gearGoal=0; gearPos=0; pd=null; } else if(mode==='approach'){ finishApproach(); } }
+  // Restzeit live aus P (zwischen zwei Sekunden-Ticks weich interpoliert)
+  function fstate(){ let tot=0, rest=0; const brk=P.phase==='break';
+    try{ const live=P.run&&P._lastTickAt?Math.max(0,Math.min(1,(Date.now()-P._lastTickAt)/1000)):0;
+      if(brk){ tot=breakSecs(P.block); rest=Math.max(0,P.secs-live); }
+      else if(_flowCounting()){ tot=workSecs(); const el=(P.workElapsed||0)+live; rest=Math.max(0,tot-(el%tot)); }
+      else { tot=workSecs(); rest=Math.max(0,P.secs-live); tot=Math.max(tot,(P.workElapsed||0)+live+rest); } }catch(e){}
+    tot=Math.max(tot,rest,1); return {tot,rest,brk,p:clamp(1-rest/tot)}; }
+  let fRaf=0, fTo=0, lastPh=null, lastRunF=null, lastFrameT=0, lastProg=0;
+  const focusOpen=()=>root.classList.contains('sky-focus');
+  function fFrame(){ fRaf=0; if(!focusOpen()&&!root.classList.contains('sky-closing')) return;
+    const now=performance.now(), gap=now-lastFrameT>600; lastFrameT=now;   // nach Sperre/Hintergrund: nichts nachholen, direkt richtige Position
+    const s=fstate(), held=!!P.sess&&!P.run&&!s.brk;
+    // Übergänge der Pomodoro-Logik erkennen
+    if(lastPh!==null&&P.phase!==lastPh){ if(lastPh==='work'&&P.phase==='break') startApproach('park'); else if(lastPh==='break'&&P.phase==='work'&&P.run) startTakeoff(); }
+    const prog=(P.block||0)+(P.workElapsed||0)+Math.max(0,workSecs()-P.secs);
+    const ended=lastRunF&&!P.run&&P.phase==='work'&&prog===0&&lastProg>0;
+    if(ended&&mode!=='approach') startApproach('leave');
+    lastPh=P.phase; lastRunF=P.run; lastProg=prog;
+    if(gap&&(mode==='takeoff')){ mode='cruise'; gearGoal=0; gearPos=0; pd=null; } if(gap&&mode==='approach') finishApproach();
+    root.classList.toggle('sky-hold',held); go=!!P.run&&!s.brk; skyCalm=s.brk;
+    if(mode==='takeoff'){ const t=(now-mT0)/1000*mSpeed; if(t-.5>=UP){ mode='cruise'; pd=s.p; } else takeoffAt(t,s.p); }
+    else if(mode==='approach'){ const t=(now-mT0)/1000*mSpeed, T1=apP0>=.999?0:.5+1.5*(1-apP0);
+      if(t<T1){ const p=mix(apP0,1,ease(t/T1)); draw2({a:p*LAP}); $('sky-dial').style.setProperty('--p',p*360+'deg'); ticks.forEach((l,i)=>l.classList.toggle('on',i/60<p)); setPhase('Anflug'); }
+      else if(t-T1>APP_END) finishApproach(); else approachAt(t-T1,apSt); }
+    if(mode==='park'){ if(!s.brk&&P.run){ startTakeoff(); }
+      else { const k=calm()?1:ease((now-parkT0)/3200), a=mix(parkA,-120,k); draw2({a,roll:0,curl:0,v:0}); if(parkA!==-120&&k>=1) parkA=-120; } }
+    if(mode==='cruise'){ if(s.brk&&!calm()){ mode='park'; parkA=-120; parkT0=now; }
+      else { if(pd==null||gap||calm()) pd=s.p; else pd+=(s.p-pd)*Math.min(1,(now-(lastF||now))/1000*5); draw2({a:pd*LAP}); $('sky-dial').style.setProperty('--p',pd*360+'deg'); ticks.forEach((l,i)=>l.classList.toggle('on',i/60<pd)); } }
+    lastF=now;
+    if(mode==='cruise'||mode==='park'){ setPhase(held?'Holding':s.brk?'Turnaround':s.rest<=60?'Endanflug':s.p<.1?'Steigflug':s.p<.85?'Reiseflug':'Sinkflug'); }
+    if(mode==='park'&&s.brk){ $('sky-dial').style.setProperty('--p',s.p*360+'deg'); }
+    const c=$('pw-clock'); setTime(c?c.textContent.trim():'');
+    fUpd();
+    if(calm()) fTo=setTimeout(fFrame,250); else fRaf=requestAnimationFrame(fFrame); }
+  function fLoop(){ if(fRaf||fTo) { cancelAnimationFrame(fRaf); clearTimeout(fTo); fRaf=0; fTo=0; } lastFrameT=performance.now(); fFrame(); }
+  // Der kleine Ring der Karte wächst zum Timer und schrumpft wieder zurück (FLIP, Vorlage morph/fromRing).
+  // Positionen aus dem Layout (offsetLeft/Top minus Scroll), nicht aus laufenden Transforms – stimmt auch gescrollt und nach dem Drehen.
+  function pagePos(e){ let x=0,y=0; for(let n=e;n;n=n.offsetParent){ x+=n.offsetLeft; y+=n.offsetTop; } for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){ x-=a.scrollLeft; y-=a.scrollTop; } return [x+e.offsetWidth/2,y+e.offsetHeight/2]; }
+  function fromRing(){ const rb=$('sky-ringbox'), dw=$('sky-dialwrap'); if(!rb||!rb.offsetParent||!dw.offsetWidth) return null;
+    const a=pagePos(rb), b=pagePos(dw); return `translate(${a[0]-b[0]}px,${a[1]-b[1]}px) scale(${rb.offsetWidth/dw.offsetWidth})`; }
+  let moves=[];
+  function morph(open){
+    moves.forEach(m=>m.cancel()); moves=[]; root.classList.remove('sky-closing','sky-back'); if(calm()) return;
+    const small=fromRing(), inner=[...$('sky-dial').children], rest=[...F.children].slice(1);
+    const play=(e,k,o)=>{ const m=e.animate(k,{fill:'both',...o}); moves.push(m); return m; };
+    if(open){
+      if(small) play($('sky-dialwrap'),[{transform:small},{transform:'none'}],{duration:850,easing:'cubic-bezier(.6,0,.12,1)'});
+      else play($('sky-dialwrap'),[{transform:'scale(.72)',opacity:0},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.2,.9,.2,1)'});
+      inner.forEach(e=>play(e,[{opacity:0},{opacity:e.classList.contains('sky-trail')&&e.classList.contains('soft')?.9:1}],{duration:450,delay:380,fill:'backwards'}));
+      rest.forEach((e,i)=>play(e,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:550,delay:480+i*90,easing:'cubic-bezier(.2,.9,.25,1)'}));
+    } else {
+      root.classList.add('sky-closing','sky-back');
+      rest.forEach(e=>play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px)'}],{duration:240}));
+      inner.forEach(e=>play(e,[{opacity:0}],{duration:280}));
+      if(small) play($('sky-dialwrap'),[{transform:'none',opacity:1},{transform:small,opacity:1,offset:.85},{transform:small,opacity:0}],{duration:900,easing:'cubic-bezier(.6,0,.12,1)'});
+      else play($('sky-dialwrap'),[{opacity:1},{opacity:0,transform:'scale(.8)'}],{duration:500});
+      if(D) [...D.rows.values()].forEach((w,i)=>{ if(w.b.isConnected) play(w.b,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,delay:340+i*65,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}); });
+      setTimeout(()=>root.classList.remove('sky-closing'),760);
+      const mine=moves; setTimeout(()=>{ if(moves===mine){ root.classList.remove('sky-back'); moves.forEach(m=>m.cancel()); moves=[]; } },1300);
+    }
+  }
+  let fSince=0;
+  function enterFocus(started){ if(!on()){ showPW(); return; }
+    if(S.tab!=='dash'){ /* von anderen Tabs ohne Ring: einfaches Einblenden */ }
+    pd=null; lastPh=P.phase; lastRunF=P.run; lastProg=(P.block||0)+(P.workElapsed||0)+Math.max(0,workSecs()-P.secs); mode=P.phase==='break'?'park':'cruise'; parkA=-120; parkT0=0; gearGoal=mode==='park'?1:0; gearPos=gearGoal;
+    if(started&&P.phase==='work') startTakeoff();
+    root.classList.add('sky-focus'); go=true; boost=calm()?0:8; flare=.8; kick(); fSince=performance.now();
+    const a=document.querySelector('.app'); if(a) a.inert=true; F.inert=false;
+    morph(true); fLoop(); setTimeout(()=>$('sky-fpause').focus({preventScroll:true}),calm()?0:500); buzz(12); }
+  function closeFocus(){ if(!focusOpen()) return; go=false; boost=calm()?0:2.5; flare=1; root.classList.remove('sky-focus','sky-hold'); skyCalm=false; kick();
     F.inert=true; const a=document.querySelector('.app'); if(a) a.inert=false;
-    if(land) resetP(); else showPW();
-    const s=$('sky-start'); if(s) s.focus({preventScroll:true}); if(S.tab==='dash') render(); }
+    if(S.tab==='dash') render(); morph(false);
+    const s=$('sky-start'); if(s) s.focus({preventScroll:true}); }
+  // ‹ Cockpit: nur Ansicht verlassen (Timer läuft weiter, keine Landung). Landen: Block sofort beenden (Daten zuerst), dann Landung.
+  function leave(land){
+    if(!land){ closeFocus(); setTimeout(()=>{ if(!focusOpen()) showPW(); },calm()?0:950); return; }   // kleiner Timer erst, wenn der Ring gelandet ist
+    if(mode==='approach'){ finishApproach(); return; }   // zweiter Tipp überspringt
+    resetP(); startApproach('leave'); }
+  F.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; if(mode==='takeoff'||mode==='approach') skipAnim(); });   // ein Tipp überspringt Start/Landung
   function fSkip(){ if(P.phase==='break') skipBreak(); else pauseNow(); }
   function fPlus(){ if(P.phase==='break') extendBreak(5); else addWorkTime(10); }
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&root.classList.contains('sky-focus')){ e.preventDefault(); leave(false); } });
-  function fUpd(){ if(!root.classList.contains('sky-focus')) return;
-    const c=$('pw-clock'); $('sky-time').textContent=c?c.textContent:'';
-    const ph=$('pw-phase'); $('sky-fphase').textContent=ph?ph.textContent:'';
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&focusOpen()){ e.preventDefault(); leave(false); } });
+  function fUpd(){ if(!focusOpen()) return;
     const sg=$('pw-stage'); fade($('sky-ftitle'),sg?sg.textContent.trim():'');
-    $('sky-fpause').textContent=P.run?'Pause':'Weiter';
-    $('sky-fskip').textContent=P.phase==='break'?'Pause überspringen':'Pause jetzt';
-    $('sky-fplus').textContent=P.phase==='break'?'+5 min':'+10 min'; }
-
+    fade($('sky-fpause'),P.run?'Pause':'Weiter');
+    fade($('sky-fskip'),P.phase==='break'?'Pause überspringen':'Pause jetzt');
+    fade($('sky-fplus'),P.phase==='break'?'+5 min':'+10 min'); }
   // ── Pomodoro-Ring, Segmente (aus v464) ──
   function seg(box,selOn){ if(!box) return; box.classList.add('fx-seg'); let ind=box.querySelector(':scope > .fx-seg-ind'); if(!ind){ ind=document.createElement('span'); ind.className='fx-seg-ind'; box.prepend(ind); }
     const o=box.querySelector(selOn); if(!o||!on()){ ind.style.opacity=0; return; } ind.style.opacity=1;
@@ -10472,7 +10658,6 @@ void main(){
     try{ if(P.phase==='break'){ tot=breakSecs(P.block); el=tot-P.secs; } else if(_flowCounting()){ tot=workSecs(); el=(P.workElapsed||0)%tot; } else { tot=workSecs(); el=tot-P.secs; } }catch(e){}
     const f=tot?Math.max(0,Math.min(1,el/tot)):0;
     rings.forEach(w=>{ if(!w) return; const C=+w.dataset.c; w.querySelector('.prg').style.strokeDashoffset=C*(1-f); w.classList.toggle('brk',P.phase==='break'); });
-    const fr=$('sky-fring'); if(fr) fr.setAttribute('stroke-dasharray',(f*100).toFixed(2)+' 200');
     try{ if(lastRun===false&&P.run) buzz(12); if(lastPhase&&P.phase!==lastPhase){ buzz([20,80,20]); flare=Math.max(flare,.6); kick(); } lastRun=!!P.run; lastPhase=P.phase; }catch(e){}
     seg(document.querySelector('#pomo-widget .pomo-mode'),'.mode-btn.active');
     fUpd();
@@ -10607,9 +10792,8 @@ void main(){
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Himmel</div>
       <div class="fx-opt fx-seg" id="fx-mood">${MOODS.map(v=>`<button data-v="${v}" class="${skyMode===v?'on':''}" aria-pressed="${skyMode===v}" onclick="FX.setSkyMode('${v}')">${v==='auto'?'Automatisch':v}</button>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: Tageszeit nach Sonnenauf- und -untergang und aktuelles Wetter ${geo&&geo.lat!=null?'an deinem Standort (auf ~1 km gerundet, nur auf diesem Gerät gespeichert)':'in Bern'}. Jetzt: ${({Bewoelkt:'bewölkt',NachtBewoelkt:'Nacht, bewölkt'})[mood]||mood}.${geo&&geo.lat!=null?' <button style="font-size:11px;padding:1px 8px" onclick="FX.forgetGeo()">Standort vergessen</button>':''}</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Darstellung</div>
-      <div class="fx-opt fx-seg" id="fx-move">${[['1','Bewegt'],['0','Standbild'],['off','Klassisch']].map(([v,l])=>{ const cur=off?'off':(skyMove?'1':'0'); return `<button data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}" onclick="FX.setMove('${v}')">${l}</button>`; }).join('')}</div>
-      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Bewegt: Himmel zieht im Dashboard und in der Fokus-Ansicht. Andere Tabs zeigen immer ein Standbild.${RM.matches?' Dein Gerät wünscht weniger Bewegung, darum bleibt alles ruhig.':''}${prog?'':' WebGL ist hier nicht verfügbar: Verlauf statt Wolken.'}</div>
+      ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
+      ${sw('fx-classic','Klassische Ansicht','ohne Himmel und Glas',off,'FX.setClassic')}
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
       ${sw('fx-snd','Klicksound','kurzer mechanischer Klick bei Haupt-Knöpfen',snd,'FX.setSnd')}
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
@@ -10621,15 +10805,16 @@ void main(){
   function selOpt(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); }); seg($(id),'button.on'); }
   function setSkyMode(v){ skyMode=v; ss('cpl_sky_mode',v); if(v==='auto'){ askGeo(); fetchWx(); } setSky(pickMood()); selOpt('fx-mood',v); }
   function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
-  function setMove(v){ off=v==='off'; if(!off) skyMove=v==='1'; ss('cpl_sky_off',off?'1':'0'); ss('cpl_sky_move',skyMove?'1':'0'); applyMode(); selOpt('fx-move',v); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
+  function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
+  function toggleAnim(){ setAnim(!anim); }
+  function setClassic(v){ off=!!v; ss('cpl_sky_off',off?'1':'0'); $('fx-classic')?.setAttribute('aria-checked',off); applyMode(); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
   function setVib(v){ vib=!!v; ss('cpl_fx_vib',vib?'1':'0'); $('fx-o-vib')?.setAttribute('aria-checked',vib); if(vib) buzz(15); }
   function setSnd(v){ snd=!!v; ss('cpl_fx_snd',snd?'1':'0'); $('fx-snd')?.setAttribute('aria-checked',snd); if(snd) click(); }
-  RM.addEventListener&&RM.addEventListener('change',()=>{ applyMode(); });
   addEventListener('resize',()=>{ clearTimeout(FX._rt); FX._rt=setTimeout(after,120); });
   applyMode(); size(); setSky(pickMood(),true);
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setMove,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} lastTab=S.tab; return x; };
