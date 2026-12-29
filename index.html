@@ -944,11 +944,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v489</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v490</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v489</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v490</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2785,7 +2785,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=489;
+const APP_VERSION=490;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8996,8 +8996,16 @@ let _pdDay=null;
 function showPlanDay(k){ _pdDay=k||_pdK(1); let el=document.getElementById('pd-modal');
   if(!el){ el=document.createElement('div'); el.className='modal-overlay'; el.id='pd-modal';
     el.addEventListener('click',e=>{ if(e.target===el) closePlanDay(); }); document.body.appendChild(el); }
-  _pdRenderModal(); setTimeout(()=>document.getElementById('pd-in')?.focus(),50); }
+  const fresh=!el.childElementCount||el.dataset.day!==_pdDay; el.dataset.day=_pdDay; _pdRenderModal(); if(fresh) setTimeout(()=>document.getElementById('pd-in')?.focus({preventScroll:true}),50); }
 function closePlanDay(){ const el=document.getElementById('pd-modal'); if(el) el.remove(); if(S.tab==='today') render(); }
+// Planen-Fenster: nach jeder Änderung bleibt die Scroll-Position (springt nicht nach oben). Nur ein anderer Tag beginnt wieder oben.
+(function(){ const f=_pdRenderModal; let lastDay=null;
+  _pdRenderModal=function(){ const el=document.getElementById('pd-modal'), same=lastDay===_pdDay; lastDay=_pdDay; let keep=[];
+    if(el&&same){ const all=[el,...el.querySelectorAll('*')]; all.forEach((n,i)=>{ if(n.scrollTop>0||n.scrollLeft>0) keep.push([i,n.tagName,n.className,n.scrollTop,n.scrollLeft]); }); }
+    const x=f.apply(this,arguments);
+    if(keep.length){ const el2=document.getElementById('pd-modal'); if(el2){ const all=[el2,...el2.querySelectorAll('*')];
+      keep.forEach(([i,t,c,st,sl])=>{ let n=all[i]; if(!n||n.tagName!==t||n.className!==c) n=[...all].find(m=>m.tagName===t&&m.className===c&&typeof c==='string'&&c); if(n){ n.scrollTop=st; n.scrollLeft=sl; } }); } }
+    return x; }; })();
 function _pdShift(n){ if(_pdDay==='week') return; const [y,m,d]=_pdDay.split('-').map(Number); const nk=_keyOf(_addDays(new Date(y,m-1,d),n)); if(nk<_pdK(0)) return; _pdDay=nk; _pdRenderModal(); }
 // v461: Schnell-Eingabe – Uhrzeit, Dauer, Stage und Pause direkt im Text erkennen
 // z. B. „Mail Karin 15m“, „10:30 Arzt 1h“, „#86 3🍅“ (Lernblock), „Kaffee 10m pause“
