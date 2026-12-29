@@ -635,6 +635,10 @@ html.fx-on #fx-hl.on{opacity:1}
 html.fx-noanim #fx-hl{transition:opacity .1s}
 html.fx-on:not(.fx-noanim) .fx-hov{scale:1.03;translate:var(--tx,0) var(--ty,0);transition:scale .28s cubic-bezier(.2,.9,.25,1),translate .12s ease-out}
 html.fx-on:not(.fx-noanim) .fx-hov:active{scale:.98}
+html.fx-on:not(.fx-noanim) .fx-mag{translate:var(--mgx,0) var(--mgy,0);scale:1.018;transition:translate .22s cubic-bezier(.2,.9,.25,1),scale .35s cubic-bezier(.2,.9,.25,1)}
+html.fx-on:not(.fx-noanim) .sky-layer.fx-mag{transition:translate .22s cubic-bezier(.2,.9,.25,1),scale .35s cubic-bezier(.2,.9,.25,1),transform .9s cubic-bezier(.6,0,.1,1),opacity .6s}
+html.fx-on:not(.fx-noanim) .sky-layer.fx-magout{transition:translate .65s cubic-bezier(.3,1.7,.45,1),scale .55s cubic-bezier(.3,1.6,.5,1),transform .9s cubic-bezier(.6,0,.1,1),opacity .6s}
+html.fx-on:not(.fx-noanim) .fx-magout{transition:translate .65s cubic-bezier(.3,1.7,.45,1),scale .55s cubic-bezier(.3,1.6,.5,1)}
 html.fx-on:not(.fx-noanim) .fx-hout{transition:scale .3s cubic-bezier(.2,.9,.25,1),translate .3s ease-out}
 html.fx-on #content .sec,html.fx-on #content .card-label{color:#c3c9dc}
 /* übrige Tabs (Etappe 3): ruhige, fast deckende Flächen */
@@ -1091,11 +1095,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v521</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v522</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v521</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v522</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2932,7 +2936,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=521;
+const APP_VERSION=522;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10860,6 +10864,19 @@ void main(){
     if(!HL.classList.contains('on')){ HL.style.transition='none'; void HL.offsetWidth; HL.style.transition=''; } HL.classList.add('on'); }
   document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){ if(hlEl||HL.classList.contains('on')) hlOff(); return; } hlE={x:e.clientX,y:e.clientY,target:e.target}; if(!hlRaf) hlRaf=requestAnimationFrame(hlStep); },{passive:true});
   addEventListener('scroll',()=>{ if(HL.classList.contains('on')) hlOff(); },{passive:true,capture:true});
+  // Kleine Glasflächen (Kacheln, runde Knöpfe) folgen dem Zeiger ein wenig wie flüssiges Glas und federn beim Verlassen zurück.
+  // Nur bei kleinen, freistehenden Flächen – nie bei Listen, Textfeldern oder grossen Karten, wo es stören würde.
+  const MSEL='#content.fx-dash .grid4 > .card,.achv-tile,.todo-fab,#pomo-fab,#sky-ringbox,.sky-vs,.wday';
+  let mgEl=null, mgRaf=0, mgE=null;
+  function mgRel(el){ if(!el) return; el.classList.remove('fx-mag'); el.style.removeProperty('--mgx'); el.style.removeProperty('--mgy'); el.classList.add('fx-magout'); setTimeout(()=>el.classList.remove('fx-magout'),700); }
+  function mgStep(){ mgRaf=0; const e=mgE; if(!e||!on()||calm()){ mgRel(mgEl); mgEl=null; return; }
+    let t=e.target&&e.target.closest?e.target.closest(MSEL):null; if(t&&t.closest('#sky-focus')) t=null;
+    if(t){ const r=t.getBoundingClientRect(); if(r.width>420||r.height>260) t=null; else {
+      const nx=Math.max(-1,Math.min(1,(e.x-(r.left+r.width/2))/(r.width/2))), ny=Math.max(-1,Math.min(1,(e.y-(r.top+r.height/2))/(r.height/2)));
+      t.style.setProperty('--mgx',(nx*4).toFixed(2)+'px'); t.style.setProperty('--mgy',(ny*3).toFixed(2)+'px'); } }
+    if(t!==mgEl){ mgRel(mgEl); mgEl=t; if(t) t.classList.add('fx-mag'); } }
+  document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; mgE={x:e.clientX,y:e.clientY,target:e.target}; if(!mgRaf) mgRaf=requestAnimationFrame(mgStep); },{passive:true});
+  document.addEventListener('pointerleave',()=>{ mgRel(mgEl); mgEl=null; });
   document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&hlEl){ HL.classList.add('press'); setTimeout(()=>HL.classList.remove('press'),160); } },{passive:true});
 
   // ── Split-Flap (Vorlage) ──
