@@ -1011,11 +1011,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v507</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v508</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v507</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v508</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2852,7 +2852,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=507;
+const APP_VERSION=508;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10579,7 +10579,7 @@ void main(){
     const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(decl)*Math.cos(la))/rad+180+360)%360;
     return [el,az]; }
   function sunPos(){ const d=new Date(), [el,az]=solar(d);
-    if(el>-2){ const x=.12+.76*Math.max(0,Math.min(1,(az-60)/240)), y=.5+.36*Math.max(0,Math.min(1,el/65)); return [x,y]; }
+    if(el>-6){ const x=.12+.76*Math.max(0,Math.min(1,(az-60)/240)), y=.5+.36*Math.max(-.35,Math.min(1,el/65)); return [x,y]; }   // in der Dämmerung unter dem Horizont
     // Nacht: der Mond zieht weiter auf einem ruhigen Bogen
     const m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60, [r,st]=sunTimes(d), len=1440-(st-r), f=((m-st+1440)%1440)/len;
     return [.12+.76*f,.5+.36*Math.sin(Math.PI*f)]; }
@@ -10611,7 +10611,8 @@ void main(){
   autoMood=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(); let [r,s]=sunTimes(d);
     const ok=wx&&wx.t&&Date.now()-wx.t<3*3600e3;
     if(ok&&wx.day===d.toDateString()){ const r2=wxMin(wx.rise), s2=wxMin(wx.set); if(r2!=null) r=r2; if(s2!=null) s=s2; }
-    let tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend';
+    // Tageszeit nach echtem Sonnenstand: Nacht ab Ende der bürgerlichen Dämmerung (Sonne 6° unter dem Horizont)
+    let tod; try{ const [el,az]=solar(d); tod=el< -6?'Nacht':el<8?(az<180?'Morgen':'Abend'):'Tag'; }catch(e){ tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend'; }
     if(ok){ const k=wxKind(wx.code), nt=tod==='Nacht'; if(k==='storm') return nt?'SturmNacht':'Sturm'; if(k==='fog') return nt?'NebelNacht':'Nebel'; if(k==='snow') return nt?'SchneeNacht':'Schnee'; if(k==='haze') return 'Dunst'+tod; }
     return tod; };
   setInterval(()=>fetchWx(),5*60e3); addEventListener('online',()=>fetchWx());
