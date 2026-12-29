@@ -892,11 +892,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v477</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v478</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v477</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v478</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2733,7 +2733,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=477;
+const APP_VERSION=478;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10375,17 +10375,22 @@ void main(){
   const lensR=new Float32Array(24), lensK=new Float32Array(6), lensS=[0,0];
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
   // Himmel bewegt sich in allen Tabs (nur im Training ist er aus); im Hintergrund wird nie gezeichnet
-  const moving=()=>on()&&prog&&!calm()&&!document.hidden&&!root.classList.contains('fx-nosky');
+  let winIdle=false;   // Fenster im Hintergrund (andere App aktiv): Himmel steht still, die GPU hat Pause
+  addEventListener('blur',()=>{ winIdle=true; }); addEventListener('focus',()=>{ winIdle=false; kick(); });
+  const moving=()=>on()&&prog&&!calm()&&!document.hidden&&!winIdle&&!root.classList.contains('fx-nosky');
+  // GPU sparen: der Himmel zieht langsam, 30 Bilder/s reichen (nur beim Start-Schub flüssiger). Das Glas muss dann auch nur halb so oft neu weichzeichnen.
+  let frameMs=1000/30;
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
-    const d0=(t-last)/1000||0, d=Math.min(.05,d0); last=t; tNow=t; adapt(d0);
+    const want=boost>.6||flare>.3?0:frameMs; if(t-last<want-4) return;
+    const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
     for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
     boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
     const b=boost>.4?Math.sin(Math.min(1,boost/6)*3.14)*.13:Math.sin(t*.00023)*.012;
     bank+=(b-bank)*Math.min(1,d*2.4); draw(t); }
   // Passt die Auflösung des Himmels an die Grafikleistung an: ruckelt es (<~45 fps), wird er feiner gerechnet weniger scharf; läuft es lange flüssig, wieder schärfer.
   let fAvg=1/60, fSlow=0, fFast=0;
-  function adapt(dt){ if(!(dt>0)||dt>.25) return; fAvg+=(dt-fAvg)*.08;
-    if(fAvg>.022){ fFast=0; if((fSlow+=dt)>1.2&&skyQ>.55){ skyQ=Math.max(.55,skyQ*.82); fSlow=0; size(); } }
+  function adapt(dt,want){ if(!(dt>0)||dt>.25) return; if(want) dt*=16.7/want; fAvg+=(dt-fAvg)*.08;
+    if(fAvg>.024){ fFast=0; if((fSlow+=dt)>1.2&&skyQ>.55){ skyQ=Math.max(.55,skyQ*.82); fSlow=0; size(); } }
     else { fSlow=0; if(fAvg<.0145&&(fFast+=dt)>6&&skyQ<1.3){ skyQ=Math.min(1.3,skyQ*1.1); fFast=0; size(); } } }
   function settle(){ SK=target.slice(); flare=0; boost=0; if(on()) draw(tNow); }
   function kick(){ if(moving()){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } } else if(!raf) settle(); }
