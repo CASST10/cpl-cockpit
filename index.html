@@ -612,8 +612,8 @@ html.fx-on .logo span{color:rgb(var(--sky-a))}
 @property --x{syntax:'<length-percentage>';inherits:false;initial-value:50%}
 @property --y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){border:0;border-radius:24px;
- background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,32,.6);
- -webkit-backdrop-filter:blur(16px) brightness(.6) saturate(150%);backdrop-filter:blur(16px) brightness(.6) saturate(150%);
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05)),rgba(22,32,72,.46);
+ -webkit-backdrop-filter:blur(14px) brightness(.66) saturate(185%);backdrop-filter:blur(14px) brightness(.66) saturate(185%);
  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.14)}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
@@ -621,14 +621,14 @@ html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-car
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .6s ease;
  background:radial-gradient(520px circle at var(--x) var(--y),rgba(255,255,255,.065),transparent 65%)}
-html.fx-on #content,html.fx-on #pomo-widget{--text2:#d0d5e4;--text3:#c6cbdc}
+html.fx-on #content,html.fx-on #pomo-widget{--text2:#e2e6f1;--text3:#dadeeb}
 html.fx-on #content .sec,html.fx-on #content .card-label{color:#c3c9dc}
 /* übrige Tabs (Etappe 3): ruhige, fast deckende Flächen */
 /* Akzente: Karten mit farbiger Kennzahl bekommen eine leichte Tönung in dieser Farbe */
-html.fx-on #content:not(.fx-train) .card.fx-tint{background:radial-gradient(120% 90% at 0% 0%,rgba(var(--tint),.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,30,.48)}
+html.fx-on #content:not(.fx-train) .card.fx-tint{background:radial-gradient(120% 90% at 0% 0%,rgba(var(--tint),.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(22,32,72,.46)}
 html.fx-on #content:not(.fx-train) .card.fx-tint::before{background:radial-gradient(420px circle at var(--x) var(--y),rgba(255,255,255,.42),rgba(var(--tint),.22) 45%,rgba(255,255,255,.07) 75%)}
 /* Training (Lernkarten, Prüfungsfragen): ruhige, dunkle Fläche ohne Blur und ohne Animation */
-html.fx-on #content.fx-train :is(.card,.raised){background:rgb(18,19,36);border:1px solid rgba(255,255,255,.1);border-radius:18px}
+html.fx-on #content.fx-train :is(.card,.raised){background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 35%),rgba(20,27,62,.9);border:0;border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.2)}
 html.fx-on #content.fx-train *{transition:none!important;animation:none!important}
 /* Buttons wie Vorlage */
 html.fx-on.fx-scope button.primary,html.fx-on #pw-start{background:linear-gradient(140deg,rgba(255,255,255,.26),rgba(var(--sky-a),.22) 60%),rgba(8,10,30,.35);color:#fff;border:0;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),inset 0 1px 0 rgba(255,255,255,.55),0 6px 20px rgba(var(--sky-a),.28);text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.7,.5,1),box-shadow .2s,background .2s}
@@ -827,7 +827,7 @@ html.fx-on .sky-stk > .sky-stk-item.on,html.fx-on .sky-stk > .sky-stk-item.activ
 button.sky-swap{overflow:hidden}button.sky-swap .old{display:flex;align-items:center;justify-content:center;bottom:0}
 html.fx-on input[type=checkbox]{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 html.fx-on input[type=checkbox]:active{transform:scale(.85)}
-html.fx-nosky #sky-u{display:none!important}
+html.fx-nosky #sky-u{opacity:.5;transition:opacity .6s}   /* Training: Himmel bleibt sichtbar, aber stehend und abgedunkelt (kostet keine Rechenzeit) */
 html.fx-nosky body{background:#0d0f1a}
 html.fx-on :is(#micro-modal,#test-modal){background:rgba(8,9,20,.94)}
 html.fx-on .todo-panel{background:linear-gradient(180deg,rgba(40,42,66,.9),rgba(14,15,30,.96));-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);border-left:0;box-shadow:-20px 0 50px rgba(0,0,0,.4),inset .5px 0 0 rgba(255,255,255,.18);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
@@ -853,8 +853,8 @@ html.fx-on.fx-scrolled .topbar{border-radius:0 0 26px 26px;box-shadow:0 14px 40p
 html.fx-lg [data-lens]:not(.topbar){-webkit-backdrop-filter:blur(12px) brightness(.5) saturate(185%)!important;backdrop-filter:blur(12px) brightness(.5) saturate(185%)!important}
 html.fx-lg :is(.todo-fab,#pomo-fab)[data-lens]{-webkit-backdrop-filter:blur(6px) saturate(185%)!important;backdrop-filter:blur(6px) saturate(185%)!important}
 /* spiegelnde Kante: oben links hell, unten rechts schwächer, seitlich fast unsichtbar */
-html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 1px rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.04),inset 0 0 0 .5px rgba(255,255,255,.14)}
-html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{background:conic-gradient(from 210deg at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,.08) 18%,rgba(255,255,255,.04) 40%,rgba(255,255,255,.28) 55%,rgba(255,255,255,.05) 72%,rgba(255,255,255,.55));opacity:.75}
+html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){box-shadow:0 18px 40px rgba(4,10,40,.32),0 2px 6px rgba(4,10,40,.18),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(255,255,255,.22),inset 1px 0 1px rgba(255,255,255,.16),inset -1px 0 1px rgba(255,255,255,.12),inset 0 14px 22px -16px rgba(255,255,255,.35),inset 0 -14px 22px -16px rgba(140,190,255,.22),inset 0 0 0 .5px rgba(255,255,255,.22)}
+html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{background:conic-gradient(from 210deg at 50% 50%,rgba(255,255,255,.8),rgba(255,255,255,.1) 16%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.45) 54%,rgba(255,255,255,.06) 72%,rgba(255,255,255,.8));opacity:.9}
 /* Knöpfe geben beim Drücken flüssig nach und federn zurück */
 html.fx-lg.fx-scope button:not(.sky-row):not(.tab):not(.fx-sw),html.fx-lg #pomo-widget button,html.fx-lg .sky-btn-main,html.fx-lg .sky-btn-2,html.fx-lg .todo-fab,html.fx-lg #pomo-fab{transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .25s}
 html.fx-lg.fx-scope button:not(.sky-row):not(.tab):not(.fx-sw):active,html.fx-lg #pomo-widget button:active,html.fx-lg .sky-btn-main:active,html.fx-lg .sky-btn-2:active,html.fx-lg .todo-fab:active,html.fx-lg #pomo-fab:active{transform:scale(1.04,.93);transition-duration:.12s}
@@ -896,11 +896,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v482</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v483</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v482</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v483</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2737,7 +2737,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=482;
+const APP_VERSION=483;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11003,7 +11003,7 @@ void main(){
   let tabGhost=null;
   function tabBefore(from){ const c=$('content'); if(!c||!on()||calm()) return null; return {kids:[...c.children],r:c.getBoundingClientRect(),st:c.scrollTop,pad:getComputedStyle(c).padding,from}; }
   function tabAfter(snap){ if(!snap||snap.from===S.tab) return; const c=$('content'); if(!c) return;
-    const quick=S.tab==='training'||snap.from==='training';
+    const quick=false;   // auch Training gleitet wie die anderen Tabs
     const dir=Math.sign(TABIDX.indexOf(S.tab)-TABIDX.indexOf(snap.from))||1;
     if(tabGhost) tabGhost.remove();
     const g=document.createElement('div'); g.className='sky-tabghost'; g.setAttribute('aria-hidden','true');
@@ -11052,7 +11052,7 @@ void main(){
     for(const e of document.querySelectorAll(sel)){ if(n>=6) break; const r=e.getBoundingClientRect(); if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight||getComputedStyle(e).display==='none'||+getComputedStyle(e.closest('.sky-layer')||e).opacity<.3) continue;   // keine Glas-Geister unsichtbarer Karten
       const rad=Math.min(parseFloat(getComputedStyle(e).borderBottomLeftRadius)||parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,r.width/2,r.height/2);
       lensR.set([r.left*q,H-(r.top+r.height)*q,r.width*q,r.height*q],n*4); lensK[n]=rad*q; e.setAttribute('data-lens',''); n++; }
-    lensS[0]=20*q; lensS[1]=13*q; if(!raf) draw(tNow); }); }
+    lensS[0]=30*q; lensS[1]=22*q; if(!raf) draw(tNow); }); }
   addEventListener('resize',lensAll);
   { const c1=$('content'); if(c1) c1.addEventListener('scroll',lensAll,{passive:true}); }
   // ── Easter Egg: Flugzeug beim Tippen in den Himmel ──
