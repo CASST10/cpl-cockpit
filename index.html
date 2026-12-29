@@ -1016,11 +1016,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v515</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v516</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v515</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v516</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2857,7 +2857,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=515;
+const APP_VERSION=516;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -7756,7 +7756,7 @@ function toggleStage(id){
 }
 
 // Abschlussdatum eines fertigen Stages von Hand setzen (läuft über denselben Weg wie das Abhaken, synct also normal)
-function setStageDoneDate(id,v){ const k=_dsToKey(v); if(!k||!isDone(id)||k>_keyOf(new Date())) return; _setDoneDate(id,k); saveState(); render(); try{ _toast('✓ #'+id+' fertig am '+k.split('-').reverse().join('.')); }catch(e){} }
+function setStageDoneDate(id,v){ const k=_dsToKey(v); if(!k||!isDone(id)||k>_keyOf(new Date())) return; _setDoneDate(id,k); saveState(); render(); if(document.getElementById('day-end-modal')) deRefresh(); try{ _toast('✓ #'+id+' fertig am '+k.split('-').reverse().join('.')); }catch(e){} }
 // Vorschlag: letzter Tag vor dem eingetragenen Abschlussdatum, an dem für diesen Stage gelernt wurde
 function _lastStudyDayBefore(id,beforeKey){ let best=null;
   (S.archive||[]).forEach(a=>{ const k=_dsToKey(a.date); if(!k||k>=beforeKey) return; if((a.blocks||[]).some(b=>b.stageId===id&&(b.type||'pomo')!=='rep')&&(!best||k>best)) best=k; });
@@ -8705,7 +8705,8 @@ function showDayEnd(){
     return `<div style="display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--border)">
       <div style="font-size:13px;font-weight:600">${fin?'✅':rep?'🔁':'📚'} #${id} ${loEsc(st.t)}</div><div style="font-size:12px;color:var(--text2);text-align:right">${m?fmtM(m)+' heute':''}</div>
       <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;max-width:160px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${fin||tot>=STAGE_TARGET_H?'var(--green)':'var(--blue)'}"></div></div><span style="font-size:11px;color:var(--text3)">${r(tot)}h / ${STAGE_TARGET_H}h</span></div>
-      <div style="font-size:11px;color:var(--text3);text-align:right">${[fin?'<span style="color:var(--green)">fertig</span>':'',lo?lo+' Lernziele':'',rep?'Repetition':''].filter(Boolean).join(' · ')}</div></div>`; }).join('');
+      <div style="font-size:11px;color:var(--text3);text-align:right">${[fin?'<span style="color:var(--green)">fertig</span>':'',lo?lo+' Lernziele':'',rep?'Repetition':''].filter(Boolean).join(' · ')}</div>
+      ${fin?`<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px">${doneDateHTML(id)}</div>`:''}</div>`; }).join('');
 
   // Tagesverlauf
   const ico={pomo:'⏱',lhga:'🏫',java:'☕',rep:'🔁',org:'🗂'};
@@ -8776,6 +8777,8 @@ function showDayEnd(){
   document.body.appendChild(overlay);
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayEnd();});
 }
+function deRefresh(){ const rf=document.getElementById('de-reflect')?.value, tm=document.getElementById('de-tomorrow')?.value;
+  closeDayEnd(); showDayEnd(); const a=document.getElementById('de-reflect'), b=document.getElementById('de-tomorrow'); if(a&&rf!=null) a.value=rf; if(b&&tm!=null) b.value=tm; }
 // Offene Einträge von heute auf morgen schieben; Eingaben im Fenster bleiben erhalten
 function deMoveOpen(){ const rf=document.getElementById('de-reflect')?.value, tm=document.getElementById('de-tomorrow')?.value;
   pdTasksOn(_pdK(0)).filter(t=>!t.done).forEach(t=>pdSchedule(t.id,_pdK(1))); saveState();
