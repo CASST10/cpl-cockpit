@@ -887,6 +887,41 @@ html.fx-sharp .topbar::after{-webkit-backdrop-filter:brightness(.6) saturate(160
 html.fx-on,html.fx-on body{overflow-x:clip}
 html.fx-sliding #content,html.fx-sliding .sky-tabghost>div{will-change:transform}
 html.fx-sliding :is(#content,.sky-tabghost) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-glass,[data-lens],.cal-cell){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(18,22,52,.82)!important}
+/* Höhenmesser (Stages als Steigflug) */
+.sky-instr{display:flex;align-items:center;gap:22px}
+.sky-alt{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#d0d5e4}
+.sky-alt-tape{position:relative;width:58px;height:120px;overflow:hidden;border-radius:14px;background:rgba(4,8,30,.38);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 1px rgba(255,255,255,.25);-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.sky-alt-col{position:absolute;left:0;right:0;top:0;transition:transform 1.4s cubic-bezier(.3,.1,.2,1)}
+.sky-alt-col i{display:block;height:7px;position:relative;font-style:normal;font-size:9.5px;color:rgba(255,255,255,.75)}
+.sky-alt-col i::before{content:"";position:absolute;right:0;top:3px;width:7px;height:1px;background:rgba(255,255,255,.45)}
+.sky-alt-col i.m::before{width:13px;background:rgba(255,255,255,.8)}
+.sky-alt-col i.m{line-height:7px;padding-left:8px}
+.sky-alt-win{position:absolute;left:3px;right:3px;top:50%;transform:translateY(-50%);height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(8,12,36,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.4);font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;letter-spacing:.04em;overflow:hidden}
+.sky-alt-sub{letter-spacing:.06em;font-size:9.5px}
+@media(max-width:640px){.sky-alt{display:none}}
+html.sky-focus .sky-alt,html.sky-closing .sky-alt{opacity:0}
+/* Kabinenlicht in der Fokus-Ansicht */
+#sky-cv{transition:opacity 1.2s}
+#sky-focus>*{transition:opacity 1.2s}
+html.sky-dim #sky-cv{opacity:.55;transition:opacity 4s}
+html.sky-dim #sky-focus>:not(#sky-dialwrap){opacity:.15;transition:opacity 4s}
+/* Briefing und Landung */
+.fx-brief,.fx-land{max-width:430px!important;padding:24px 24px 20px!important}
+.fx-bhead{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.fx-bhead span{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#d0d5e4}
+.fx-bhead b{font-size:22px}
+.fx-brow{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.fx-bi{font-size:18px;line-height:1.3}
+.fx-bl{font-size:11px;color:#d0d5e4;margin-bottom:2px}
+.fx-bv{font-size:14px;font-weight:600;line-height:1.35}
+.fx-bgo{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;margin-top:10px;height:46px;border-radius:23px;font-size:15px}
+.fx-lsvg{width:100%;height:auto;display:block;margin-bottom:6px;overflow:visible}
+.fx-lt{font-size:24px;font-weight:700;text-align:center}
+.fx-lsub{text-align:center;color:#d0d5e4;font-size:13px;margin:2px 0 14px}
+.fx-lstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fx-lstats div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.fx-lstats b{font-size:20px}.fx-lstats span{font-size:11px;color:#d0d5e4}
+html.fx-on :is(#fx-brief-modal,#fx-land-modal) .modal-box{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 26%),rgba(20,27,62,.9);border:0;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.15),inset 0 0 0 .5px rgba(255,255,255,.22)}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -901,11 +936,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v486</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v487</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v486</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v487</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2742,7 +2777,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=486;
+const APP_VERSION=487;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10313,7 +10348,7 @@ const FX=(()=>{
   const flat=m=>[...m[0],...m[1],...m[2],...m[3],...m[4],...m[5],m[6],m[7],m[8],m[10]||0,m[11]||0];
   let mood='Abend', target=flat(M.Abend), SK=target.slice();
   const FRAG=`precision highp float;
-uniform vec2 R;uniform float T,D,B,K,I,N,W,L,Q,G,MP;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P,LS;uniform vec4 LR[6];uniform float LK[6];
+uniform vec2 R;uniform float T,D,B,K,I,N,W,L,Q,G,MP;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P,LS;uniform vec4 LR[6];uniform float LK[6];uniform vec4 CB[4];
 float h(vec2 p){p=mod(p,289.);p=fract(p*vec2(.12334,.45621)*1000.);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
@@ -10335,6 +10370,11 @@ void main(){
     vec3 mc=vec3(.94,.93,.89)*(.82+.28*cr)*(1.-.32*ma)*(1.-.38*pow(mr,3.));
     c=mix(c,mix(c*.6+mc*.06,mc,lit),smoothstep(1.03,.97,mr));
   } else c=mix(c,vec3(1.,.97,.9),I*smoothstep(.038,.033,d));
+  for(int j=0;j<4;j++){vec4 cb=CB[j];if(cb.z<.01)continue;float sz=cb.y,ht=.21*sz,w=.05*sz,hg=(y-(H-.03))/ht;if(hg<0.||hg>1.25)continue;   // Gewitterzelle (schwaches Fach) am Horizont
+    float cx=(cb.x-.5)*as+w*.9*smoothstep(.65,1.,hg);if(abs(p.x-cx)>w*4.)continue;
+    float wp=w*(1.15-.35*hg)+w*1.7*smoothstep(.72,1.,hg),en=(f(vec2(p.x*13.+cb.w,y*13.))-.5)*w*1.9+(f(vec2(p.x*38.,y*38.+cb.w))-.5)*w*.6;
+    float a=smoothstep(.012,-.012,abs(p.x-cx)-wp-en)*smoothstep(1.1,.97,hg+(f(vec2(p.x*11.,cb.w))-.5)*.16);
+    vec3 cc=mix(c2*.62+c4*.18,c3*.62+c4*.3,smoothstep(.35,1.1,hg));cc=mix(cc,c1,.3);float fl=step(.988,h(vec2(floor(T*2.),cb.w)))*(.55+.45*sin(T*37.));cc+=fl*vec3(.4,.45,.6)*smoothstep(.2,.7,hg);c=mix(c,cc,a*.7*cb.z);}
   for(int i=0;i<8;i++){
     float k=float(i)/7.,z=mix(8.5,1.35,pow(k,.6)),b=H+.015-k*k*.44-k*.06;float X=p.x*z+mod(D*mix(.05,.34,k),289.)+float(i)*13.7;
     float a=f(vec2(X,float(i)*3.3+T*.012)),e=f(vec2(X*2.6,y*z*2.6+float(i)*5.));
@@ -10365,7 +10405,7 @@ void main(){
       gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-      ['R','T','D','B','K','I','N','W','L','Q','G','MP','LS','LR','LK','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
+      ['R','T','D','B','K','I','N','W','L','Q','G','MP','LS','LR','LK','CB','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
     } else prog=null; }catch(e){ prog=null; } }
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
@@ -10377,11 +10417,17 @@ void main(){
     const q=t%11000; u('L',calm()?0:Math.exp(-Math.pow((q-500)/190,2))*.55+Math.exp(-Math.pow((q-1050)/330,2)));   // Wetterleuchten: weich, höchstens alle 11 s
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
     gl.uniform2f(loc.P,SK[15],SK[16]);
-    u('MP',moonPhase()); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]);
+    u('MP',moonPhase()); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]); gl.uniform4fv(loc.CB,cbCur);
     gl.drawArrays(gl.TRIANGLES,0,3); }
   // Mondphase 0 = Neumond, .5 = Vollmond (synodischer Monat ab Neumond 6.1.2000)
   function moonPhase(){ const d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5; return ((d/29.530588853)%1+1)%1; }
   const lensR=new Float32Array(24), lensK=new Float32Array(6), lensS=[0,0];
+  // Schwache Fächer (unter der Rep-Grenze) stehen als Gewitterzellen am Horizont; wiederholt man sie, lösen sie sich langsam auf
+  const cbCur=new Float32Array(16), cbT=new Float32Array(16);
+  function storms(){ cbT.fill(0); let L=[]; try{ L=fachAmpel().filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,4); }catch(e){}
+    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([.1+.8*((hs*.6180339)%1),.8+Math.min(.6,(REP_PASS-o.avg)/40),1,hs%50],i*4); });
+    kick(); }
+  function stormStep(d){ for(let i=0;i<4;i++){ const k=i*4; if(cbT[k+2]>0){ cbCur[k]=cbT[k]; cbCur[k+1]=cbT[k+1]; cbCur[k+3]=cbT[k+3]; } cbCur[k+2]+=(cbT[k+2]-cbCur[k+2])*Math.min(1,d*.35); if(cbCur[k+2]<.005&&!cbT[k+2]) cbCur[k+2]=0; } }
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
   // Himmel bewegt sich in allen Tabs (nur im Training ist er aus); im Hintergrund wird nie gezeichnet
   let winIdle=false;   // Fenster im Hintergrund (andere App aktiv): Himmel zieht weiter, nur mit weniger Bildern/s
@@ -10397,7 +10443,7 @@ void main(){
     if(pan||t<slideUntil) lensAll();   // Lichtbruch wandert mit den gleitenden Karten mit
     const want=boost>.6||flare>.3||pan?0:winIdle?1000/20:root.classList.contains('sky-focus')?frameMs:1000/24; panStep(t); if(t-last<want-4) return;
     const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
-    for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
+    for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2); stormStep(d);
     boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
     const b=boost>.4?Math.sin(Math.min(1,boost/6)*3.14)*.13:Math.sin(t*.00023)*.012;
     bank+=(b-bank)*Math.min(1,d*2.4); draw(t); }
@@ -10406,7 +10452,7 @@ void main(){
   function adapt(dt,want){ if(!(dt>0)||dt>.25) return; if(want) dt*=16.7/want; fAvg+=(dt-fAvg)*.08;
     if(fAvg>.026){ fFast=0; if((fSlow+=dt)>1.2&&skyQ>.55){ skyQ=Math.max(.55,skyQ*.82); fSlow=0; size(); } }
     else { fSlow=0; if(fAvg<.0145&&(fFast+=dt)>6&&skyQ<1.3){ skyQ=Math.min(1.3,skyQ*1.1); fFast=0; size(); } } }
-  function settle(){ SK=target.slice(); flare=0; boost=0; if(on()) draw(tNow); }
+  function settle(){ SK=target.slice(); cbCur.set(cbT); flare=0; boost=0; if(on()) draw(tNow); }
   function kick(){ if(moving()){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } } else if(!raf) settle(); }
   document.addEventListener('visibilitychange',kick);
   addEventListener('resize',()=>{ size(); });
@@ -10452,9 +10498,9 @@ void main(){
     const fresh=wx&&wx.t&&Date.now()-wx.t<30*60e3&&Math.abs((wx.lat||0)-lat)<.02&&Math.abs((wx.lon||0)-lon)<.02; if(fresh&&!force) return;
     if(wx&&wx.t&&Date.now()-wx.t<30*60e3&&!force) return;
     wxBusy=true;
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover,is_day&daily=sunrise,sunset&timezone=auto`,{cache:'no-store'})
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover,is_day,temperature_2m&daily=sunrise,sunset&timezone=auto`,{cache:'no-store'})
       .then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.current) return; const d=new Date();
-        wx={t:Date.now(),lat,lon,code:j.current.weather_code,cloud:j.current.cloud_cover,isDay:j.current.is_day,rise:(j.daily&&j.daily.sunrise||[])[0],set:(j.daily&&j.daily.sunset||[])[0],day:d.toDateString()};
+        wx={t:Date.now(),lat,lon,temp:j.current.temperature_2m,code:j.current.weather_code,cloud:j.current.cloud_cover,isDay:j.current.is_day,rise:(j.daily&&j.daily.sunrise||[])[0],set:(j.daily&&j.daily.sunset||[])[0],day:d.toDateString()};
         ss('cpl_sky_wx',JSON.stringify(wx)); setSky(pickMood()); })
       .catch(()=>{}).finally(()=>{ wxBusy=false; }); }
   autoMood=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(); let [r,s]=sunTimes(d);
@@ -10521,6 +10567,11 @@ void main(){
         const landed=!!o.t.done||(st&&o.t.kind!=='pomo'&&isDone(st.id));
         items.push({key:'t'+o.t.id,t:o.t,st,s:o.s,status:landed?'LANDED':(o.over||(o.fixed&&o.s<now-1))?'DELAYED':'BOARDING'}); });
       plan.done.forEach(t=>items.push({key:'t'+t.id,t,st:stageOf(t),s:_hm2m(t.at)??-1,status:'LANDED'})); }
+    // Rep des Tages: als eigener Abflug, wenn sie nicht schon eingeplant ist – vor der Arbeit, sonst danach, sonst gleich
+    try{ const rd=repOfTheDay(); if(rd&&!items.some(x=>x.st&&x.st.id===rd.s.id&&x.status!=='LANDED')){
+      const wk=plan?plan.items.find(o=>o.work):null, c5=m=>Math.ceil(m/5)*5; let at;
+      if(wk&&now<wk.s-50) at=wk.s-50; else if(wk&&now<wk.e) at=wk.e+15; else at=c5(now+5);
+      items.push({key:'rep'+rd.s.id,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:Math.min(1439,at),status:'BOARDING',rep:rd}); } }catch(e){}
     items.sort((a,b)=>a.s-b.s);
     let fb=null; if(!items.length){ const id=S.activeId&&!isDone(S.activeId)?S.activeId:0; fb=id?ALL99.find(x=>x.id===id):getNextStage(); }
     const blk=(S.dayBlocks||[]).filter(b=>b.type!=='org'), dayH=Math.round(blk.reduce((a,b)=>a+(b.hours||0),0)*10)/10;
@@ -10534,11 +10585,12 @@ void main(){
         <p class="sky-label" id="sky-label">Nächster Abflug</p>
         <div class="sky-bigrow"><div class="sky-flaps-big" id="sky-big" aria-hidden="true"></div><span class="sky-bigcap" id="sky-bigcap"></span></div>
         <p class="sky-title" id="sky-title" aria-live="polite"></p></div>
+        <div class="sky-instr"><div class="sky-alt" id="sky-alt" role="img"><span class="sky-alt-cap">FL</span><div class="sky-alt-tape"><div class="sky-alt-col" id="sky-altcol"></div><div class="sky-alt-win" id="sky-altv">000</div></div><span class="sky-alt-sub">von 990</span></div>
         <div id="sky-ringbox"><svg class="sky-ring" width="100%" height="100%" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
           <circle r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
           <circle id="sky-ring" r="56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="transition:stroke-dasharray 1.2s cubic-bezier(.5,0,.1,1)"/>
           <text id="sky-ringt" y="2" text-anchor="middle" fill="#fff" font-size="26" font-weight="600"></text>
-          <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div></div>
+          <text id="sky-rings" y="22" text-anchor="middle" fill="#fff" font-size="12"></text></svg></div></div></div>
       <div class="sky-btns"><button class="sky-btn-main" id="sky-start" onclick="FX.startBlock()">Block starten</button><button class="sky-btn-2" id="sky-done" onclick="FX.done()">Erledigt</button></div>
       <div class="sky-tools" id="sky-tools"></div>
     </section>
@@ -10546,6 +10598,12 @@ void main(){
     D={el,big:[],rows:new Map(),first:true,bigShape:null};
     return D;
   }
+  // Höhenmesser: jede abgeschlossene Stage = 10 ft·100 (FL 10); 99 Stages = FL 990
+  function altimeter(){ const col=$('sky-altcol'), v=$('sky-altv'), box=$('sky-alt'); if(!col) return;
+    if(!col.childElementCount){ let h=''; for(let fl=990;fl>=0;fl-=10) h+=`<i class="${fl%50?'':'m'}">${fl%50?'':String(fl).padStart(3,'0')}</i>`; col.innerHTML=h; }
+    let n=0; try{ n=ALL99.filter(x=>isDone(x.id)).length; }catch(e){} const fl=n*10;
+    col.style.transform=`translateY(${60-((990-fl)/10)*7-3.5}px)`; const t=String(fl).padStart(3,'0'); if(v.textContent!==t) swap(v,t,fl>(+v.textContent||0)?1:-1);
+    box.setAttribute('aria-label',`Höhenmesser: FL ${fl} von 990 – ${n} von 99 Stages`); }
   function heroItem(d){ const L=d.items; if(picked){ const p=L.find(x=>x.key===picked); if(p) return p; picked=null; }
     return L.find(x=>x.status!=='LANDED'&&x.st)||L.find(x=>x.status!=='LANDED')||null; }
   function dash(){
@@ -10569,6 +10627,7 @@ void main(){
     if(!calm()) D.rows.forEach((r,k)=>{ if(first.has(k)){ const dy=first.get(k)-r.b.getBoundingClientRect().top; if(Math.abs(dy)>1) r.b.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'}); }
       else if(r.isNew){ r.b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}); r.isNew=false; } });
     const idx=it?d.items.indexOf(it):-1; D.el.querySelector('#sky-mark').style.display='none';
+    altimeter();
     stickyAttach('board',board,{items:()=>[...board.querySelectorAll(':scope > .sky-row')],idx:()=>idx,vertical:true,cls:'sky-stk-board',pick:(n,el)=>el&&el.click()});
     // Karte
     // Klappanzeige: Fach-Nummer bei Stages, sonst die geplante Abflugzeit – mit Kennzeichnung daneben
@@ -10578,7 +10637,7 @@ void main(){
     if(D.bigShape!==shape){ D.bigShape=shape; bg.innerHTML=''; D.big=[...code].map(ch=>{ if(ch===':'){ const c=document.createElement('span'); c.className='sky-bigcolon'; c.textContent=':'; bg.appendChild(c); return null; } return cell(bg); }); }
     let kk=0; [...code].forEach((ch,k)=>{ const c=D.big[k]; if(c) flip(c,ch,(kk++)*90,DIGITS,62); });
     swap($('sky-bigcap'),cap);
-    fade($('sky-title'),it?(st?`#${st.id} ${st.t}`:it.t.text):st?`#${st.id} ${st.t}`:'Kein offener Stage');
+    fade($('sky-title'),it?(it.rep?it.t.text:st?`#${st.id} ${st.t}`:it.t.text):st?`#${st.id} ${st.t}`:'Kein offener Stage');
     const all=d.items.length&&d.items.every(x=>x.status==='LANDED');
     fade($('sky-label'),all?'Butter. Alle gelandet, Captain.':it&&it.status==='LANDED'?'Gelandet':it&&it.status==='DELAYED'?'Verspätet':'Nächster Abflug');
     const landed=it?it.status==='LANDED':false; fade($('sky-done'),landed?'Wieder öffnen':'Erledigt');
@@ -10599,12 +10658,14 @@ void main(){
   }
   function startBlock(){
     let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
-    if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage);
-      if(it&&it.t&&it.t.kind==='pomo'&&!it.t.done) pdStartPomo(it.t.id);
+    if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage); chime();
+      if(it&&it.rep){ try{ repStartTimer(it.st.id,it.rep.rp.iv,45); }catch(e){} }
+      else if(it&&it.t&&it.t.kind==='pomo'&&!it.t.done) pdStartPomo(it.t.id);
       else { if(st&&!isDone(st.id)&&S.activeId!==st.id){ S.activeId=st.id; saveState(); } toggleP(); } }
     enterFocus(!act);
   }
   function done(){ const it=D&&D.cur; if(!it){ const st=D&&D.fbStage; if(st) toggleStage(st.id); return; }
+    if(it.rep){ markRepDone(it.st.id,it.rep.rp.iv); return; }   // Rep: Score eintragen wie im Training
     const wasLanded=it.status==='LANDED';
     if(it.st&&it.t.kind!=='pomo') toggleStage(it.st.id); else pdToggle(it.t.id);
     if(!wasLanded){ flare=1; buzz(20); kick(); picked=null; } else picked=it.key;
@@ -10776,8 +10837,8 @@ void main(){
     if(started&&P.phase==='work') startTakeoff();
     root.classList.add('sky-focus'); size(); go=true; boost=calm()?0:8; flare=.8; kick(); fSince=performance.now();
     const a=document.querySelector('.app'); if(a) a.inert=true; F.inert=false;
-    morph(true); fLoop(); lensAll(); setTimeout(lensAll,950); setTimeout(()=>$('sky-fpause').focus({preventScroll:true}),calm()?0:500); buzz(12); }
-  function closeFocus(){ if(!focusOpen()) return; go=false; boost=calm()?0:2.5; flare=1; root.classList.remove('sky-focus','sky-hold'); skyCalm=false; setTimeout(size,950); kick();
+    morph(true); fLoop(); lensAll(); wake(); setTimeout(lensAll,950); setTimeout(()=>$('sky-fpause').focus({preventScroll:true}),calm()?0:500); buzz(12); }
+  function closeFocus(){ if(!focusOpen()) return; go=false; boost=calm()?0:2.5; flare=1; root.classList.remove('sky-focus','sky-hold','sky-dim'); clearTimeout(dimT); skyCalm=false; setTimeout(size,950); kick();
     F.inert=true; const a=document.querySelector('.app'); if(a) a.inert=false;
     if(S.tab==='dash') render(); morph(false); setTimeout(lensAll,1350);
     const s=$('sky-start'); if(s) s.focus({preventScroll:true}); }
@@ -11088,9 +11149,55 @@ void main(){
     if(tab==='dash') dash();
     if(tab==='pomo'){ const w=c&&c.firstElementChild; const t=$('pt'); const tc=t&&t.closest('#content > div > .raised');
       if(w&&tc&&on()&&!w.querySelector(':scope > .fx-pside')){ w.classList.add('fx-pgrid'); const side=document.createElement('div'); side.className='fx-pside'; tc.before(side); side.appendChild(tc); const cap=side.nextElementSibling; if(cap&&cap.classList.contains('pomo-capture')) side.appendChild(cap); } }
-    stickyAll(); popChecks(); noSky(); lensAll();
+    stickyAll(); popChecks(); noSky(); lensAll(); storms();
     pomo(); track(tab); kick();
   }
+  // Klänge (nur mit „Töne“ an): Gong wie das Anschnallzeichen beim Blockstart, weiches Rauschen bei der Landung
+  function audio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }catch(e){ return null; } }
+  function chime(){ if(!snd) return; const a=audio(); if(!a) return; const t=a.currentTime;
+    [[1318.5,0],[1046.5,.42]].forEach(([fq,dl])=>{ const o=a.createOscillator(), o2=a.createOscillator(), g=a.createGain(); o.type='sine'; o2.type='sine'; o.frequency.value=fq; o2.frequency.value=fq*2.01;
+      const g2=a.createGain(); g2.gain.value=.18; o2.connect(g2).connect(g); o.connect(g).connect(a.destination);
+      g.gain.setValueAtTime(0,t+dl); g.gain.linearRampToValueAtTime(.07,t+dl+.012); g.gain.exponentialRampToValueAtTime(.0005,t+dl+1.4);
+      o.start(t+dl); o2.start(t+dl); o.stop(t+dl+1.5); o2.stop(t+dl+1.5); }); }
+  function whoosh(){ if(!snd) return; const a=audio(); if(!a) return; const t=a.currentTime, len=Math.floor(a.sampleRate*2), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1; const src=a.createBufferSource(), lp=a.createBiquadFilter(), g=a.createGain(); src.buffer=b; lp.type='lowpass';
+    lp.frequency.setValueAtTime(1400,t); lp.frequency.exponentialRampToValueAtTime(220,t+1.9); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+.35); g.gain.exponentialRampToValueAtTime(.0005,t+2);
+    src.connect(lp).connect(g).connect(a.destination); src.start(t); src.stop(t+2); }
+  // Kabinenlicht: nach 10 Minuten ohne Bewegung in der Fokus-Ansicht dimmt alles ausser dem Timer
+  let dimT=0; function wake(){ if(root.classList.contains('sky-dim')) root.classList.remove('sky-dim'); clearTimeout(dimT); if(focusOpen()&&on()&&!calm()) dimT=setTimeout(()=>{ if(focusOpen()) root.classList.add('sky-dim'); },10*60e3); }
+  ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
+  // Morgen-Briefing: beim ersten Öffnen des Tages (vor 14 Uhr) ein kurzer Überblick wie vor einem Flug
+  let brief=ls('cpl_brief','1')!=='0';
+  function setBrief(v){ brief=!!v; ss('cpl_brief',brief?'1':'0'); $('fx-brief')?.setAttribute('aria-checked',brief); }
+  const WXT=c=>c==null?'':c===0?'klar':c<=2?'leicht bewölkt':c===3?'bedeckt':c<=48?'Nebel':c<=67?'Regen':c<=77?'Schnee':c<=82?'Schauer':c<=86?'Schneeschauer':'Gewitter';
+  function briefing(force){ if(!on()) return; const k=todayStr(); if(!force&&(!brief||ls('cpl_brief_day','')===k||new Date().getHours()>=14)) return; ss('cpl_brief_day',k);
+    let d={items:[]}; try{ d=dashData(); }catch(e){} const open=d.items.filter(x=>x.status!=='LANDED'), nx=open[0];
+    let rep=''; try{ rep=repDayLine().html.replace(/^[🎯✅]\s*/u,''); }catch(e){} let ddl='', dn=0; try{ ddl=daysUntil(DEADLINE)+' Tage bis '+DEADLINE_LBL; dn=ALL99.filter(x=>isDone(x.id)).length; }catch(e){}
+    let stk=0; try{ stk=calcStreak(); }catch(e){} const w=wx&&wx.t&&Date.now()-wx.t<6*3600e3?wx:null;
+    const dt=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+    const row=(i,l,v)=>`<div class="fx-brow"><span class="fx-bi">${i}</span><div><div class="fx-bl">${l}</div><div class="fx-bv">${v}</div></div></div>`;
+    const o=document.createElement('div'); o.className='modal-overlay'; o.id='fx-brief-modal'; o.onclick=e=>{ if(e.target===o) o.remove(); };
+    o.innerHTML=`<div class="modal-box fx-brief"><div class="fx-bhead"><span>Briefing</span><b>${dt}</b></div>
+      ${row('🗓',open.length?`${open.length} Abflug${open.length>1?'e':''} heute`:'Heute',nx?`${nx.s>=0&&nx.s<1440?fmt(nx.s)+' · ':''}${loEsc(nx.t.text||(nx.st?'#'+nx.st.id+' '+nx.st.t:''))}`:'Noch nichts geplant')}
+      ${row('🎯','Wiederholung',rep||'—')}
+      ${row('🌤','Wetter',w?`${WXT(w.code)}${w.temp!=null?' · '+Math.round(w.temp)+' °C':''}`:'Himmel: '+(MOODS_DE[pickMood()]||pickMood()))}
+      ${row('🏁','Deadline',`${ddl} · FL ${dn*10} von 990`)}
+      ${row('🔥','Streak',stk+' Tag'+(stk===1?'':'e'))}
+      <button class="primary fx-bgo" onclick="this.closest('.modal-overlay').remove()">Ins Cockpit ✈︎</button></div>`;
+    document.body.appendChild(o); }
+  const MOODS_DE={Morgen:'Morgen',Tag:'Tag',Abend:'Abend',Nacht:'Nacht',Sturm:'Sturm',Nebel:'Nebel',Schnee:'Schnee'};
+  // Tagesabschluss als Landung: sanftes Aufsetzen und kurze Bilanz
+  function landing(plan){ if(!on()){ if(plan) showPlanDay(_pdK(1)); return; }
+    let h=0, n=0, stk=0; try{ h=Math.round((S.dayBlocks||[]).filter(b=>b.type!=='org').reduce((a,b)=>a+(b.hours||0),0)*10)/10; }catch(e){} try{ n=dashData().items.filter(x=>x.status==='LANDED').length; }catch(e){} try{ stk=calcStreak(); }catch(e){}
+    const o=document.createElement('div'); o.className='modal-overlay'; o.id='fx-land-modal'; o.onclick=e=>{ if(e.target===o) o.remove(); };
+    o.innerHTML=`<div class="modal-box fx-land"><svg viewBox="0 0 320 96" class="fx-lsvg" aria-hidden="true"><line x1="0" y1="80" x2="320" y2="80" stroke="rgba(255,255,255,.35)" stroke-width="2"/>${[30,70,110,150,190,230,270].map(x=>`<line x1="${x}" y1="86" x2="${x+18}" y2="86" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`).join('')}
+      <g id="fx-lp"><path fill="#fff" d="M45-15C41-21 33-23 25-23H-23L-34-42H-43L-38-20C-40-18-38-16-34-15-26-11-14-9-4-9H28C38-9 45-11 45-15z" transform="scale(.5)"/></g></svg>
+      <div class="fx-lt">Gelandet</div><div class="fx-lsub">Guter Flug heute, Captain.</div>
+      <div class="fx-lstats"><div><b>${h}h</b><span>gelernt</span></div><div><b>${n}</b><span>gelandet</span></div><div><b>${stk}</b><span>Tage Streak</span></div></div>
+      <button class="primary fx-bgo" onclick="this.closest('.modal-overlay').remove()${plan?';showPlanDay(_pdK(1))':''}">${plan?'Morgen planen':'Schliessen'}</button></div>`;
+    document.body.appendChild(o); whoosh(); buzz(18);
+    const p=o.querySelector('#fx-lp'); if(p&&!calm()) p.animate([{transform:'translate(10px,18px) rotate(8deg)'},{transform:'translate(150px,70px) rotate(2deg)',offset:.72,easing:'ease-out'},{transform:'translate(158px,71px) rotate(0deg)',offset:.8},{transform:'translate(250px,71px) rotate(0deg)'}],{duration:2600,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
+    else if(p) p.setAttribute('transform','translate(250 71)'); }
   // Stage-Liste wird ohne ganzen Render neu gebaut (Filter, Suche): Filterknöpfe, Markierung und Glasflächen nachziehen
   function listAfter(){ const f=S.stageFilter||'all';
     document.querySelectorAll('#content button[onclick^="S.stageFilter="]').forEach(b=>{ const on1=(b.getAttribute('onclick')||'').startsWith("S.stageFilter='"+f+"'");
@@ -11112,7 +11219,8 @@ void main(){
       ${sw('fx-sharp','Hintergrund scharf','Glas ohne Unschärfe – der Himmel bleibt klar sichtbar, nur abgedunkelt',sharp,'FX.setSharp')}
       ${sw('fx-classic','Klassische Ansicht','ohne Himmel und Glas',off,'FX.setClassic')}
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
-      ${sw('fx-snd','Klicksound','kurzer mechanischer Klick bei Haupt-Knöpfen',snd,'FX.setSnd')}
+      ${sw('fx-snd','Töne','Klick bei Haupt-Knöpfen, Gong beim Blockstart, Rauschen bei der Landung',snd,'FX.setSnd')}
+      ${sw('fx-brief','Morgen-Briefing','kurzer Überblick beim ersten Öffnen am Vormittag',brief,'FX.setBrief')}
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
       <div style="font-size:11px;color:var(--text3);margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">ℹ️ <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#c3c9dc">Weather data by Open-Meteo.com</a></div></div>`;
     o.addEventListener('click',e=>{ if(e.target===o) close(); });
@@ -11135,11 +11243,13 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
   FX.wrapFlip('_pdRenderModal');
+  if(typeof saveDayEnd==='function'){ const sd=saveDayEnd; saveDayEnd=function(plan){ const x=sd.call(this,false); try{ FX.landing(!!plan); }catch(e){ if(plan) showPlanDay(_pdK(1)); } return x; }; }
+  setTimeout(()=>{ try{ if(!document.querySelector('.modal-overlay')) FX.briefing(); }catch(e){} },2200);
   if(typeof buildStageList==='function'){ const bs=buildStageList; buildStageList=function(){ const x=bs.apply(this,arguments); try{ FX.listAfter(); }catch(e){} return x; }; }
   const u0=updP; updP=function(){ const x=u0.apply(this,arguments); try{ FX.pomo(); }catch(e){} return x; };
   setTimeout(()=>{ try{ FX.after(); }catch(e){} },0); })();
