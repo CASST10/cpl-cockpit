@@ -973,11 +973,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v501</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v502</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v501</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v502</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2814,7 +2814,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=501;
+const APP_VERSION=502;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10609,9 +10609,14 @@ void main(){
     await animEnd(b.animate([{transform:'rotateX(90deg)',filter:'brightness(1.8)'},{transform:'none'}],{duration:ms,easing:'ease-out'}),ms);
     lo.firstChild.textContent=n; b.remove(); }
   async function flip(c,to,delay,set,ms){ const id=++c.id; await (c.job||Promise.resolve()).catch(()=>{}); if(c.id!==id||c.v===to) return;
-    c.job=(async()=>{ if(!calm()&&on()){ await new Promise(r=>setTimeout(r,delay)); for(let k=0;k<4&&c.id===id;k++) await turn(c,set[Math.random()*set.length|0],ms); }
-      if(c.id===id) await turn(c,to,ms*1.5); })().catch(()=>{ const [up,lo]=c.e.children; c.v=to; up.firstChild.textContent=lo.firstChild.textContent=to; [...c.e.children].slice(2).forEach(x=>x.remove()); }); }
-  const LETTERS='ABCDEGILMNORST', DIGITS='0123456789';
+    // Wie eine echte Fallblatt-Trommel: die Blätter laufen der Reihe nach vom aktuellen Zeichen bis zum Ziel (nur vorwärts, mit Umlauf).
+    // Bei vielen Schritten wird jedes Blatt schneller, damit eine Zeile nicht ewig dauert; das letzte Blatt fällt etwas ruhiger.
+    c.job=(async()=>{ if(!calm()&&on()){ await new Promise(r=>setTimeout(r,delay));
+        const drum=set, i0=Math.max(0,drum.indexOf(c.v)), i1=drum.indexOf(to);
+        if(i1>=0){ const n=(i1-i0+drum.length)%drum.length; const step=Math.max(ms*.38,Math.min(ms,ms*7/Math.max(1,n)));
+          for(let k=1;k<n&&c.id===id;k++) await turn(c,drum[(i0+k)%drum.length],step); } }
+      if(c.id===id) await turn(c,to,ms*1.3); })().catch(()=>{ const [up,lo]=c.e.children; c.v=to; up.firstChild.textContent=lo.firstChild.textContent=to; [...c.e.children].slice(2).forEach(x=>x.remove()); }); }
+  const LETTERS=' ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIGITS=' 0123456789';   // Trommel-Reihenfolge (Leerblatt zuerst)
   // weiches Überblenden von Text (alt 120 ms raus, neu 220 ms rein, 6 px Versatz)
   function fade(el,txt){ if(!el||el._want===txt) return; el._want=txt; if(calm()||!el.isConnected||!el.animate){ el.textContent=txt; return; }
     const tok=el._tok=(el._tok||0)+1, o=+getComputedStyle(el).opacity;
