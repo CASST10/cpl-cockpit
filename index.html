@@ -987,7 +987,14 @@ html.fx-fids #sky-board .sky-row[data-prio] .name::before{display:none}
 html.fx-fids #sky-board .sky-row[data-prio="important"] .fx-fd .sky-flap:first-child{box-shadow:inset 3px 0 0 #ff6b6b}
 html.fx-fids #sky-board .sky-row[data-prio="minor"] .fx-fd .sky-flap:first-child{box-shadow:inset 3px 0 0 #67e8f9}
 @media(max-width:640px){html.fx-fids .fx-fn,html.fx-fids .fx-fg,html.fx-fids .fx-fidshead span{display:none!important}html.fx-fids #sky-board .sky-flaps-small{--w:9.5px;--c:19px;--f:11px}html.fx-fids #sky-board .sky-row{gap:8px;padding:5px 4px}html.fx-fids .fx-fcols{grid-template-columns:auto minmax(0,1fr)}}
-.fx-seg2{grid-template-columns:1fr 1fr!important}
+.fx-seg2{grid-template-columns:repeat(3,1fr)!important}
+/* Tafel in Glas: Glasfläche wie die übrigen Karten, Klappen aus dunklem Rauchglas mit Lichtkante */
+html.fx-fidsglass #sky-board{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05)),rgba(22,32,72,.46)!important;-webkit-backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important;backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important;border-radius:22px!important;box-shadow:0 18px 40px rgba(4,10,40,.32),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.22)!important}
+html.fx-fidsglass #sky-board .sky-flap .flap-up{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html.fx-fidsglass #sky-board .sky-flap .flap-lo{background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
+html.fx-fidsglass #sky-board .sky-flap{text-shadow:0 1px 2px rgba(0,0,0,.5)}
+html.fx-fidsglass .fx-fidshead{border-bottom-color:rgba(255,255,255,.14);color:#d0d5e4}
+html.fx-fidsglass #sky-board .sky-row[aria-pressed="true"]{background:rgba(255,255,255,.1)}
 .fx-subopt{margin:-4px 0 12px 22px;padding-left:12px;border-left:2px solid rgba(255,255,255,.15)}
 .fx-subopt[hidden]{display:none}
 /* Einstellungen */
@@ -1004,11 +1011,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v506</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v507</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v506</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v507</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2845,7 +2852,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=506;
+const APP_VERSION=507;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10408,7 +10415,7 @@ const FX=(()=>{
   let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1', sndFlap=ls('cpl_fx_snd_flap','1')==='1';
   const calm=()=>!anim;
   const on=()=>root.classList.contains('fx-on');
-  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-sharp',!off&&sharp); root.classList.toggle('fx-fids',!off&&boardMode==='tafel'); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
+  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-sharp',!off&&sharp); root.classList.toggle('fx-fids',!off&&boardMode!=='glas'); root.classList.toggle('fx-fidsglass',!off&&boardMode==='tafelglas'); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
   function buzz(p){ if(!vib||!on()) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
   let ac=null;
   function click(){ if(!snd) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const t=ac.currentTime;
@@ -10420,7 +10427,7 @@ const FX=(()=>{
 
   // ── Himmel (Vorlage: Wolkenmeer-Shader, Stimmungen) ──
   // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
-  let lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=ls('cpl_board','glas')==='tafel'?'tafel':'glas';
+  let lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
   const lensOK=true;
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas>'; document.body.prepend(U);
   document.body.insertAdjacentHTML('beforeend','<svg id="sky-egg" viewBox="-40 -40 80 80" aria-hidden="true"><path transform="rotate(84)" fill="#10122a" d="M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z"/></svg>');
@@ -10712,7 +10719,7 @@ void main(){
     D.big.forEach(blank); D.rows.forEach(r=>{ r.c.forEach(blank); r.st=null; }); D.first=true; }
   // Tafel-Modus (Abflughalle): Zeit · Flug · Ziel · Gate · Status, alles als Fallblatt
   const FIDS=' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.:-#·';
-  const fids=()=>boardMode==='tafel';
+  const fids=()=>boardMode!=='glas';
   function fidsRow(x,i){ const up=t=>String(t||'').toUpperCase().replace(/[^A-ZÄÖÜ0-9.:#\- ]/g,' ').replace(/\s+/g,' ').trim();
     const n3=v=>String(Math.abs(v|0)%1000).padStart(3,'0');
     const code=x.rep?'REP'+n3(x.st.id):x.st?'CPL'+n3(x.st.id):'ORG'+n3((x.t&&x.t.id)||i);
@@ -11010,6 +11017,14 @@ void main(){
     el.textContent=p.f(from); requestAnimationFrame(step); }
   const prevV=new Map(), prevW=new Map(); let prevTab=null;
   const TABIDX=['dash','today','stages','pomo','training','theory','stats','calendar','weeks'];
+  // Pfeiltasten ← → wechseln die Tabs (nicht beim Tippen, nicht in offenen Fenstern oder der Fokus-Ansicht)
+  addEventListener('keydown',e=>{ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented) return;
+    const t=e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if(document.querySelector('.modal-overlay')||(typeof focusOpen==='function'&&focusOpen())||document.querySelector('.todo-panel.open,#todo-panel.open')) return;
+    if(t&&t.closest&&!t.closest('#tabs')&&t.closest('.sky-stk,[role="slider"]')) return;
+    const vis=[...document.querySelectorAll('#tabs .tab')].map(b=>((b.getAttribute('onclick')||'').match(/S\.tab='(\w+)'/)||[])[1]).filter(Boolean), L=vis.length?vis:TABIDX;
+    const i=L.indexOf(S.tab); if(i<0) return; const j=i+(e.key==='ArrowRight'?1:-1); if(j<0||j>=L.length) return;
+    e.preventDefault(); S.tab=L[j]; render(); document.querySelector('#tabs .tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'}); });
   function track(tab){
     const same=tab===prevTab, live=same&&tab!=='training';
     document.querySelectorAll('#content .card-value').forEach((el,i)=>{ const k=tab+i, p=parseNum(el.textContent); if(!p){ prevV.delete(k); return; }
@@ -11419,8 +11434,8 @@ void main(){
       <div class="fx-opt fx-seg" id="fx-mood">${MOODS.map(v=>`<button data-v="${v}" class="${skyMode===v?'on':''}" aria-pressed="${skyMode===v}" onclick="FX.setSkyMode('${v}')">${v==='auto'?'Auto':v}</button>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Automatisch: Tageszeit nach Sonnenauf- und -untergang und aktuelles Wetter ${geo&&geo.lat!=null?'an deinem Standort (auf ~1 km gerundet, nur auf diesem Gerät gespeichert)':'in Bern'}. Jetzt: ${MOOD_LBL[mood]||mood}.${geo&&geo.lat!=null?' <button style="font-size:11px;padding:1px 8px" onclick="FX.forgetGeo()">Standort vergessen</button>':''}</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Abflugtafel</div>
-      <div class="fx-opt fx-seg fx-seg2" id="fx-boardsel">${[['glas','Glas'],['tafel','Tafel wie im Terminal']].map(([v,l])=>`<button data-v="${v}" class="${boardMode===v?'on':''}" aria-pressed="${boardMode===v}" onclick="FX.setBoard('${v}')">${l}</button>`).join('')}</div>
-      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Tafel: Zeit, Flug, Ziel, Gate und Status als Fallblatt-Anzeige, wie in einer Abflughalle.</div>
+      <div class="fx-opt fx-seg fx-seg2" id="fx-boardsel">${[['glas','Glas'],['tafel','Tafel'],['tafelglas','Tafel in Glas']].map(([v,l])=>`<button data-v="${v}" class="${boardMode===v?'on':''}" aria-pressed="${boardMode===v}" onclick="FX.setBoard('${v}')">${l}</button>`).join('')}</div>
+      <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Tafel: Zeit, Flug, Ziel, Gate und Status als Fallblatt-Anzeige wie in einer Abflughalle – matt-schwarz oder in Glas.</div>
       ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
       ${sw('fx-lg','Liquid Glass','Lichtbruch an den Glasrändern, spiegelnde Kanten, Knöpfe geben beim Drücken nach',lg,'FX.setLG')}
       ${sw('fx-sharp','Hintergrund scharf','Glas ohne Unschärfe – der Himmel bleibt klar sichtbar, nur abgedunkelt',sharp,'FX.setSharp')}
@@ -11442,7 +11457,7 @@ void main(){
   function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
   function toggleAnim(){ setAnim(!anim); }
-  function setBoard(v){ boardMode=v==='tafel'?'tafel':'glas'; ss('cpl_board',boardMode); selOpt('fx-boardsel',boardMode); applyMode(); if(D){ D.el.remove(); D=null; } try{ if(S.tab==='dash') render(); }catch(e){} }
+  function setBoard(v){ boardMode=['tafel','tafelglas'].includes(v)?v:'glas'; ss('cpl_board',boardMode); selOpt('fx-boardsel',boardMode); applyMode(); if(D){ D.el.remove(); D=null; } try{ if(S.tab==='dash') render(); }catch(e){} }
   function setSharp(v){ sharp=!!v; ss('cpl_sharp',sharp?'1':'0'); $('fx-sharp')?.setAttribute('aria-checked',sharp); applyMode(); }
   function setLG(v){ lg=!!v; ss('cpl_lg',lg?'1':'0'); $('fx-lg')?.setAttribute('aria-checked',lg); applyMode(); lensAll(); }
   function setClassic(v){ off=!!v; ss('cpl_sky_off',off?'1':'0'); $('fx-classic')?.setAttribute('aria-checked',off); applyMode(); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
