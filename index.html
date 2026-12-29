@@ -422,6 +422,7 @@
   .pd-tm{width:42px;flex-shrink:0;display:flex;flex-direction:column;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
   .pd-tm span{color:var(--text3);font-size:11px}
   .pd-ico{width:18px;text-align:center;font-size:13px;flex-shrink:0}
+  .pd-chip.pd-termin{color:#ffd77a;border-color:rgba(255,200,61,.45)}
   .pd-run{background:rgba(59,130,246,.08);border-radius:8px}
   .pd-fix .pd-tm b{color:#fbbf24}
   .pd-seg{font-size:11.5px;color:var(--text2);margin-top:4px;padding:3px 7px;border-left:2px solid var(--green-dim);background:rgba(34,197,94,.05);border-radius:0 6px 6px 0}
@@ -1017,11 +1018,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v512</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v513</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v512</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v513</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2858,7 +2859,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=512;
+const APP_VERSION=513;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8863,7 +8864,7 @@ function pdPlan(k){
   if(isToday) cur=Math.max(cur,now);
   const fixed=open.filter(t=>_hm2m(t.at)!=null).map(t=>({t,s:_hm2m(t.at),e:_hm2m(t.at)+Math.max(_pdDur(t),5),fixed:1}));
   // v458: heute ein fixer Eintrag, dessen Ende schon vorbei ist, aber noch nicht abgehakt → dauert noch an (bis jetzt + 5 min)
-  if(isToday) fixed.forEach(f=>{ if(f.e<=now){ f.e=now+5; f.over=1; } });
+  if(isToday) fixed.forEach(f=>{ if(f.e<=now&&f.t.kind!=='termin'){ f.e=now+5; f.over=1; } });   // Termine enden zu ihrer Zeit, sie wachsen nicht mit
   if(wdIsWork(k)){ const wt=wdTimes(k), a=_hm2m(wt.from), z=_hm2m(wt.to); if(a!=null&&z!=null&&z>a&&!(isToday&&z<=now)) fixed.push({t:{id:0,text:'⚙️ Arbeit',pseudo:1,at:wt.from,min:z-a},s:a,e:z,fixed:1,work:1}); }
   fixed.sort((a,b)=>a.s-b.s);
   const brkQ=open.filter(t=>t.brk&&t.kind!=='pomo'&&_hm2m(t.at)==null);
@@ -8912,6 +8913,12 @@ function pdToggleOrga(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) retu
 function pdToggleBrk(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.brk=!t.brk; if(t.brk) delete t.at; _pdTouch(t); saveState(); _pdRefresh(); }
 function pdSetAt(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; if(_hm2m(v)!=null){ t.at=v; delete t.brk; } else delete t.at; _pdTouch(t); saveState(); _pdRefresh(); }
 function pdSetN(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.n=Math.max(1,Math.min(8,+v||1)); _pdTouch(t); saveState(); _pdRefresh(); }
+// Termin: feste Uhrzeit und Dauer; der Zeitplan plant drumherum (Lernblöcke werden unterbrochen)
+function pdAddTermin(k){ const ti=document.getElementById('pd-tt'), at=document.getElementById('pd-tat'), mi=document.getElementById('pd-tmin');
+  const txt=(ti&&ti.value||'').trim(); if(!txt){ if(ti) ti.focus(); return; }
+  if(!at||_hm2m(at.value)==null){ try{ _toast('Bitte eine Uhrzeit für den Termin wählen'); }catch(e){} if(at){ at.focus(); try{ at.showPicker&&at.showPicker(); }catch(e){} } return; }
+  pdAdd(k,txt,+(mi&&mi.value)||60,null,{kind:'termin',at:at.value}); _pdRenderModal();
+  const n=document.getElementById('pd-tt'); if(n) n.focus(); }
 function pdAddPomo(k,stageId,n){
   const s=ALL99.find(x=>x.id===+stageId); const txt=s?`Lernblock #${s.id} ${s.t}`:'Lernblock';
   const id=pdAdd(k,txt,0,stageId,{kind:'pomo',n:+n||2}); return id;
@@ -8956,12 +8963,12 @@ function _pdTimeline(k,opt){
     if(o.work) return `<div class="pd-trow pd-fix pd-work"><div class="pd-tm"><b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span></div><div class="pd-ico">⚙️</div><div class="pd-txt"><b>Arbeit</b><div class="pd-meta"><span class="pd-chip">⏱ ${_pdMin(o.e-o.s)}</span>${o.clash?'<span class="pd-chip pd-late">⚠ überschneidet sich</span>':''}</div></div></div>`;
     const t=o.t, isP=t.kind==='pomo';
     const tm=o.nodur?`<b>${_m2hm(o.s)}</b>`:`<b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span>`;
-    const ic=o.run?'▶️':isP?'📚':o.fixed?'📌':t.brk?'☕':'•';
+    const ic=o.run?'▶️':isP?'📚':t.kind==='termin'?'📅':o.fixed?'📌':t.brk?'☕':'•';
     // Dauer direkt in der Zeile änderbar (Auswahl im Chip-Look); im Bearbeiten-Modus steht die Auswahl weiterhin bei den Aktionen
     const durSel=!opt.edit&&!o.run?(isP?`<select class="pd-chip pd-chipsel" title="Anzahl Pomodoros" onclick="event.stopPropagation()" onchange="pdSetN(${t.id},this.value)">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${(+t.n||1)===n?' selected':''}>🍅 ${n}× ${L.w}′</option>`).join('')}</select>`
       :`<select class="pd-chip pd-chipsel" title="Dauer ändern" onclick="event.stopPropagation()" onchange="pdSetMin(${t.id},this.value)">${['',5,10,15,20,30,45,60,90,120,180].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?'⏱ '+_pdMin(m):'⏱ Dauer'}</option>`).join('')}</select>`):'';
     const chips=[_pdPrio(t,opt.edit), _pdStageChip(t), durSel||(isP?`<span class="pd-chip">🍅 ${o.run?(P.total||t.n):t.n||1}× ${L.w}′</span>`:''), !durSel&&!isP&&t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'',
-      o.fixed?`<span class="pd-chip">📌 fix ${t.at}</span>`:'', o.over?`<span class="pd-chip pd-late" title="Noch nicht abgehakt – verlängert sich, alles Folgende rutscht nach">⏳ dauert länger</span>`:'', pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Darf während der Arbeitszeit liegen">${isP?'⚙️ während Arbeit':'🗂 Orga'}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
+      o.fixed?(t.kind==='termin'?`<span class="pd-chip pd-termin">📅 Termin ${t.at}</span>`:`<span class="pd-chip">📌 fix ${t.at}</span>`):'', o.over?`<span class="pd-chip pd-late" title="Noch nicht abgehakt – verlängert sich, alles Folgende rutscht nach">⏳ dauert länger</span>`:'', pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Darf während der Arbeitszeit liegen">${isP?'⚙️ während Arbeit':'🗂 Orga'}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
       o.run?`<span class="pd-chip" style="color:#60A5FA;border-color:#1A3A80">läuft</span>`:'', t.day&&t.day<_pdK(0)?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
     let acts='';
     if(opt.edit){
@@ -9186,6 +9193,13 @@ function _pdRenderModal(){
       <select id="pd-pn" class="pd-sel">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} 🍅 (${_pdMin(n*_pdPomoLen().w+(n-1)*_pdPomoLen().b)})</option>`).join('')}</select>
       <input type="time" id="pd-pat" class="pd-time" title="Feste Startzeit (leer = flexibel)">
       <button onclick="pdAddPomo('${k}',document.getElementById('pd-pst').value,document.getElementById('pd-pn').value);const a=document.getElementById('pd-pat').value;if(a){const t=pdTasksOn('${k}').filter(x=>x.kind==='pomo').sort((x,y)=>y.id-x.id)[0];if(t)pdSetAt(t.id,a);}_pdRenderModal()">＋ Lernblock</button>
+    </div>
+    <div class="pd-addrow" style="flex-wrap:wrap;align-items:center">
+      <span style="font-size:12px;color:var(--text2)">📅 Termin:</span>
+      <input id="pd-tt" autocomplete="off" style="flex:1;min-width:140px" placeholder="z. B. Arzt, Prüfung, Training" onkeydown="if(event.key==='Enter'){event.preventDefault();pdAddTermin('${k}')}">
+      <input type="time" id="pd-tat" class="pd-time" title="Beginn (nötig)">
+      <select id="pd-tmin" class="pd-sel" title="Dauer">${[15,30,45,60,90,120,180,240,480].map(m=>`<option value="${m}"${m===60?' selected':''}>${_pdMin(m)}</option>`).join('')}</select>
+      <button onclick="pdAddTermin('${k}')">＋ Termin</button>
     </div>
     <div class="pd-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🕒 Zeitplan ${_pdLabel(k)}</span><span style="color:var(--text3);text-transform:none;letter-spacing:0;font-weight:400">Beginn <input type="time" class="pd-time" value="${pdDayStart(k)}" onchange="pdSetDayStart('${k}',this.value)"> ${sumMin?` · ≈ ${_pdMin(sumMin)}`:''}</span></div>
 
