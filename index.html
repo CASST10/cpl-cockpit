@@ -988,6 +988,8 @@ html.fx-fids #sky-board .sky-row[data-prio="important"] .fx-fd .sky-flap:first-c
 html.fx-fids #sky-board .sky-row[data-prio="minor"] .fx-fd .sky-flap:first-child{box-shadow:inset 3px 0 0 #67e8f9}
 @media(max-width:640px){html.fx-fids .fx-fn,html.fx-fids .fx-fg,html.fx-fids .fx-fidshead span{display:none!important}html.fx-fids #sky-board .sky-flaps-small{--w:9.5px;--c:19px;--f:11px}html.fx-fids #sky-board .sky-row{gap:8px;padding:5px 4px}html.fx-fids .fx-fcols{grid-template-columns:auto minmax(0,1fr)}}
 .fx-seg2{grid-template-columns:1fr 1fr!important}
+.fx-subopt{margin:-4px 0 12px 22px;padding-left:12px;border-left:2px solid rgba(255,255,255,.15)}
+.fx-subopt[hidden]{display:none}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -1002,11 +1004,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v505</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v506</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v505</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v506</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2843,7 +2845,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=505;
+const APP_VERSION=506;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10403,7 +10405,7 @@ const FX=(()=>{
   const root=document.documentElement, $=i=>document.getElementById(i);
   // „Animationen: an/aus“ – Standard an, unabhängig von prefers-reduced-motion (ausdrücklicher Wunsch). Nur diese Einstellung entscheidet.
   let skyMode=ls('cpl_sky_mode','auto'), anim=ls('cpl_anim','1')!=='0', off=ls('cpl_sky_off','0')==='1', skyCalm=false;
-  let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1';
+  let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1', sndFlap=ls('cpl_fx_snd_flap','1')==='1';
   const calm=()=>!anim;
   const on=()=>root.classList.contains('fx-on');
   function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-sharp',!off&&sharp); root.classList.toggle('fx-fids',!off&&boardMode==='tafel'); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
@@ -10531,12 +10533,11 @@ void main(){
   let frameMs=1000/30;
   // Tabwechsel: die Wolken ziehen mit der Seite mit (nahe Schichten weiter als ferne = Tiefe). Sonne, Mond und Sterne bleiben stehen.
   let panCur=0, pan=null, slideUntil=0;
-  // Spart Grafikleistung: während des Gleitens wird der Himmel nicht neu gerechnet. Das fertige Bild zieht als Ganzes leicht mit und setzt sich danach sanft zurück.
-  function skyPan(dir,dur){ if(!moving()) return; const D=dur||740;
-    cv.animate([{transform:'none'},{transform:`scale(1.035) translateX(${-dir*1.6}%)`,offset:D/(D+1100),easing:'cubic-bezier(.3,0,.2,1)'},{transform:'none'}],{duration:D+1100,easing:'cubic-bezier(.4,.1,.15,1)'}); }
+  // Tabwechsel: die Wolken ziehen mit der Seite mit (nahe Schichten weiter als ferne = Tiefe). Weil das Glas beim Gleiten nicht
+  // weichzeichnet, bleibt dafür genug Grafikleistung.
+  function skyPan(dir,dur){ if(!moving()) return; const now=performance.now(); pan={a:panCur,b:panCur+2.4*dir,t0:now+16,dur:(dur||740)+120}; kick(); }
   function panStep(t){ if(!pan) return; const k=Math.max(0,Math.min(1,(t-pan.t0)/pan.dur)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; panCur=pan.a+(pan.b-pan.a)*e; if(k>=1) pan=null; }
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
-    if(t<slideUntil) return;   // Tabwechsel läuft: Himmel steht (Bild gleitet per CSS)
     const want=boost>.6||flare>.3||pan?0:winIdle?1000/20:root.classList.contains('sky-focus')?frameMs:1000/24; panStep(t); if(t-last<want-4) return;
     const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
     for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2); stormStep(d);
@@ -11307,7 +11308,7 @@ void main(){
   // hinterher, fällt der Tak weg – so endet der Klang zusammen mit dem letzten Blatt.
   // Grosse Klappen (Hauptanzeige) klingen grösser: tiefer, voller, etwas lauter, mehr Halle.
   let flapNext=0;
-  function clack(big){ if(!snd||document.hidden) return; const a=audio(); if(!a) return; if(!flapBufs) flapBufs=[1,2,3,4,5,6].map(k=>flapBuf(a,k));
+  function clack(big){ if(!snd||!sndFlap||document.hidden) return; const a=audio(); if(!a) return; if(!flapBufs) flapBufs=[1,2,3,4,5,6].map(k=>flapBuf(a,k));
     const now=a.currentTime, at=Math.max(now+.003,flapNext); if(at-now>.12) return; flapNext=at+(big?.03:.022)+Math.random()*.012;
     const src=a.createBufferSource(), g=a.createGain(); src.buffer=flapBufs[(Math.random()*6)|0]; src.playbackRate.value=(big?.66:.97)+Math.random()*.06;
     g.gain.value=(big?.08:.075)+Math.random()*.03; src.connect(g); g.connect(a.destination);
@@ -11426,6 +11427,7 @@ void main(){
       ${sw('fx-classic','Klassische Ansicht','ohne Himmel und Glas',off,'FX.setClassic')}
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
       ${sw('fx-snd','Töne','Fallblatt-Anzeige, Bahnhofsgong beim Blockstart, Triebwerk bei Start und Landung, Ping beim Abhaken – keine Klicktöne',snd,'FX.setSnd')}
+      <div class="fx-subopt" id="fx-subflap"${snd?'':' hidden'}>${sw('fx-snd-flap','Tafel','Klackern der Fallblatt-Anzeige (Abflugtafel und grosse Anzeige)',sndFlap,'FX.setSndFlap')}</div>
       ${sw('fx-brief','Morgen-Briefing','kurzer Überblick beim ersten Öffnen am Vormittag',brief,'FX.setBrief')}
       <button class="fx-showbrief" onclick="FX.showBrief()">☀️ Briefing jetzt zeigen</button>
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
@@ -11445,14 +11447,15 @@ void main(){
   function setLG(v){ lg=!!v; ss('cpl_lg',lg?'1':'0'); $('fx-lg')?.setAttribute('aria-checked',lg); applyMode(); lensAll(); }
   function setClassic(v){ off=!!v; ss('cpl_sky_off',off?'1':'0'); $('fx-classic')?.setAttribute('aria-checked',off); applyMode(); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
   function setVib(v){ vib=!!v; ss('cpl_fx_vib',vib?'1':'0'); $('fx-o-vib')?.setAttribute('aria-checked',vib); if(vib) buzz(15); }
-  function setSnd(v){ snd=!!v; ss('cpl_fx_snd',snd?'1':'0'); $('fx-snd')?.setAttribute('aria-checked',snd); if(snd) click(); }
+  function setSndFlap(v){ sndFlap=!!v; ss('cpl_fx_snd_flap',sndFlap?'1':'0'); $('fx-snd-flap')?.setAttribute('aria-checked',sndFlap); }
+  function setSnd(v){ snd=!!v; ss('cpl_fx_snd',snd?'1':'0'); $('fx-snd')?.setAttribute('aria-checked',snd); { const so=$('fx-subflap'); if(so) so.hidden=!snd; } if(snd) click(); }
   addEventListener('resize',()=>{ clearTimeout(FX._rt); FX._rt=setTimeout(after,120); });
   applyMode(); size(); setSky(pickMood(),true);
   try{ document.fonts&&document.fonts.ready.then(()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); }); }catch(e){}
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); if(!same&&lastTab!==null&&S.tab==='dash') FX.replayBoard(); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
