@@ -618,11 +618,23 @@ html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-car
  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,var(--g-rim,.16)),inset 0 1px 0 rgba(255,255,255,var(--g-hi,.14))}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
- background:radial-gradient(420px circle at var(--x) var(--y),rgba(255,255,255,.42),rgba(255,255,255,.12) 45%,rgba(255,255,255,.07) 75%);
+ background:radial-gradient(calc(300px + 160px * var(--gp,0)) circle at var(--x) var(--y),rgba(255,255,255,calc(.22 + .38 * var(--gp,0))),rgba(255,255,255,.12) 45%,rgba(255,255,255,.07) 75%);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--gl,0);transition:opacity .6s ease;
- background:radial-gradient(520px circle at var(--x) var(--y),rgba(255,255,255,.065),transparent 65%)}
+ background:radial-gradient(360px circle at var(--x) var(--y),rgba(255,255,255,.085),rgba(255,255,255,.025) 45%,transparent 70%)}
 html.fx-on #content,html.fx-on #pomo-widget{--text2:#e2e6f1;--text3:#dadeeb}
+/* Apple-Zeiger: Lichtfeld über Knöpfen, gleitet von Knopf zu Knopf */
+#fx-hl{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9500;opacity:0;
+ background:radial-gradient(140px circle at var(--hx,50%) var(--hy,50%),rgba(255,255,255,.2),rgba(255,255,255,.07) 55%,rgba(255,255,255,.035));
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.2);mix-blend-mode:plus-lighter;
+ transition:left .22s cubic-bezier(.2,.9,.25,1),top .22s cubic-bezier(.2,.9,.25,1),width .22s cubic-bezier(.2,.9,.25,1),height .22s cubic-bezier(.2,.9,.25,1),border-radius .22s,opacity .18s}
+@supports not (mix-blend-mode:plus-lighter){#fx-hl{mix-blend-mode:screen}}
+html.fx-on #fx-hl.on{opacity:1}
+#fx-hl.press{opacity:.55!important;transition-duration:.08s}
+html.fx-noanim #fx-hl{transition:opacity .1s}
+html.fx-on:not(.fx-noanim) .fx-hov{scale:1.03;translate:var(--tx,0) var(--ty,0);transition:scale .28s cubic-bezier(.2,.9,.25,1),translate .12s ease-out}
+html.fx-on:not(.fx-noanim) .fx-hov:active{scale:.98}
+html.fx-on:not(.fx-noanim) .fx-hout{transition:scale .3s cubic-bezier(.2,.9,.25,1),translate .3s ease-out}
 html.fx-on #content .sec,html.fx-on #content .card-label{color:#c3c9dc}
 /* übrige Tabs (Etappe 3): ruhige, fast deckende Flächen */
 /* Akzente: Karten mit farbiger Kennzahl bekommen eine leichte Tönung in dieser Farbe */
@@ -1050,11 +1062,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v517</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v518</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v517</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v518</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2891,7 +2903,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=517;
+const APP_VERSION=518;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10789,15 +10801,37 @@ void main(){
   function light(){ praf=0; if(!pv||!on()) return; const e=pv, now=new Set();
     document.querySelectorAll(glassSel).forEach(g=>{ const q=g.getBoundingClientRect(); if(q.bottom<0||q.top>innerHeight) return;
       const dx=Math.max(q.left-e.x,0,e.x-q.right), dy=Math.max(q.top-e.y,0,e.y-q.bottom); if(dx>260||dy>260) return;
-      now.add(g); g.style.setProperty('--x',(e.x-q.left)+'px'); g.style.setProperty('--y',(e.y-q.top)+'px');
+      now.add(g); g.style.setProperty('--x',(e.x-q.left)+'px'); g.style.setProperty('--y',(e.y-q.top)+'px'); g.style.setProperty('--gp',(1-Math.min(1,Math.hypot(dx,dy)/260)).toFixed(2));
       g.style.setProperty('--gl',(e.x>=q.left&&e.x<=q.right&&e.y>=q.top&&e.y<=q.bottom&&e.active)?1:0); });
-    litEls.forEach(g=>{ if(!now.has(g)){ g.style.setProperty('--gl',0); } }); litEls=now;
+    litEls.forEach(g=>{ if(!now.has(g)){ g.style.setProperty('--gl',0); g.style.setProperty('--gp',0); } }); litEls=now;
     if(e.mouse&&!calm()&&root.classList.contains('sky-focus')){ const dl=$('sky-dial'); if(dl){ dl.style.setProperty('--mx',(e.x/innerWidth-.5).toFixed(3)); dl.style.setProperty('--my',(e.y/innerHeight-.5).toFixed(3)); } } }
   const pmove=(e,active)=>{ if(calm()) return; pv={x:e.clientX,y:e.clientY,mouse:e.pointerType==='mouse',active:e.pointerType==='mouse'?true:active}; if(!praf) praf=requestAnimationFrame(light); };
   document.addEventListener('pointermove',e=>pmove(e,e.pointerType==='mouse'||e.buttons>0),{passive:true});
   document.addEventListener('pointerdown',e=>pmove(e,true),{passive:true});
   document.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') pmove(e,false); },{passive:true});
-  document.addEventListener('pointerleave',()=>{ document.querySelectorAll(glassSel).forEach(g=>g.style.setProperty('--gl',0)); });
+  document.addEventListener('pointerleave',()=>{ document.querySelectorAll(glassSel).forEach(g=>{ g.style.setProperty('--gl',0); g.style.setProperty('--gp',0); }); hlOff(); });
+  // Zeiger wie bei Apple: über Knöpfen und Tabs legt sich ein Lichtfeld in Form des Knopfs, das beim Wechsel zum nächsten Knopf hinübergleitet;
+  // der Knopf hebt sich leicht an und neigt sich minimal zum Zeiger. Nur mit Maus/Trackpad, nie bei Touch oder ausgeschalteten Animationen.
+  const HL=document.createElement('div'); HL.id='fx-hl'; HL.setAttribute('aria-hidden','true'); document.body.appendChild(HL);
+  const HSEL='button,.tab,.icon-btn,[role="button"],select,.pd-chip,.mode-btn';
+  let hlEl=null, hlRaf=0, hlE=null;
+  function hlRel(el){ if(!el) return; el.classList.remove('fx-hov'); el.style.removeProperty('--tx'); el.style.removeProperty('--ty'); el.classList.add('fx-hout'); setTimeout(()=>el.classList.remove('fx-hout'),320); }
+  function hlOff(){ hlRel(hlEl); hlEl=null; HL.classList.remove('on'); }
+  function hlStep(){ hlRaf=0; const e=hlE; if(!e||!on()) return hlOff();
+    let t=e.target&&e.target.closest?e.target.closest(HSEL):null;
+    if(t&&(t.disabled||t.matches('.sky-row,#sky-focus *:not(button)')||t.closest('.sky-row'))) t=null;
+    let r=t?t.getBoundingClientRect():null; if(r&&(r.width>380||r.height>110||r.width<10)) { t=null; r=null; }
+    if(t!==hlEl){ hlRel(hlEl); hlEl=t; if(t&&!calm()) t.classList.add('fx-hov'); }
+    if(!t){ HL.classList.remove('on'); return; }
+    const cs=getComputedStyle(t), br=cs.borderRadius&&cs.borderRadius!=='0px'?cs.borderRadius:'10px';
+    const nx=(e.x-(r.left+r.width/2))/r.width, ny=(e.y-(r.top+r.height/2))/r.height;
+    if(!calm()){ t.style.setProperty('--tx',(nx*3).toFixed(2)+'px'); t.style.setProperty('--ty',(ny*2).toFixed(2)+'px'); }
+    const pad=2; HL.style.left=(r.left-pad)+'px'; HL.style.top=(r.top-pad)+'px'; HL.style.width=(r.width+pad*2)+'px'; HL.style.height=(r.height+pad*2)+'px'; HL.style.borderRadius=br;
+    HL.style.setProperty('--hx',(e.x-r.left+pad)+'px'); HL.style.setProperty('--hy',(e.y-r.top+pad)+'px');
+    if(!HL.classList.contains('on')){ HL.style.transition='none'; void HL.offsetWidth; HL.style.transition=''; } HL.classList.add('on'); }
+  document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){ if(hlEl||HL.classList.contains('on')) hlOff(); return; } hlE={x:e.clientX,y:e.clientY,target:e.target}; if(!hlRaf) hlRaf=requestAnimationFrame(hlStep); },{passive:true});
+  addEventListener('scroll',()=>{ if(HL.classList.contains('on')) hlOff(); },{passive:true,capture:true});
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&hlEl){ HL.classList.add('press'); setTimeout(()=>HL.classList.remove('press'),160); } },{passive:true});
 
   // ── Split-Flap (Vorlage) ──
   function cell(parent){ const e=document.createElement('span'); e.className='sky-flap'; e.innerHTML='<i class="flap-up"><b></b></i><i class="flap-lo"><b></b></i>'; parent.appendChild(e); return {e,v:' ',id:0}; }
