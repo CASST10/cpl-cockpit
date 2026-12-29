@@ -973,11 +973,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v493</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v494</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v493</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v494</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2814,7 +2814,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=493;
+const APP_VERSION=494;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11228,21 +11228,20 @@ void main(){
   function audio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }catch(e){ return null; } }
   // Kleine Klangbibliothek (alles nur mit „Töne“ an, leise, ohne Dateien)
   function noiseBuf(a,sec){ const len=Math.max(1,Math.floor(a.sampleRate*sec)), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; return b; }
-  // Fallblattanzeige wie im Bahnhof: jedes Blatt ein kurzer, harter Plastik-Klick (Anschlag + Körper + leiser Rumms).
-  // Viele Klicks überlagern sich zum typischen Rattern. Drei vorberechnete Varianten, abgespielt mit leicht zufälliger Tonhöhe.
+  // Fallblattanzeige wie im Bahnhof: pro umfallendem Blatt genau ein „Tak“. Kurzer Anstoss, der zwei helle und eine tiefe
+  // Resonanz anregt (Plastikblatt + Gehäuse). Vier vorberechnete Varianten, leicht zufällige Tonhöhe und Lautstärke.
   let flapBufs=null, clackT=0, clackN=0, clackW=0;
-  function flapBuf(a,seed){ const sr=a.sampleRate, len=Math.floor(sr*.03), b=a.createBuffer(1,len,sr), d=b.getChannelData(0); let lp=0, bp1=0, bp2=0, r=seed*9301;
-    const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280*2-1; }, f0=900+seed*260, w=2*Math.sin(Math.PI*f0/sr), q=.25;
-    for(let i=0;i<len;i++){ const tt=i/sr, n=rnd();
-      const tick=n*Math.exp(-tt/.0011);                                  // harter Anschlag
-      bp1+=w*bp2; const hi=n-bp1-q*bp2; bp2+=w*hi; const body=bp2*Math.exp(-tt/.006)*.9;   // Plastikkörper (Resonanz, Chamberlin-Filter)
-      const thump=Math.sin(2*Math.PI*(150+seed*20)*tt)*Math.exp(-tt/.009)*.5;   // Rumms der Achse
-      lp+=(.55)*(tick-lp); d[i]=(tick*.55+lp*.25+body+thump)*.8; }
-    return b; }
-  function clack(){ if(!snd||document.hidden) return; const now=performance.now(); if(now-clackT<9) return; if(now-clackW>300){ clackW=now; clackN=0; } if(++clackN>40) return; clackT=now;
-    const a=audio(); if(!a) return; if(!flapBufs) flapBufs=[1,2,3].map(k=>flapBuf(a,k));
-    const t=a.currentTime+Math.random()*.006, src=a.createBufferSource(), g=a.createGain(); src.buffer=flapBufs[(Math.random()*3)|0]; src.playbackRate.value=.85+Math.random()*.35;
-    g.gain.value=.16+Math.random()*.08; src.connect(g).connect(a.destination); src.start(t); }
+  function bp(x,sr,f0,Q){ const w=2*Math.PI*f0/sr, al=Math.sin(w)/(2*Q), a0=1+al, a1=-2*Math.cos(w), a2=1-al, y=new Float32Array(x.length); let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<x.length;i++){ const o=(al*x[i]-al*x2-a1*y1-a2*y2)/a0; x2=x1; x1=x[i]; y2=y1; y1=o; y[i]=o; } return y; }
+  function flapBuf(a,seed){ const sr=a.sampleRate, n=Math.floor(sr*.06), b=a.createBuffer(1,n,sr), d=b.getChannelData(0), ex=new Float32Array(n); let r=seed*7919+13;
+    for(let i=0;i<n;i++){ r=(r*16807)%2147483647; ex[i]=((r/2147483647)*2-1)*Math.exp(-i/sr/.0006); }
+    const r1=bp(ex,sr,2300+seed*150,7), r2=bp(ex,sr,4700+seed*200,9), r3=bp(ex,sr,520+seed*30,4); let m=0;
+    for(let i=0;i<n;i++){ const t=i/sr; d[i]=ex[i]*.35+r1[i]*2.2*Math.exp(-t/.012)+r2[i]*1.4*Math.exp(-t/.007)+r3[i]*2.5*Math.exp(-t/.016); m=Math.max(m,Math.abs(d[i])); }
+    for(let i=0;i<n;i++) d[i]/=m||1; return b; }
+  function clack(){ if(!snd||document.hidden) return; const now=performance.now(); if(now-clackT<3) return; if(now-clackW>300){ clackW=now; clackN=0; } if(++clackN>90) return; clackT=now;
+    const a=audio(); if(!a) return; if(!flapBufs) flapBufs=[1,2,3,4].map(k=>flapBuf(a,k));
+    const src=a.createBufferSource(), g=a.createGain(); src.buffer=flapBufs[(Math.random()*4)|0]; src.playbackRate.value=.94+Math.random()*.12;
+    g.gain.value=.13+Math.random()*.06; src.connect(g).connect(a.destination); src.start(a.currentTime); }
   function tone(fq,dur,vol,type,f2){ if(!snd) return; const a=audio(); if(!a) return; const t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(fq,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0005,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
   function tock(){ tone(1180,.07,.035,'sine',900); }
