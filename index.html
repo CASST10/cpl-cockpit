@@ -928,6 +928,8 @@ html.fx-on :is(#fx-brief-modal,#fx-land-modal) .modal-box{background:linear-grad
 .fx-bchips em{font-style:normal;color:#fcd34d}
 .fx-bhold{width:100%;margin-top:10px;height:48px!important;border-radius:24px!important;font-size:15px;font-weight:600}
 .fx-flyplane{position:fixed;z-index:10050;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.fx-showbrief{width:100%;margin:2px 0 10px;padding:9px 12px;border-radius:14px;font-size:13px;text-align:center}
+.fx-clock{cursor:pointer}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -942,11 +944,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v488</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v489</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v488</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v489</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2783,7 +2785,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=488;
+const APP_VERSION=489;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10910,12 +10912,12 @@ void main(){
   if(tb) tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>');
   // NETZ-Lampe
   const tr=document.querySelector('.topbar-right');
-  if(tr) tr.insertAdjacentHTML('afterbegin','<span class="fx-ann"><span class="fx-lamp" id="fx-lamp-net" title="Netzwerk: verbunden">NETZ</span><span class="fx-clock" id="fx-clock" title="Lernfenster 08:30–21:00"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="11" class="t"/><circle cx="14" cy="14" r="11" class="a" id="fx-arc" stroke-dasharray="69.12" stroke-dashoffset="0"/></svg><b id="fx-time">--:--</b></span></span>');
+  if(tr) tr.insertAdjacentHTML('afterbegin','<span class="fx-ann"><span class="fx-lamp" id="fx-lamp-net" title="Netzwerk: verbunden">NETZ</span><span class="fx-clock" id="fx-clock" role="button" tabindex="0" onclick="FX.showBrief()" onkeydown="if(event.key==\'Enter\')FX.showBrief()" title="Lernfenster 08:30–21:00"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="11" class="t"/><circle cx="14" cy="14" r="11" class="a" id="fx-arc" stroke-dasharray="69.12" stroke-dashoffset="0"/></svg><b id="fx-time">--:--</b></span></span>');
   // Uhr mit Tagesbogen: wie viel vom Lernfenster 08:30–21:00 bleibt noch
   function clockTick(){ const d=new Date(), hh=d.getHours(), mm=d.getMinutes(), now=hh*60+mm, A=8*60+30, E=21*60;
     const t=$('fx-time'); if(t) t.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
     const rem=Math.max(0,Math.min(1,(E-Math.max(now,A))/(E-A))), a=$('fx-arc'); if(a) a.style.strokeDashoffset=(69.12*(1-rem)).toFixed(2);
-    const ck=$('fx-clock'); if(ck){ const r=Math.max(0,E-Math.max(now,A)); ck.title=now<A?'Lernfenster 08:30–21:00 · beginnt um 08:30':r?`Lernfenster 08:30–21:00 · noch ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} h`:'Lernfenster 08:30–21:00 · vorbei'; } }
+    const ck=$('fx-clock'); if(ck){ const r=Math.max(0,E-Math.max(now,A)); ck.title='Antippen: Briefing · '+(now<A?'Lernfenster 08:30–21:00 · beginnt um 08:30':r?`Lernfenster 08:30–21:00 · noch ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} h`:'Lernfenster 08:30–21:00 · vorbei'); } }
   clockTick(); setInterval(clockTick,15000);
   function tick(){ const n=$('fx-lamp-net'); if(n){ const offl=navigator.onLine===false; n.classList.toggle('err',offl); n.title=offl?'Netzwerk: offline – Änderungen bleiben lokal, Sync folgt später':'Netzwerk: verbunden'; }
     setSky(pickMood()); }
@@ -11257,12 +11259,14 @@ void main(){
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
       ${sw('fx-snd','Töne','Klick bei Haupt-Knöpfen, Gong beim Blockstart, Rauschen bei der Landung',snd,'FX.setSnd')}
       ${sw('fx-brief','Morgen-Briefing','kurzer Überblick beim ersten Öffnen am Vormittag',brief,'FX.setBrief')}
+      <button class="fx-showbrief" onclick="FX.showBrief()">☀️ Briefing jetzt zeigen</button>
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
       <div style="font-size:11px;color:var(--text3);margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">ℹ️ <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#c3c9dc">Weather data by Open-Meteo.com</a></div></div>`;
     o.addEventListener('click',e=>{ if(e.target===o) close(); });
     document.body.appendChild(o); setTimeout(stickyAll,20);
   }
   function close(){ $('fx-set')?.remove(); }
+  function showBrief(){ close(); $('fx-brief-modal')?.remove(); setTimeout(()=>briefing(true),calm()?0:260); }
   function selOpt(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); }); stkSet(id); }
   function setSkyMode(v){ skyMode=v; ss('cpl_sky_mode',v); if(v==='auto'){ askGeo(); fetchWx(); } setSky(pickMood()); selOpt('fx-mood',v); }
   function forgetGeo(){ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); lat=46.95; lon=7.45; wx=null; ss('cpl_sky_wx','null'); fetchWx(true); open(); }
@@ -11279,7 +11283,7 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
