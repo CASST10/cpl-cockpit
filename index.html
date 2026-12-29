@@ -682,6 +682,7 @@ html.sky-back .sky-layer{transition:transform .8s cubic-bezier(.2,.9,.25,1),opac
 html.sky-back .sky-layer.d1{transition-delay:.12s}
 html.sky-back .sky-layer.d2{transition-delay:.22s}
 html.fx-on .topbar{transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
+html.sky-focus.fx-fext #content{opacity:0!important;pointer-events:none}
 html.sky-focus .topbar{transform:translateY(-120px);opacity:0}
 html.sky-focus #pomo-widget,html.sky-focus #pomo-fab,html.sky-focus .todo-fab,html.sky-focus #mr-pill{opacity:0!important;pointer-events:none!important}
 #sky-ringbox{width:132px;height:132px;flex-shrink:0;transition:opacity .3s}
@@ -732,6 +733,10 @@ html.fx-on .fx-seg .mode-btn,html.fx-on .fx-seg .pomo-mode-btn,html.fx-on .fx-se
 .fx-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .fx-ring .trk{fill:none;stroke:rgba(255,255,255,.16)}
 .fx-ring .prg{fill:none;stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.fx-rplane{position:absolute;inset:0;pointer-events:none;transition:transform .9s linear}
+.fx-rplane i{position:absolute;left:50%;top:0;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.fx-rplane svg{width:100%;height:100%;fill:#fff;display:block}
+.fx-ring.brk .fx-rplane svg{fill:rgb(var(--sky-a))}
 .fx-ring.brk .prg{stroke:rgb(var(--sky-a))}
 html.fx-on .fx-ring #pt,html.fx-on .fx-ring #pw-clock{position:relative;margin:0;padding:0;color:#fff}
 html.fx-on .fx-ring #pt{font-size:54px;font-weight:600;letter-spacing:-.02em}
@@ -853,7 +858,7 @@ html.fx-on .sky-tools .sky-tool-link{background:none!important;border:0!importan
 /* Header als echtes Glas: Unschärfe auf einer Unterlage, damit das fixe Menü nicht abgeschnitten wird */
 html.fx-on .topbar::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(16px) brightness(.6) saturate(160%);backdrop-filter:blur(16px) brightness(.6) saturate(160%)}
 html.fx-lg .topbar[data-lens]::after{-webkit-backdrop-filter:blur(12px) brightness(.6) saturate(130%);backdrop-filter:blur(12px) brightness(.6) saturate(130%)}
-html.fx-on .topbar{box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 -.5px 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s,padding .35s cubic-bezier(.2,.9,.25,1),border-radius .35s}
+html.fx-on .topbar{box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 -.5px 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s,border-radius .35s}
 html.fx-on.fx-scrolled .topbar{border-radius:0 0 26px 26px;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 -.5px 0 rgba(255,255,255,.22)}
 /* Lichtbruch: das Glas verzieht den Himmel dahinter leicht wie eine Flüssigkeit */
 html.fx-lg [data-lens]:not(.topbar){-webkit-backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important;backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important}
@@ -867,9 +872,7 @@ html.fx-lg.fx-scope button:not(.sky-row):not(.tab):not(.fx-sw):active,html.fx-lg
 html.fx-lg .sky-btn-2,html.fx-lg .sky-fctl button,html.fx-lg .todo-fab,html.fx-lg #pomo-fab{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.25)}
 html.fx-lg .sky-stk-mark{box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.18)}
 /* Tab-Leiste schrumpft beim Runterscrollen, kommt beim Hochscrollen zurück (jeder Tab bleibt mit einem Tipp erreichbar) */
-html.fx-on .topbar .tab,html.fx-on .topbar .logo{transition:padding .35s cubic-bezier(.2,.9,.25,1),font-size .35s cubic-bezier(.2,.9,.25,1)}
-html.fx-on.fx-tbmin .topbar .tab{padding-top:8px;padding-bottom:8px;font-size:12px}
-html.fx-on.fx-tbmin .topbar .logo{padding-top:8px;padding-bottom:8px;font-size:15px}
+/* Leiste schrumpft beim Scrollen nicht mehr: die Grössenänderung verschob den ganzen Inhalt und ruckelte */
 .sky-bigrow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .sky-bigcolon{font-size:52px;font-weight:600;line-height:86px;color:#fff;padding:0 2px}
 .sky-bigcap{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d0d5e4;padding:4px 8px;border-radius:999px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);margin-bottom:6px}
@@ -1014,11 +1017,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v511</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v512</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v511</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v512</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2855,7 +2858,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=511;
+const APP_VERSION=512;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5689,6 +5692,7 @@ function buildWkBlock(w,ws){
             <button style="font-size:11px;padding:3px 8px;margin-left:auto;${isRevisit(s.id)?'background:#3a2a0a;border-color:#f59e0b;color:#f59e0b':''}" onclick="toggleRevisit(${s.id},event)" title="Stage zum nochmaligen Anschauen markieren">🔁 ${isRevisit(s.id)?'Markiert':'Nochmals'}</button>
             <button style="font-size:11px;padding:3px 8px" onclick="S.activeId=${s.id};S.tab='today';render()">☀ Heute</button>
             <button style="font-size:11px;padding:3px 8px" onclick="S.activeId=${s.id};S.tab='pomo';render()">⏱ Pomo</button>
+            ${done?doneDateHTML(s.id):''}
             ${done?'':`<button class="fx-fokbtn" data-sid="${s.id}" style="font-size:11px;padding:3px 10px" onclick="event.stopPropagation();FX.focusStage(${s.id})" title="Diesen Stage starten und in die Fokus-Ansicht wechseln">✈ Fokus</button>`}
             <button style="font-size:11px;padding:3px 8px;background:#132a26;border-color:#1f5a4f;color:#2DD4BF" onclick="showStageAQ(${s.id})" title="ATPL Q zu diesem Stage (zählt als Lernzeit)">🎯 ATPL Q</button>
             <button style="font-size:11px;padding:3px 8px;background:#14233d;border-color:#28457a;color:#93c5fd" onclick="showStageTheory(${s.id})" title="Nur die Theorie dieser Stage, nach Lernzielen gegliedert">📘 Theorie</button>
@@ -7737,15 +7741,30 @@ const _baseToggle=toggleStage;
 function toggleStage(id){
   const was=isDone(id);
   if(DONE_DEF.has(id))return;
-  if(S.checked[id]){ delete S.checked[id]; _chkMark(id,false); _setDoneDate(id,null); }
+  // Abwählen merkt sich das alte Abschlussdatum (nur auf diesem Gerät); wird der Stage wieder abgehakt, kommt es zurück
+  let prev={}; try{ prev=JSON.parse(localStorage.getItem('cpl_sdd_prev')||'{}')||{}; }catch(e){}
+  if(S.checked[id]){ const old=_dsToKey((S.stageDoneDates||{})[id]); if(old){ prev[id]={v:old,t:Date.now()}; try{ localStorage.setItem('cpl_sdd_prev',JSON.stringify(prev)); }catch(e){} }
+    delete S.checked[id]; _chkMark(id,false); _setDoneDate(id,null); }
   else{
     S.checked[id]=true; _chkMark(id,true);
     if(!S.hours[id])S.hours[id]=0;
-    if(!was) _setDoneDate(id,_keyOf(new Date()));
+    if(!was){ const pv=prev[id], back=pv&&pv.v&&Date.now()-pv.t<30*864e5;
+      _setDoneDate(id,back?pv.v:_keyOf(new Date()));
+      if(back){ delete prev[id]; try{ localStorage.setItem('cpl_sdd_prev',JSON.stringify(prev)); }catch(e){} try{ _toast('✓ Abschlussdatum '+pv.v.split('-').reverse().join('.')+' wiederhergestellt'); }catch(e){} } }
   }
   saveState(); render();
   if(!was&&isDone(id)&&!stageTests(id,'sap').length) setTimeout(()=>showTestScore(id,'sap',{fromDone:true}),150);
 }
+
+// Abschlussdatum eines fertigen Stages von Hand setzen (läuft über denselben Weg wie das Abhaken, synct also normal)
+function setStageDoneDate(id,v){ const k=_dsToKey(v); if(!k||!isDone(id)||k>_keyOf(new Date())) return; _setDoneDate(id,k); saveState(); render(); try{ _toast('✓ #'+id+' fertig am '+k.split('-').reverse().join('.')); }catch(e){} }
+// Vorschlag: letzter Tag vor dem eingetragenen Abschlussdatum, an dem für diesen Stage gelernt wurde
+function _lastStudyDayBefore(id,beforeKey){ let best=null;
+  (S.archive||[]).forEach(a=>{ const k=_dsToKey(a.date); if(!k||k>=beforeKey) return; if((a.blocks||[]).some(b=>b.stageId===id&&(b.type||'pomo')!=='rep')&&(!best||k>best)) best=k; });
+  return best; }
+function doneDateHTML(id){ const cur=_dsToKey((S.stageDoneDates||{})[id]); if(!cur) return ''; const today=_keyOf(new Date());
+  const sug=cur===today?_lastStudyDayBefore(id,today):null;
+  return `<span style="font-size:11px;color:var(--text2);display:inline-flex;align-items:center;gap:4px" onclick="event.stopPropagation()">✓ fertig am <input type="date" value="${cur}" max="${today}" style="font-size:11px;padding:2px 4px;width:auto" title="Abschlussdatum ändern" onchange="setStageDoneDate(${id},this.value)"></span>${sug?`<button style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();setStageDoneDate(${id},'${sug}')" title="Letzter Lerntag vor heute für diesen Stage">↩ ${sug.split('-').reverse().join('.')} (letzter Lerntag)</button>`:''}`; }
 
 // ── LHGA / JAVA / REP DAY BLOCKS ─────────────────────────────────
 function addLhgaBlock(){
@@ -10330,6 +10349,7 @@ function renderLhga(){
   <div id="pw-dots"></div>
   <div id="pw-btns">
     <button class="primary" id="pw-start" onclick="toggleP()">▶ Start</button>
+    <button class="fx-fokbtn" onclick="FX.focusFrom('#pw-clock',true)" title="Block starten und in die Fokus-Ansicht wechseln">✈ Fokus</button>
     <button onclick="resetP()">↺</button>
   </div>
   <div id="work-actions-w" class="pomo-action-row hidden" style="gap:4px;margin-bottom:4px">
@@ -10420,7 +10440,7 @@ const FX=(()=>{
   let snd=ls('cpl_fx_snd','0')==='1', vib=ls('cpl_fx_vib','1')==='1', sndFlap=ls('cpl_fx_snd_flap','1')==='1';
   const calm=()=>!anim;
   const on=()=>root.classList.contains('fx-on');
-  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-sharp',!off&&sharp); root.classList.toggle('fx-fids',!off&&boardMode!=='glas'); root.classList.toggle('fx-fidsglass',!off&&boardMode==='tafelglas'); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
+  function applyMode(){ root.classList.toggle('fx-on',!off); root.classList.toggle('fx-noanim',!anim); root.classList.toggle('fx-lg',!off&&lg); root.classList.toggle('fx-sharp',!off&&sharp); root.classList.toggle('fx-fids',!off&&boardMode!=='glas'); root.classList.toggle('fx-fidsglass',!off&&boardMode==='tafelglas'); root.classList.toggle('fx-lens',lensOK); const mb=$('fx-anim-btn'); if(mb) mb.textContent='🎞 Animationen: '+(anim?'an':'aus'); if(off) ['sky-focus','fx-fext','fx-syncing','fx-tabpomo'].forEach(c=>root.classList.remove(c)); kick(); }
   function buzz(p){ if(!vib||!on()) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
   let ac=null;
   function click(){ if(!snd) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const t=ac.currentTime;
@@ -10518,7 +10538,7 @@ void main(){
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
   function size(){ const w0=innerWidth, h0=innerHeight, fo=root.classList.contains('sky-focus'), q=Math.min(.95,(fo?Math.min(.85,1500/w0):Math.min(.55,950/w0))*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
-    if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); } }
+    if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); if(typeof lensAll==='function') lensAll(); } }
   function draw(t){ if(!prog) return; const u=(k,v)=>gl.uniform1f(loc[k],v);
     gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist+panCur);u('B',bank);u('K',flare);
     u('I',SK[17]);u('N',SK[18]);u('W',SK[19]);u('Q',SK[20]);u('G',SK[21]);
@@ -10585,9 +10605,17 @@ void main(){
     return [el,az]; }
   function sunPos(){ const d=new Date(), [el,az]=solar(d);
     if(el>-10){ const x=.12+.76*Math.max(0,Math.min(1,(az-60)/240)), y=.5+.36*Math.max(-.35,Math.min(1,el/65)); return [x,y]; }   // in der Dämmerung unter dem Horizont
-    // Nacht: der Mond zieht weiter auf einem ruhigen Bogen
-    const m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60, [r,st]=sunTimes(d), len=1440-(st-r), f=((m-st+1440)%1440)/len;
-    return [.12+.76*f,.5+.36*Math.sin(Math.PI*f)]; }
+    // Nacht: echter Mondstand am Standort (unter dem Horizont = hinter den Wolken verborgen)
+    const [me,ma]=lunar(d); return [.12+.76*Math.max(0,Math.min(1,(ma-60)/240)), .5+.36*Math.max(-.35,Math.min(1,me/65))]; }
+  // Mondposition (vereinfachte Mondbahn, Genauigkeit ~1°): Höhe und Azimut ab Nord
+  function lunar(d){ const rad=Math.PI/180, n=d.getTime()/864e5-10957.5, la=lat*rad;
+    const L=rad*(218.316+13.176396*n), M=rad*(134.963+13.064993*n), F=rad*(93.272+13.22935*n);
+    const l=L+rad*6.289*Math.sin(M), b=rad*5.128*Math.sin(F), e=rad*23.4397;
+    const ra=Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l)), dec=Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l));
+    const H=rad*(280.16+360.9856235*n)+lon*rad-ra;
+    const el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(H))/rad;
+    const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/rad+180+360)%360;
+    return [el,az]; }
   // Blaue Stunde: Anteil Nacht (0 … 1) zwischen −4° und −10° Sonnenhöhe
   function twilight(){ try{ const [el,az]=solar(new Date()); if(el<= -4&&el> -10) return {from:az<180?'Morgen':'Abend',t:(-el-4)/6}; }catch(e){} return null; }
   function setSky(name,instant){ if(!M[name]) name='Abend'; const ch=name!==mood; mood=name; target=flat(M[name]);
@@ -10947,10 +10975,12 @@ void main(){
   // Positionen aus dem Layout (offsetLeft/Top minus Scroll), nicht aus laufenden Transforms – stimmt auch gescrollt und nach dem Drehen.
   function pagePos(e){ let x=0,y=0; for(let n=e;n;n=n.offsetParent){ x+=n.offsetLeft; y+=n.offsetTop; } for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){ x-=a.scrollLeft; y-=a.scrollTop; } return [x+e.offsetWidth/2,y+e.offsetHeight/2]; }
   // Ausgangspunkt der Verwandlung: Ring im Dashboard, oder (aus Pomodoro/Stages) die Uhr bzw. der angetippte Knopf
-  let morphSel=null;
+  let morphSel=null, morphRect=null;
+  function grabSrc(){ const e=morphSel&&document.querySelector(morphSel); morphRect=e&&e.getClientRects().length?e.getBoundingClientRect():null; }
   function fromRing(){ const dw=$('sky-dialwrap'); const src=morphSel&&document.querySelector(morphSel);
-    if(src&&src.offsetParent){ const a=src.getBoundingClientRect(), b=dw.getBoundingClientRect(); if(!b.width||!a.width) return null;
-      return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,Math.max(a.width,a.height)/b.width)})`; }
+    const sr=src&&src.getClientRects().length?src.getBoundingClientRect():morphSel?morphRect:null;
+    if(sr){ const b=dw.getBoundingClientRect(); if(!b.width||!sr.width) return null;
+      return `translate(${sr.left+sr.width/2-(b.left+b.width/2)}px,${sr.top+sr.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,Math.max(sr.width,sr.height)/b.width)})`; }
     const rb=$('sky-ringbox'); if(!rb||!rb.offsetParent||!dw.offsetWidth) return null;
     const a=pagePos(rb), b=pagePos(dw); return `translate(${a[0]-b[0]}px,${a[1]-b[1]}px) scale(${rb.offsetWidth/dw.offsetWidth})`; }
   let moves=[];
@@ -10971,19 +11001,21 @@ void main(){
       else play($('sky-dialwrap'),[{opacity:1},{opacity:0,transform:'scale(.8)'}],{duration:500});
       if(D) [...D.rows.values()].forEach((w,i)=>{ if(w.b.isConnected) play(w.b,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,delay:340+i*65,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}); });
       setTimeout(()=>root.classList.remove('sky-closing'),760);
-      const mine=moves; setTimeout(()=>{ if(moves===mine){ root.classList.remove('sky-back'); moves.forEach(m=>m.cancel()); moves=[]; } morphSel=null; },1300);
+      const mine=moves; setTimeout(()=>{ if(moves===mine){ root.classList.remove('sky-back'); moves.forEach(m=>m.cancel()); moves=[]; } morphSel=null; morphRect=null; },1300);
     }
   }
   let fSince=0;
   // Aus Pomodoro oder Stages direkt in die Fokus-Ansicht: Block starten (falls nötig) und aus dem Knopf/der Uhr heraus aufgehen
-  function focusFrom(sel,start){ morphSel=sel||null; let st=false;
+  function focusFrom(sel,start){ morphSel=sel||null; grabSrc(); let st=false;
     if(start){ let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){} if(!act){ chime(); toggleP(); st=true; } }
     enterFocus(st); }
-  function focusStage(id){ morphSel=`.fx-fokbtn[data-sid="${id}"]`; let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
+  function focusStage(id){ morphSel=`.fx-fokbtn[data-sid="${id}"]`; grabSrc(); let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     if(!act){ window._orgTask=null; if(P.pomoMode!=='stage') setPomoMode('stage'); if(S.activeId!==id){ S.activeId=id; saveState(); } chime(); toggleP(); }
     enterFocus(!act); }
   function enterFocus(started){ if(!on()){ showPW(); return; }
-    if(S.tab!=='dash'){ /* von anderen Tabs ohne Ring: einfaches Einblenden */ }
+    // Aus Pomodoro/Stages usw.: die Seite dahinter tritt zurück (verblasst, wird kleiner), damit nur der Himmel und der Fokus-Ring bleiben
+    const ext=S.tab!=='dash'; root.classList.toggle('fx-fext',ext); const cEl=$('content');
+    if(ext&&cEl&&!calm()) cEl.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'scale(.95)',filter:'blur(8px)'}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)'});
     pd=null; lastPh=P.phase; lastRunF=P.run; lastProg=(P.block||0)+(P.workElapsed||0)+Math.max(0,workSecs()-P.secs); mode=P.phase==='break'?'park':'cruise'; parkA=-120; parkT0=0; gearGoal=mode==='park'?1:0; gearPos=gearGoal;
     if(started&&P.phase==='work') startTakeoff();
     root.classList.add('sky-focus'); size(); go=true; boost=calm()?0:8; flare=.8; kick(); fSince=performance.now();
@@ -10991,6 +11023,8 @@ void main(){
     morph(true); fLoop(); lensAll(); wake(); setTimeout(lensAll,950); setTimeout(()=>$('sky-fpause').focus({preventScroll:true}),calm()?0:500); buzz(12); }
   function closeFocus(){ if(!focusOpen()) return; go=false; boost=calm()?0:2.5; flare=1; root.classList.remove('sky-focus','sky-hold','sky-dim'); clearTimeout(dimT); skyCalm=false; setTimeout(()=>{ if(S.tab==='dash'&&!focusOpen()){ replayBoard(); try{ dash(); }catch(e){} } },700); setTimeout(size,950); kick();
     F.inert=true; const a=document.querySelector('.app'); if(a) a.inert=false;
+    if(root.classList.contains('fx-fext')){ root.classList.remove('fx-fext'); const cEl=$('content');
+      if(cEl&&!calm()) cEl.animate([{opacity:0,transform:'scale(.95)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:620,delay:120,easing:'cubic-bezier(.2,0,.2,1)',fill:'backwards'}); }
     if(S.tab==='dash') render(); morph(false); setTimeout(lensAll,1350);
     const s=$('sky-start'); if(s) s.focus({preventScroll:true}); }
   // ‹ Cockpit: nur Ansicht verlassen (Timer läuft weiter, keine Landung). Landen: Block sofort beenden (Daten zuerst), dann Landung.
@@ -11014,7 +11048,7 @@ void main(){
     let w=c.parentElement.classList.contains('fx-ring')?c.parentElement:null;
     if(!w){ w=document.createElement('div'); w.className='fx-ring'; c.before(w); w.appendChild(c);
       const R=(size-stroke)/2, C=2*Math.PI*R; w.style.width=w.style.height=size+'px'; w.dataset.c=C;
-      w.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${R}" stroke-width="${stroke}"/><circle class="prg" cx="${size/2}" cy="${size/2}" r="${R}" stroke-width="${stroke}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`); }
+      w.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${R}" stroke-width="${stroke}"/><circle class="prg" cx="${size/2}" cy="${size/2}" r="${R}" stroke-width="${stroke}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="fx-rplane" aria-hidden="true"><i style="width:${stroke*3+6}px;height:${stroke*3+6}px;margin-left:${-(stroke*3+6)/2}px;margin-top:${(stroke-(stroke*3+6))/2}px"><svg viewBox="0 0 24 24"><path d="M21.5 12c0-.8-.7-1.3-1.5-1.3h-5.2L10.2 3.5H8.4l2.3 7.2H6L4.3 8.6H3l1 3.4-1 3.4h1.3L6 13.3h4.7l-2.3 7.2h1.8l4.6-7.2H20c.8 0 1.5-.5 1.5-1.3z"/></svg></i></div>`); }
     return w; }
   let lastRun=null, lastPhase=null;
   function pomo(){
@@ -11023,7 +11057,9 @@ void main(){
     let tot=0,el=0;
     try{ if(P.phase==='break'){ tot=breakSecs(P.block); el=tot-P.secs; } else if(_flowCounting()){ tot=workSecs(); el=(P.workElapsed||0)%tot; } else { tot=workSecs(); el=tot-P.secs; } }catch(e){}
     const f=tot?Math.max(0,Math.min(1,el/tot)):0;
-    rings.forEach(w=>{ if(!w) return; const C=+w.dataset.c; w.querySelector('.prg').style.strokeDashoffset=C*(1-f); w.classList.toggle('brk',P.phase==='break'); });
+    rings.forEach(w=>{ if(!w) return; const C=+w.dataset.c; w.querySelector('.prg').style.strokeDashoffset=C*(1-f); w.classList.toggle('brk',P.phase==='break');
+      // Flugzeug fliegt auf dem Ring mit (springt bei neuem Block ohne Rückwärts-Drehung an den Start)
+      const pl=w.querySelector('.fx-rplane'); if(pl){ const prev=+(pl.dataset.f||0); pl.style.transition=f<prev-.02?'none':''; pl.style.transform=`rotate(${(f*360).toFixed(2)}deg)`; pl.dataset.f=f; } });
     try{ if(lastRun===false&&P.run) buzz(12); if(lastPhase&&P.phase!==lastPhase){ buzz([20,80,20]); flare=Math.max(flare,.6); kick(); } lastRun=!!P.run; lastPhase=P.phase; }catch(e){}
     { const pw=document.querySelector('#pomo-widget .pomo-mode'); if(pw) stickyAttach('pm-w',pw,{items:()=>[...pw.querySelectorAll('.mode-btn')],idx:()=>[...pw.querySelectorAll('.mode-btn')].findIndex(x=>x.classList.contains('active')),touch:true}); }
     fUpd();
