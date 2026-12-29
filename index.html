@@ -363,7 +363,8 @@
     .cal-day-num { font-size: 10px; }
     .tab { padding: 10px 8px; font-size: 11px; }
     .topbar-right { display: none; }
-    .logo { display: none; }
+    .logo { padding: 10px 6px 10px 0; margin-right: 4px; border-right: 0; }
+    .logo .lt, .logo span { display: none; }
     .mob-menu-btn { display: inline-flex !important; }
     .tb-menu-btn { display: none !important; }
     .tb-menu-wrap, .tb-menu { display: contents !important; }
@@ -695,6 +696,7 @@ html.fx-fids .fx-fa .sky-flap{color:#7ff0bd}
 .sky-row.st-DELAYED .sky-flap{color:#ffcf7a}
 .sky-row.st-LANDED .sky-flap{color:#7ff0bd}
 .sky-row.st-AIRBORNE .sky-flap{color:#8fd0ff}
+.sky-row.st-CONFLICT .sky-flap{color:#ff9b8f}
 .sky-row.st-HOLDING .sky-flap{color:#ffe08a}
 .sky-row.st-BOARDING .sky-flap{color:#fff}
 .sky-row.st-ONTIME .sky-flap,.sky-row[class*="st-ON"] .sky-flap{color:#cfd6ea}
@@ -792,7 +794,11 @@ html.fx-on .sync-indicator .sync-txt{font-family:ui-monospace,SFMono-Regular,Men
 html.fx-on .sync-dot.loading{animation:none}
 html.fx-on .sync-indicator.fx-err{border-color:rgba(224,69,69,.7);background:rgba(61,15,15,.75);box-shadow:0 0 10px rgba(224,69,69,.45)}
 @media (max-width:700px){html.fx-on .fx-ann{display:none}}
-/* Obere Leiste adaptiv (Stufen per tbFit) */
+/* Obere Leiste adaptiv (Stufen per tbFit) – nur die Tabs scrollen, Logo/Rand/rechte Seite bleiben stehen */
+.topbar{overflow:visible!important}
+.topbar .tabs{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
+.topbar .tabs::-webkit-scrollbar{display:none}
+.topbar .logo,.topbar .mob-menu-btn,.topbar .topbar-right{flex-shrink:0}
 html.tb-c1 .ver-badge,html.tb-c1 #fx-lamp-net{display:none!important}
 html.tb-c1 .tab{padding-left:11px!important;padding-right:11px!important}
 html.tb-c1 .logo{padding-right:12px!important;margin-right:4px!important}
@@ -802,20 +808,22 @@ html.tb-c2 .topbar-right{gap:4px!important;padding-left:8px!important}
 html.tb-c2 .tb-menu-btn{font-size:0!important;padding:5px 9px!important}
 html.tb-c2 .tb-menu-btn::before{content:"☰";font-size:14px}
 html.tb-c2 .sync-txt{display:none}
-html.tb-c3 .logo{display:none}
+html.tb-c3 .logo .lt{display:none}html.tb-c3 .logo{padding-right:8px!important}
 html.tb-c3 .fx-clock svg{display:none}
 html.tb-c3 .tab{padding-left:6px!important;padding-right:6px!important}
 html.tb-mob .topbar-right:not(.open){display:none!important}
-html.tb-mob .logo{display:none}
+html.tb-mob .logo .lt,html.tb-mob .logo span{display:none}html.tb-mob .logo{border-right:0!important;padding:10px 6px 10px 0!important}
 html.tb-mob .mob-menu-btn{display:inline-flex!important}
 html.tb-mob .tb-menu-btn{display:none!important}
 html.tb-mob .tb-menu-wrap,html.tb-mob .tb-menu{display:contents!important}
 html.tb-mob .topbar-right.open{display:flex;position:fixed;top:52px;left:8px;right:8px;flex-direction:column;align-items:stretch;gap:8px;padding:12px;margin:0;border:1px solid var(--border2);border-radius:14px;background:var(--bg2);z-index:200}
-/* Wischbare Tabs: weiche Kante rechts zeigt, dass es weitergeht (Overlay statt Maske, damit das Menü nicht abgeschnitten wird) */
-html.tb-fader .topbar::before{content:"";position:sticky;right:0;order:99;flex:0 0 40px;margin-left:-40px;align-self:stretch;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(14,16,32,0),rgba(14,16,32,.85));border-radius:0 0 22px 0}
+/* Wischbare Tabs: weiche Kanten zeigen, dass es weitergeht */
+html.tb-fader .topbar .tabs{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+html.tb-fadel .topbar .tabs{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
+html.tb-fadel.tb-fader .topbar .tabs{-webkit-mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}
 html .mob-menu-btn{z-index:4}
 html.fx-on .mob-menu-btn{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgb(20,23,42)!important;border-color:rgba(255,255,255,.16)!important}
-html.tb-fadel .mob-menu-btn{box-shadow:10px 0 16px -2px rgba(8,10,24,.9)}
+
 #fx-sline{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden;opacity:0;transition:opacity .3s;pointer-events:none}
 #fx-sline i{position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:fxsl 1.3s ease-in-out infinite;animation-play-state:paused}
 html.fx-on.fx-syncing #fx-sline{opacity:1}
@@ -1083,11 +1091,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v520</span></button>
-    <div class="logo">✈️ CPL<span>Cockpit</span></div>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v521</span></button>
+    <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v520</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v521</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2924,7 +2932,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=520;
+const APP_VERSION=521;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10923,7 +10931,7 @@ void main(){
         let e=null;
         if(landed){ e=arrOf(o.t,BT,key,now); const dep=depOf(o.t,BT,key)??(e!=null?e-_pdDur(o.t):null); if(dep!=null) s=dep; }
         else if(status==='AIRBORNE'||status==='HOLDING') e=Math.max(now,s+(o.e-o.s));
-        items.push({key,t:o.t,st,s,e,status}); });
+        items.push({key,t:o.t,st,s,e,status,fixed:!!o.fixed}); });
       plan.done.forEach(t=>{ const key='t'+t.id, e=arrOf(t,BT,key,now), dep=depOf(t,BT,key)??_hm2m(t.at)??(e!=null?Math.max(0,e-_pdDur(t)):null); items.push({key,t,st:stageOf(t),s:dep??-1,e,status:'LANDED'}); }); }
     saveBoardTimes(k,BT);
     // Rep des Tages: als eigener Abflug, wenn sie nicht schon eingeplant ist – vor der Arbeit, sonst danach, sonst gleich
@@ -10933,6 +10941,9 @@ void main(){
       const key='rep'+rd.s.id, s0=Math.min(1439,at), air=P.run&&(P.pomoMode==='xrep'||P.pomoMode==='rep')&&(P.xrep?P.xrep.id===rd.s.id:true);
       items.push({key,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:s0,status:air?'AIRBORNE':flightStatus(key,s0,now,BT,false),rep:rd}); saveBoardTimes(k,BT); } }catch(e){}
     items.sort((a,b)=>a.s-b.s);
+    // Überschneidung mit dem laufenden Flug: was vor dessen voraussichtlicher Landung abfliegen müsste, ist verspätet; feste Termine kollidieren
+    { const air=items.filter(x=>(x.status==='AIRBORNE'||x.status==='HOLDING')&&x.e!=null), end=air.length?Math.max(...air.map(x=>x.e)):null;
+      if(end!=null) items.forEach(x=>{ if(x.status==='LANDED'||x.status==='AIRBORNE'||x.status==='HOLDING') return; const fx=x.t&&_hm2m(x.t.at)!=null?_hm2m(x.t.at):null; if(fx!=null&&fx<end-1){ x.status='CONFLICT'; x.s=fx; } else if(x.s<end-1) x.status='DELAYED'; }); }
     let fb=null; if(!items.length){ const id=S.activeId&&!isDone(S.activeId)?S.activeId:0; fb=id?ALL99.find(x=>x.id===id):getNextStage(); }
     const blk=(S.dayBlocks||[]).filter(b=>b.type!=='org'), dayH=Math.round(blk.reduce((a,b)=>a+(b.hours||0),0)*10)/10;
     let cap=0; try{ cap=Math.min(getDayCap(todayStr(),new Date())||0,MAX_DAY_H); }catch(e){}
@@ -11024,7 +11035,7 @@ void main(){
       { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
       if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,60],['a',v.a,40,60],['n',v.n,90,48],['d',v.d,170,30],['g',v.g,260,60]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
       if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
-      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
+      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',CONFLICT:'überschneidet sich mit dem laufenden Block',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
     // FLIP: verschobene Zeilen gleiten an ihren Platz, neue blenden ein
     if(!calm()) D.rows.forEach((r,k)=>{ if(first.has(k)){ const dy=first.get(k)-r.b.getBoundingClientRect().top; if(Math.abs(dy)>1) r.b.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'}); }
@@ -11373,18 +11384,19 @@ void main(){
   if(tb) tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>');
   // Obere Leiste passt sich der Breite an: Stufe für Stufe kompakter, bis alles hineinpasst; zuletzt Handy-Leiste (Menüknopf + wischbare Tabs)
   const TBL=['tb-c1','tb-c2','tb-c3','tb-mob']; let tbW=0, tbTab='';
-  function tbFit(force){ const t=document.querySelector('.topbar'); if(!t) return; const w=innerWidth;
+  function tbFit(force){ const t=document.querySelector('.topbar .tabs'); if(!t) return; const w=innerWidth;
     if(!force&&w===tbW&&tbTab===S.tab&&!root.classList.contains('tb-dirty')) return; const sameW=w===tbW; tbW=w; tbTab=S.tab;
     if(!sameW||force){ root.classList.remove(...TBL); if(w>800){ for(const c of TBL){ if(t.scrollWidth<=t.clientWidth+1) break; root.classList.add(c); } } }
     // Handy/Scroll-Modus: aktiven Tab sanft in die Mitte holen
     if(t.scrollWidth>t.clientWidth+1){ const on=t.querySelector('.tab.on'); if(on){ const r=on.getBoundingClientRect(), tr=t.getBoundingClientRect();
         const x=t.scrollLeft+r.left-tr.left-(tr.width-r.width)/2; t.scrollTo({left:Math.max(0,x),behavior:calm()?'auto':'smooth'}); } }
     tbEdges(); }
-  function tbEdges(){ const t=document.querySelector('.topbar'); if(!t) return; const ov=t.scrollWidth>t.clientWidth+1;
+  function tbEdges(){ const t=document.querySelector('.topbar .tabs'); if(!t) return; const ov=t.scrollWidth>t.clientWidth+1;
     root.classList.toggle('tb-fadel',ov&&t.scrollLeft>4); root.classList.toggle('tb-fader',ov&&t.scrollLeft<t.scrollWidth-t.clientWidth-4); }
-  if(tb) tb.addEventListener('scroll',tbEdges,{passive:true});
+  { const tt=document.querySelector('.topbar .tabs'); if(tt) tt.addEventListener('scroll',tbEdges,{passive:true}); if(tb) tb.scrollLeft=0; }
   { let rq=0; addEventListener('resize',()=>{ cancelAnimationFrame(rq); rq=requestAnimationFrame(()=>{ tbFit(true); try{ stickyAll(); }catch(e){} }); }); }
   try{ document.fonts&&document.fonts.ready.then(()=>{ tbFit(true); try{ stickyAll(); }catch(e){} }); }catch(e){}
+  [400,1200,3000].forEach(ms=>setTimeout(()=>{ tbFit(true); try{ stickyAll(); }catch(e){} },ms));
   // NETZ-Lampe
   const tr=document.querySelector('.topbar-right');
   if(tr) tr.insertAdjacentHTML('afterbegin','<span class="fx-ann"><span class="fx-lamp" id="fx-lamp-net" title="Netzwerk: verbunden">NETZ</span><span class="fx-clock" id="fx-clock" role="button" tabindex="0" onclick="FX.showBrief()" onkeydown="if(event.key==\'Enter\')FX.showBrief()" title="Lernfenster 08:30–21:00"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="11" class="t"/><circle cx="14" cy="14" r="11" class="a" id="fx-arc" stroke-dasharray="69.12" stroke-dashoffset="0"/></svg><b id="fx-time">--:--</b></span></span>');
