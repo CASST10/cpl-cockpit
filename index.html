@@ -892,11 +892,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v478</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v479</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v478</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v479</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2733,7 +2733,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=478;
+const APP_VERSION=479;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10363,7 +10363,7 @@ void main(){
   function size(){ const w0=innerWidth, h0=innerHeight, q=Math.min(.95,Math.min(.8,1400/w0)*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
     if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); } }
   function draw(t){ if(!prog) return; const u=(k,v)=>gl.uniform1f(loc[k],v);
-    gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist);u('B',bank);u('K',flare);
+    gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist+panCur);u('B',bank);u('K',flare);
     u('I',SK[17]);u('N',SK[18]);u('W',SK[19]);u('Q',SK[20]);u('G',SK[21]);
     const q=t%11000; u('L',calm()?0:Math.exp(-Math.pow((q-500)/190,2))*.55+Math.exp(-Math.pow((q-1050)/330,2)));   // Wetterleuchten: weich, höchstens alle 11 s
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
@@ -10380,8 +10380,12 @@ void main(){
   const moving=()=>on()&&prog&&!calm()&&!document.hidden&&!winIdle&&!root.classList.contains('fx-nosky');
   // GPU sparen: der Himmel zieht langsam, 30 Bilder/s reichen (nur beim Start-Schub flüssiger). Das Glas muss dann auch nur halb so oft neu weichzeichnen.
   let frameMs=1000/30;
+  // Tabwechsel: die Wolken ziehen mit der Seite mit (nahe Schichten weiter als ferne = Tiefe). Sonne, Mond und Sterne bleiben stehen.
+  let panCur=0, pan=null;
+  function skyPan(dir){ if(!moving()) return; const now=performance.now(); pan={a:panCur,b:panCur+2.4*dir,t0:now,dur:620}; kick(); }
+  function panStep(t){ if(!pan) return; const k=Math.min(1,(t-pan.t0)/pan.dur), e=1-Math.pow(1-k,3.2); panCur=pan.a+(pan.b-pan.a)*e; if(k>=1) pan=null; }
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
-    const want=boost>.6||flare>.3?0:frameMs; if(t-last<want-4) return;
+    const want=boost>.6||flare>.3||pan?0:frameMs; panStep(t); if(t-last<want-4) return;
     const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
     for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
     boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
@@ -11005,6 +11009,7 @@ void main(){
     g.appendChild(inner); document.body.appendChild(g); tabGhost=g;
     // Karussell: die ganze Seite schiebt sich in Tab-Richtung weg, die neue kommt gleichzeitig von der anderen Seite
     const W=snap.r.width, EZ2='cubic-bezier(.32,.72,0,1)', DUR=quick?120:460;
+    if(!quick) skyPan(dir);
     (quick?g:inner).animate(quick?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:`translateX(${-dir*W}px)`,opacity:.5}],{duration:DUR,easing:EZ2,fill:'forwards'}).onfinish=()=>{ g.remove(); if(tabGhost===g) tabGhost=null; };
     const vis=[...c.children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; });
     const targets=vis.length===1&&vis[0].children.length>1?[...vis[0].children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }):vis;
