@@ -997,6 +997,7 @@ html.fx-fidsglass .fx-fidshead{border-bottom-color:rgba(255,255,255,.14);color:#
 html.fx-fidsglass #sky-board .sky-row[aria-pressed="true"]{background:rgba(255,255,255,.1)}
 .fx-subopt{margin:-4px 0 12px 22px;padding-left:12px;border-left:2px solid rgba(255,255,255,.15)}
 .fx-subopt[hidden]{display:none}
+#sky-board .sky-row{cursor:default}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -1011,11 +1012,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v509</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v510</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v509</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v510</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2852,7 +2853,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=509;
+const APP_VERSION=510;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10731,8 +10732,8 @@ void main(){
     const gate=x.rep?'C'+((x.st.id%8)+1):x.st?'B'+((x.st.id%8)+1):'A'+((i%8)+1);
     const dest=x.rep?up(x.st.t):x.st?up(x.st.t):up(x.t.text);
     return {t:x.s>=0&&x.s<1440?fmt(x.s):'--:--',n:code,d:dest,g:gate}; }
-  function heroItem(d){ const L=d.items; if(picked){ const p=L.find(x=>x.key===picked); if(p) return p; picked=null; }
-    return L.find(x=>x.status!=='LANDED'&&x.st)||L.find(x=>x.status!=='LANDED')||null; }
+  // Oben steht immer einfach der nächste eingeplante Abflug (zeitlich der erste, der noch nicht gelandet ist)
+  function heroItem(d){ return d.items.find(x=>x.status!=='LANDED')||null; }
   function dash(){
     const slot=$('sky-dash-slot'); if(!on()) return;
     if(!D) build();
@@ -10745,7 +10746,8 @@ void main(){
     let em=board.querySelector('.sky-empty'); if(!d.items.length){ if(!em) board.insertAdjacentHTML('beforeend','<div class="sky-empty">Heute ist noch nichts geplant.<button class="sky-btn-2" style="height:38px;padding:0 16px;font-size:13px" onclick="showPlanDay(_pdK(0))">📅 Heute planen</button></div>'); } else if(em) em.remove();
     d.items.forEach((x,i)=>{ let r=D.rows.get(x.key);
       if(!r){ const b=document.createElement('button'); b.className='sky-row'; b.innerHTML='<span class="nr"></span><span class="name"></span>'+(fids()?'<span class="fx-fcols" aria-hidden="true"><span class="sky-flaps-small fx-ft"></span><span class="sky-flaps-small fx-fn"></span><span class="sky-flaps-small fx-fd"></span><span class="sky-flaps-small fx-fg"></span></span>':'')+'<span class="sky-flaps-small" aria-hidden="true"></span>';
-        b.onclick=()=>{ const L=[...board.querySelectorAll('.sky-row')]; swapDir=L.indexOf(b)<L.findIndex(z=>z.getAttribute('aria-pressed')==='true')?-1:1; picked=x.key; dash(); }; r={b,c:Array.from({length:8},()=>cell(b.lastElementChild)),st:null,isNew:!D.first};
+        b.tabIndex=-1;   // Zeilen sind nur Anzeige (keine Auswahl mehr)
+        r={b,c:Array.from({length:8},()=>cell(b.lastElementChild)),st:null,isNew:!D.first};
         if(fids()){ const q=s=>b.querySelector(s); r.f={t:Array.from({length:5},()=>cell(q('.fx-ft'))),n:Array.from({length:6},()=>cell(q('.fx-fn'))),d:Array.from({length:28},()=>cell(q('.fx-fd'))),g:Array.from({length:2},()=>cell(q('.fx-fg')))}; r.fv={}; }
         D.rows.set(x.key,r); }
       board.appendChild(r.b);
@@ -10760,7 +10762,7 @@ void main(){
       else if(r.isNew){ r.b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}); r.isNew=false; } });
     const idx=it?d.items.indexOf(it):-1; D.el.querySelector('#sky-mark').style.display='none';
     altimeter();
-    stickyAttach('board',board,{items:()=>[...board.querySelectorAll(':scope > .sky-row')],idx:()=>idx,vertical:true,cls:'sky-stk-board',pick:(n,el)=>el&&el.click()});
+    stickyAttach('board',board,{items:()=>[...board.querySelectorAll(':scope > .sky-row')],idx:()=>idx,vertical:true,cls:'sky-stk-board',pick:()=>{}});
     // Karte
     // Klappanzeige: Fach-Nummer bei Stages, sonst die geplante Abflugzeit – mit Kennzeichnung daneben
     const st=it?it.st:d.fb, hasT=it&&!st&&it.s>=0&&it.s<1440;
@@ -10801,7 +10803,7 @@ void main(){
     if(it.rep){ markRepDone(it.st.id,it.rep.rp.iv); return; }   // Rep: Score eintragen wie im Training
     const wasLanded=it.status==='LANDED';
     if(it.st&&it.t.kind!=='pomo') toggleStage(it.st.id); else pdToggle(it.t.id);
-    if(!wasLanded){ flare=1; buzz(20); ping(); kick(); picked=null; } else picked=it.key;
+    if(!wasLanded){ flare=1; buzz(20); ping(); kick(); }
     if(S.tab==='dash') render(); }
   // ── Fokus-Ansicht: Timer der Vorlage (Lichtschweif, Skala, rollende Ziffern, Flugphasen, Start/Landung) ──
   // Einzige Zeitquelle bleibt die Pomodoro-Logik (P). Hier wird nur angezeigt.
@@ -11172,6 +11174,7 @@ void main(){
   // Loslassen irgendwo (auch wenn der Knopf inzwischen neu gezeichnet wurde): Ziehen beenden, Markierung zurück aufs aktive Feld
   ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{ setTimeout(()=>STK.forEach(st=>{ if(st.drag&&st.drag.id===e.pointerId){ st.drag=null; st.moved=false; if(st.box&&st.box.isConnected&&st.idx>=0) stkGo(st,...stkAt(st,st.idx),true); } }),0); },true));
   function stkBind(box){
+    if(box.id==='sky-board') return;   // Abflugtafel: reine Anzeige, Markierung folgt nur dem nächsten Abflug
     const S0=()=>STK.get(box._stkKey);
     box.addEventListener('pointerover',e=>{ const st=S0(); if(!st||e.pointerType!=='mouse'||st.drag||calm()) return; const it=e.target.closest('.sky-stk-item'); if(!it) return;
       const L=st.opt.items(), i=L.indexOf(it); if(i<0||i===st.idx) return; const p=stkAt(st,st.idx), k=i>st.idx?1:-1; stkGo(st,p[0]-(k<0?7:0),p[1]+(k>0?7:0)); });
