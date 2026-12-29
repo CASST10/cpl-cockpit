@@ -930,6 +930,30 @@ html.fx-on :is(#fx-brief-modal,#fx-land-modal) .modal-box{background:linear-grad
 .fx-flyplane{position:fixed;z-index:10050;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,255,255,.35))}
 .fx-showbrief{width:100%;margin:2px 0 10px;padding:9px 12px;border-radius:14px;font-size:13px;text-align:center}
 .fx-clock{cursor:pointer}
+/* Wichtigkeit im ECAM-Stil (Airbus-Warnanzeige): rot WARNING, cyan ADVISORY, weiss MEMO */
+.pd-prio,.ecam-l,.todo-prio-seg button{font:700 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.pd-prio{padding:3px 8px!important;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.12)!important}
+.pd-prio i,.ecam-l i,.todo-prio-seg i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;flex-shrink:0}
+.p-warn{color:#ff6b6b!important}.p-adv{color:#67e8f9!important}.p-memo{color:#e5e7eb!important}
+.pd-prio.p-warn{border-color:rgba(255,107,107,.45)!important}.pd-prio.p-adv{border-color:rgba(103,232,249,.4)!important}
+.pd-prio.p-none{color:var(--text3)!important;opacity:.75;border-style:dashed!important}
+.ecam-l{margin-right:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.3)}
+.todo-new-opts{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.todo-prio-seg{display:flex;gap:4px;flex:1;min-width:0}
+.todo-prio-seg button{flex:1;justify-content:center;padding:7px 4px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);opacity:.55}
+.todo-prio-seg button.on{opacity:1;background:rgba(255,255,255,.08);border-color:currentColor}
+.todo-min-sel{font-size:12px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid rgba(255,255,255,.12)}
+.todo-min-sel.sm{font-size:11px;padding:3px 4px}
+.todo-sub{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.todo-dt{font-size:10px;color:var(--text3);margin-right:2px}
+.todo-sub .pd-prio{font-size:9.5px!important;padding:3px 6px!important}
+.todo-tools{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:6px;flex-shrink:0}
+.todo-tools .pd-prio{font-size:9.5px!important;padding:3px 6px!important}
+.sky-row[data-prio] .name::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:9px;vertical-align:2px}
+.sky-row[data-prio="important"] .name::before{background:#ff6b6b;box-shadow:0 0 7px #ff6b6b}
+.sky-row[data-prio="minor"] .name::before{background:#67e8f9;box-shadow:0 0 7px #67e8f9}
+.sky-row[data-prio="distract"] .name::before{background:#e5e7eb;box-shadow:0 0 5px #e5e7eb}
+.sky-row[data-prio=""] .name::before{display:none}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -944,11 +968,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v490</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v491</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v490</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v491</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2785,7 +2809,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=490;
+const APP_VERSION=491;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4646,7 +4670,7 @@ function logPomoBlockNow(minsOverride, opts){
   } else if(pm==='lhga'){
     type='lhga'; label='LHGA Training';
   } else if(pm==='org'){
-    type='org'; label='Organisatorisch';
+    type='org'; label='Organisatorisch'+(window._orgTask?': '+window._orgTask:'');
   } else if(pm==='xrep'&&P.xrep){
     type='rep'; stageId=P.xrep.id; const _st=ALL99.find(x=>x.id===stageId); label=(P.xrep.how==='hz'?'🟦 Horizon-Kurzrep: ':'🧠 Festigen: ')+(_st?_st.t:'');
   } else if(pm==='satt'&&P.satt){
@@ -8705,7 +8729,7 @@ function _pdStageChip(t){ if(!t.stageId) return ''; const s=ALL99.find(x=>x.id==
 function _pdRow(t,opt){
   opt=opt||{};
   const chk=`<div class="chk${t.done?' on':''}" onclick="pdToggle(${t.id})" style="cursor:pointer;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>`;
-  const meta=[_pdStageChip(t), t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'', opt.from&&t.day?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
+  const meta=[_pdPrio(t,opt.edit||opt.add), _pdStageChip(t), t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'', opt.from&&t.day?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
   let btns='';
   if(opt.edit){
     btns=`<span class="pd-ic" onclick="pdMove(${t.id},-1)" title="nach oben">↑</span><span class="pd-ic" onclick="pdMove(${t.id},1)" title="nach unten">↓</span>
@@ -8718,6 +8742,13 @@ function _pdRow(t,opt){
   return `<div class="pd-row${t.done?' pd-done':''}${btns&&(opt.edit||opt.add)?' pd-wrap':''}">${chk}<div class="pd-txt">${t.text}${meta?`<div class="pd-meta">${meta}</div>`:''}</div><div class="pd-acts">${btns}</div></div>`;
 }
 
+function _pdPrioOf(t){ const y=t&&t.type; return (y==='important'||y==='org'||y==='idea')?'important':y==='minor'?'minor':(y==='distract'||y==='errand'||y==='urge')?'distract':''; }
+const _PD_PRIO={important:['p-warn','WARNING','Wichtig'],minor:['p-adv','ADVISORY','Kann warten'],distract:['p-memo','MEMO','Ablenkung – bewusst zurückgestellt']};
+function _pdPrio(t,showEmpty){ if(!t||t.kind==='pomo') return ''; const p=_pdPrioOf(t), d=_PD_PRIO[p];
+  if(!d) return showEmpty?`<span class="pd-chip pd-prio p-none" role="button" title="Wichtigkeit setzen (antippen)" onclick="event.stopPropagation();pdCyclePrio(${t.id})">PRIO</span>`:'';
+  return `<span class="pd-chip pd-prio ${d[0]}" role="button" title="${d[2]} – antippen zum Ändern" onclick="event.stopPropagation();pdCyclePrio(${t.id})"><i></i>${d[1]}</span>`; }
+function pdCyclePrio(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; const o=['','important','minor','distract'], p=_pdPrioOf(t), n=o[(o.indexOf(p)+1)%o.length];
+  t.type=n||'task'; t.mt=Date.now(); _pdTouch(t); saveState(); _pdRefresh(); if(typeof renderTodos==='function'&&document.getElementById('todo-body')) renderTodos(); }
 function _pdWeekKeys(){ return [0,1,2,3,4,5,6].map(n=>_pdK(n)); }
 function _pdDaySel(t){ return `<select class="pd-sel" title="Auf einen anderen Tag legen" onchange="if(this.value)pdSchedule(${t.id},this.value==='-'?null:this.value)"><option value="">📅 Tag…</option>${_pdWeekKeys().map(k=>`<option value="${k}"${t.day===k?' disabled':''}>${_pdLabel(k)}</option>`).join('')}${t.day?'<option value="-">📥 Sammelliste</option>':''}</select>`; }
 function _pdStrip(cur){
@@ -8859,7 +8890,7 @@ function _pdTimeline(k,opt){
     const t=o.t, isP=t.kind==='pomo';
     const tm=o.nodur?`<b>${_m2hm(o.s)}</b>`:`<b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span>`;
     const ic=o.run?'▶️':isP?'📚':o.fixed?'📌':t.brk?'☕':'•';
-    const chips=[_pdStageChip(t), isP?`<span class="pd-chip">🍅 ${o.run?(P.total||t.n):t.n||1}× ${L.w}′</span>`:'', !isP&&t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'',
+    const chips=[_pdPrio(t,opt.edit), _pdStageChip(t), isP?`<span class="pd-chip">🍅 ${o.run?(P.total||t.n):t.n||1}× ${L.w}′</span>`:'', !isP&&t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'',
       o.fixed?`<span class="pd-chip">📌 fix ${t.at}</span>`:'', o.over?`<span class="pd-chip pd-late" title="Noch nicht abgehakt – verlängert sich, alles Folgende rutscht nach">⏳ dauert länger</span>`:'', pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Darf während der Arbeitszeit liegen">${isP?'⚙️ während Arbeit':'🗂 Orga'}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
       o.run?`<span class="pd-chip" style="color:#60A5FA;border-color:#1A3A80">läuft</span>`:'', t.day&&t.day<_pdK(0)?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
     let acts='';
@@ -9106,6 +9137,10 @@ function _pdRenderModal(){
 function todoOpen(){ document.getElementById('todo-panel').classList.add('open'); renderTodos(); }
 function todoClose(){ document.getElementById('todo-panel').classList.remove('open'); }
 
+function addTodoQuick(){ const inp=document.getElementById('todo-inp'); if(!inp||!inp.value.trim()) return; const keep=inp.value;
+  addTodo(window._todoNewPrio||'task'); const t=(S.todos||[])[0];
+  if(t&&t.text===keep.trim()&&+window._todoNewMin){ t.min=+window._todoNewMin; t.mt=Date.now(); saveState(); renderTodos(); }
+  setTimeout(()=>document.getElementById('todo-inp')?.focus(),0); }
 function addTodo(type){
   const inp=document.getElementById('todo-inp');
   const txt=(inp?.value||'').trim();
@@ -9177,12 +9212,17 @@ function renderTodos(){
   let h='';
 
   // Quick add
+  const _np=window._todoNewPrio||'', _nm=window._todoNewMin||'';
   h+=`<div class="todo-add-row">
     <input type="text" id="todo-inp" placeholder="Todo hinzufügen..." 
-      onkeydown="if(event.key==='Enter')addTodo('task')">
-    <button onclick="addTodo('task')" style="font-size:12px;padding:4px 8px" title="Als Todo">+ Todo</button>
+      onkeydown="if(event.key==='Enter')addTodoQuick()">
+    <button onclick="addTodoQuick()" style="font-size:12px;padding:4px 8px" title="Als Todo">+ Todo</button>
   </div>
-  <div style="font-size:10px;color:var(--text3);margin-bottom:8px">🔴🔵⚪ Punkte anklicken um eine Aufgabe einzusortieren · „→ Morgen“ plant sie für morgen ein</div>
+  <div class="todo-new-opts">
+    <div class="todo-prio-seg" role="group" aria-label="Wichtigkeit">${[['important','p-warn','WARNING','Wichtig'],['minor','p-adv','ADVISORY','Kann warten'],['distract','p-memo','MEMO','Ablenkung']].map(([v,c,l,tt])=>`<button type="button" class="${c}${_np===v?' on':''}" title="${tt}" aria-pressed="${_np===v}" onclick="window._todoNewPrio=window._todoNewPrio==='${v}'?'':'${v}';renderTodos();document.getElementById('todo-inp')?.focus()"><i></i>${l}</button>`).join('')}</div>
+    <select class="todo-min-sel" title="Dauer" onchange="window._todoNewMin=this.value">${['',5,10,15,20,30,45,60,90,120].map(m=>`<option value="${m}"${String(_nm)===String(m)?' selected':''}>${m?'⏱ '+_pdMin(m):'⏱ Dauer'}</option>`).join('')}</select>
+  </div>
+  <div style="font-size:10px;color:var(--text3);margin:6px 0 8px">Wichtigkeit wie im Cockpit: <b style="color:#ff6b6b">WARNING</b> wichtig · <b style="color:#67e8f9">ADVISORY</b> kann warten · <b style="color:#e5e7eb">MEMO</b> Ablenkung. Antippen schaltet weiter · „→ Morgen“ plant für morgen ein</div>
   <div style="display:flex;gap:6px;margin-bottom:10px"><button onclick="todoClose();showPlanDay(_pdK(1))" style="flex:1;font-size:12px;padding:6px">📅 Morgen planen</button><button onclick="todoClose();showPlanDay('week')" style="flex:1;font-size:12px;padding:6px">🗓 Woche planen</button></div>`;
 
   const catDots=(t)=>`<div style="display:flex;gap:3px;margin-left:6px;flex-shrink:0">
@@ -9196,9 +9236,10 @@ function renderTodos(){
     list.forEach(t=>{
       s+=`<div class="todo-item${extraCls?' '+extraCls:''}" style="align-items:center">
         <div class="chk" onclick="toggleTodo(${t.id})" style="cursor:pointer;margin-top:1px"><svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></div>
-        <div class="todo-text" onclick="toggleTodo(${t.id})">${t.text}${t.ts?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${t.dt} ${t.ts}</div>`:''}</div>
-        ${t.day?`<span class="pd-chip" style="cursor:pointer" title="Tag ändern" onclick="event.stopPropagation();showPlanDay('${t.day<_pdK(0)?_pdK(0):t.day}')">📅 ${_pdLabel(t.day)}</span>`:`<span class="pd-chip" style="cursor:pointer" title="Für morgen einplanen" onclick="event.stopPropagation();pdSchedule(${t.id},_pdK(1))">→ Morgen</span>`}
-        ${catDots(t)}
+        <div class="todo-text" style="flex:1;min-width:0"><div onclick="toggleTodo(${t.id})">${t.text}</div>
+          <div class="todo-sub">${t.ts?`<span class="todo-dt">${t.dt} ${t.ts}</span>`:''}
+          ${t.day?`<span class="pd-chip" style="cursor:pointer" title="Tag ändern" onclick="event.stopPropagation();showPlanDay('${t.day<_pdK(0)?_pdK(0):t.day}')">📅 ${_pdLabel(t.day)}</span>`:`<span class="pd-chip" style="cursor:pointer" title="Für morgen einplanen" onclick="event.stopPropagation();pdSchedule(${t.id},_pdK(1))">→ Morgen</span>`}
+          <select class="todo-min-sel sm" title="Dauer" onclick="event.stopPropagation()" onchange="pdSetMin(${t.id},this.value);renderTodos()">${['',5,10,15,20,30,45,60,90,120].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?'⏱ '+_pdMin(m):'⏱ –'}</option>`).join('')}</select>${_pdPrio(t,true)}</div></div>
         <span class="todo-del" onclick="deleteTodo(${t.id})">✕</span>
       </div>`;
     });
@@ -9206,9 +9247,9 @@ function renderTodos(){
   };
 
   // Reihenfolge: Wichtig zuerst, dann Kann-warten, dann Ablenkungen (bewusst ansehen wie oft sie auftauchen), dann normale Aufgaben
-  h+=section(important,'🔴 Wichtig (aus Pomo-Sessions)','pomo-idea');
-  h+=section(minor,'🔵 Kann warten (aus Pomo-Sessions)','pomo-idea');
-  h+=section(distract,'⚪ Ablenkungen — bewusst zurückgestellt','pomo-idea');
+  h+=section(important,'<span class="ecam-l p-warn"><i></i>WARNING</span> Wichtig','pomo-idea');
+  h+=section(minor,'<span class="ecam-l p-adv"><i></i>ADVISORY</span> Kann warten','pomo-idea');
+  h+=section(distract,'<span class="ecam-l p-memo"><i></i>MEMO</span> Ablenkungen — bewusst zurückgestellt','pomo-idea');
   h+=section(tasks,'✅ Aufgaben');
 
   if(!open){
@@ -10637,6 +10678,7 @@ void main(){
         b.onclick=()=>{ const L=[...board.querySelectorAll('.sky-row')]; swapDir=L.indexOf(b)<L.findIndex(z=>z.getAttribute('aria-pressed')==='true')?-1:1; picked=x.key; dash(); }; r={b,c:Array.from({length:8},()=>cell(b.lastElementChild)),st:null,isNew:!D.first}; D.rows.set(x.key,r); }
       board.appendChild(r.b);
       r.b.children[0].textContent=x.s>=0&&x.s<1440?fmt(x.s):'—'; fade(r.b.children[1],x.t.text||'');
+      { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
       if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status; }
       r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${x.status==='LANDED'?'erledigt':x.status==='DELAYED'?'überfällig':'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
@@ -10678,7 +10720,8 @@ void main(){
     if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage); chime();
       if(it&&it.rep){ try{ repStartTimer(it.st.id,it.rep.rp.iv,45); }catch(e){} }
       else if(it&&it.t&&it.t.kind==='pomo'&&!it.t.done) pdStartPomo(it.t.id);
-      else { if(st&&!isDone(st.id)&&S.activeId!==st.id){ S.activeId=st.id; saveState(); } toggleP(); } }
+      else if(it&&it.t&&!it.st&&it.t.kind!=='pomo'){ window._orgTask=it.t.text; if(P.pomoMode!=='org') setPomoMode('org'); else resetP(); if(+it.t.min) { P.secs=Math.max(60,+it.t.min*60); updP(); } toggleP(); }
+      else { window._orgTask=null; if(P.pomoMode==='org'&&st) setPomoMode('stage'); if(st&&!isDone(st.id)&&S.activeId!==st.id){ S.activeId=st.id; saveState(); } toggleP(); } }
     enterFocus(!act);
   }
   function done(){ const it=D&&D.cur; if(!it){ const st=D&&D.fbStage; if(st) toggleStage(st.id); return; }
@@ -10863,6 +10906,8 @@ void main(){
   function leave(land){
     if(!land){ closeFocus(); setTimeout(()=>{ if(!focusOpen()) showPW(); },calm()?0:950); return; }   // kleiner Timer erst, wenn der Ring gelandet ist
     if(mode==='approach'){ finishApproach(); return; }   // zweiter Tipp überspringt
+    // Organisatorisches: die bisher gearbeitete Zeit wird beim Landen gebucht (Lernblöcke unverändert wie bisher)
+    try{ if(P.pomoMode==='org'&&P.phase==='work'){ const em=Math.round((P.workElapsed||0)/60); if(em>=1){ P.block=(P.block||0)+1; logPomoBlockNow(em,{deferNote:true}); } P.pendNote=[]; } }catch(e){}
     resetP(); startApproach('leave'); }
   F.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; if(mode==='takeoff'||mode==='approach') skipAnim(); });   // ein Tipp überspringt Start/Landung
   function fSkip(){ if(P.phase==='break') skipBreak(); else pauseNow(); }
