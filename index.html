@@ -613,7 +613,7 @@ html.fx-on .logo span{color:rgb(var(--sky-a))}
 @property --y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){border:0;border-radius:24px;
  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05)),rgba(22,32,72,.46);
- -webkit-backdrop-filter:blur(14px) brightness(.66) saturate(125%);backdrop-filter:blur(14px) brightness(.66) saturate(125%);
+ -webkit-backdrop-filter:blur(14px) brightness(.48) saturate(125%);backdrop-filter:blur(14px) brightness(.48) saturate(125%);
  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.14)}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
@@ -855,7 +855,7 @@ html.fx-lg .topbar[data-lens]::after{-webkit-backdrop-filter:blur(12px) brightne
 html.fx-on .topbar{box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 -.5px 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s,padding .35s cubic-bezier(.2,.9,.25,1),border-radius .35s}
 html.fx-on.fx-scrolled .topbar{border-radius:0 0 26px 26px;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 -.5px 0 rgba(255,255,255,.22)}
 /* Lichtbruch: das Glas verzieht den Himmel dahinter leicht wie eine Flüssigkeit */
-html.fx-lg [data-lens]:not(.topbar){-webkit-backdrop-filter:blur(12px) brightness(.5) saturate(125%)!important;backdrop-filter:blur(12px) brightness(.5) saturate(125%)!important}
+html.fx-lg [data-lens]:not(.topbar){-webkit-backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important;backdrop-filter:blur(14px) brightness(.48) saturate(125%)!important}
 html.fx-lg :is(.todo-fab,#pomo-fab)[data-lens]{-webkit-backdrop-filter:blur(6px) saturate(185%)!important;backdrop-filter:blur(6px) saturate(185%)!important}
 /* spiegelnde Kante: oben links hell, unten rechts schwächer, seitlich fast unsichtbar */
 html.fx-lg :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){box-shadow:0 18px 40px rgba(4,10,40,.32),0 2px 6px rgba(4,10,40,.18),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(255,255,255,.22),inset 1px 0 1px rgba(255,255,255,.16),inset -1px 0 1px rgba(255,255,255,.12),inset 0 14px 22px -16px rgba(255,255,255,.35),inset 0 -14px 22px -16px rgba(140,190,255,.22),inset 0 0 0 .5px rgba(255,255,255,.22)}
@@ -901,11 +901,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v485</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v486</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v485</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v486</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2742,7 +2742,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=485;
+const APP_VERSION=486;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10390,10 +10390,11 @@ void main(){
   // GPU sparen: der Himmel zieht langsam, 30 Bilder/s reichen (nur beim Start-Schub flüssiger). Das Glas muss dann auch nur halb so oft neu weichzeichnen.
   let frameMs=1000/30;
   // Tabwechsel: die Wolken ziehen mit der Seite mit (nahe Schichten weiter als ferne = Tiefe). Sonne, Mond und Sterne bleiben stehen.
-  let panCur=0, pan=null;
+  let panCur=0, pan=null, slideUntil=0;
   function skyPan(dir){ if(!moving()) return; const now=performance.now(); pan={a:panCur,b:panCur+2.4*dir,t0:now+16,dur:820}; kick(); }
   function panStep(t){ if(!pan) return; const k=Math.max(0,Math.min(1,(t-pan.t0)/pan.dur)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; panCur=pan.a+(pan.b-pan.a)*e; if(k>=1) pan=null; }
   function loop(t){ raf=0; if(!moving()){ settle(); return; } raf=requestAnimationFrame(loop);
+    if(pan||t<slideUntil) lensAll();   // Lichtbruch wandert mit den gleitenden Karten mit
     const want=boost>.6||flare>.3||pan?0:winIdle?1000/20:root.classList.contains('sky-focus')?frameMs:1000/24; panStep(t); if(t-last<want-4) return;
     const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
     for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2);
@@ -10869,14 +10870,21 @@ void main(){
     h.addEventListener('keydown',start); h.addEventListener('keyup',stop); h.addEventListener('blur',stop);
     h.addEventListener('click',e=>e.preventDefault());
   }
+  const goneAt={};
+  new MutationObserver(ms=>ms.forEach(m=>m.removedNodes.forEach(n=>{ if(n.nodeType===1&&n.id) goneAt[n.id]=performance.now(); }))).observe(document.body,{childList:true});
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.id==='day-end-modal'&&on()) try{ holdify(n); }catch(e){} if(n.classList&&n.classList.contains('modal-overlay')) try{ modalFx(n); }catch(e){} }))).observe(document.body,{childList:true});
   // ── Etappe 2: Übergänge für Dialoge, Menü und Listen ──
   const CALM_MODALS=new Set(['lo-flash','micro-modal','fig-zoom','theory-modal','test-modal','gloss-modal','aq-modal','hz-modal']);
   const EZ='cubic-bezier(.2,.9,.2,1)';
-  function modalFx(n){ if(!on()||calm()||CALM_MODALS.has(n.id)) return;
+  function modalFx(n){ if(!on()||calm()) return;
+    // Lern-Dialoge (Mikro-Rep, Prüfung …): nur beim ersten Öffnen kurz hineinzoomen. Beim Neuaufbau nach jeder Antwort nicht (nichts wird langsamer).
+    if(CALM_MODALS.has(n.id)){ if(performance.now()-(goneAt[n.id]||-1e9)<600) return;
+      const bx=n.querySelector('.modal-box'); n.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
+      if(bx) bx.animate([{transform:'translateY(14px) scale(.9)',opacity:.4},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.15,.3,1)'});
+      return; }
     const box=n.querySelector('.modal-box')||n.firstElementChild;
     n.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-out'});
-    if(box) box.animate([{transform:'scale(.96)'},{transform:'none'}],{duration:250,easing:EZ});
+    if(box) box.animate([{transform:'translateY(12px) scale(.92)',opacity:.5},{transform:'none',opacity:1}],{duration:360,easing:'cubic-bezier(.2,1.15,.3,1)'});
     const rm=Element.prototype.remove;
     n.remove=function(){ if(n._closing) return; n._closing=1;
       if(!n.isConnected||!on()||calm()){ rm.call(n); return; }
@@ -11018,7 +11026,7 @@ void main(){
     g.appendChild(inner); document.body.appendChild(g); tabGhost=g;
     // Karussell: die ganze Seite schiebt sich in Tab-Richtung weg, die neue kommt gleichzeitig von der anderen Seite
     const W=innerWidth, EZ2='cubic-bezier(.4,.1,.15,1)', DUR=quick?120:740;
-    if(!quick){ skyPan(dir); root.classList.add('fx-sliding'); clearTimeout(tabAfter._t); tabAfter._t=setTimeout(()=>root.classList.remove('fx-sliding'),DUR+60); }
+    if(!quick){ skyPan(dir); slideUntil=performance.now()+DUR+40; clearTimeout(tabAfter._t); tabAfter._t=setTimeout(lensAll,DUR+60); }   // Glas bleibt während der Bewegung wie es ist (kein Umspringen danach)
     (quick?g:inner).animate(quick?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:`translateX(${-dir*W}px)`}],{duration:DUR,easing:EZ2,fill:'forwards'}).onfinish=()=>{ g.remove(); if(tabGhost===g) tabGhost=null; };
     const vis=[...c.children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; });
     const targets=vis.length===1&&vis[0].children.length>1?[...vis[0].children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }):vis;
@@ -11050,14 +11058,14 @@ void main(){
   const LENS_FOCUS='#sky-dial,.sky-fnav .sky-glass';
   let lensRaf=0;
   function lensAll(){ if(lensRaf) return; lensRaf=requestAnimationFrame(()=>{ lensRaf=0; lensR.fill(0); lensK.fill(0);
-    document.querySelectorAll('[data-lens]').forEach(e=>e.removeAttribute('data-lens'));
-    if(!on()||!lg||!prog){ if(on()) draw(tNow); return; }
+    const had=new Set(document.querySelectorAll('[data-lens]')), now=new Set(), fin=()=>{ had.forEach(e=>{ if(!now.has(e)) e.removeAttribute('data-lens'); }); now.forEach(e=>{ if(!had.has(e)) e.setAttribute('data-lens',''); }); };
+    if(!on()||!lg||!prog){ fin(); if(on()) draw(tNow); return; }
     const q=cv.width/innerWidth, H=cv.height; let n=0;
     const sel=root.classList.contains('sky-focus')?LENS_FOCUS:LENS_SEL;
     for(const e of document.querySelectorAll(sel)){ if(n>=6) break; const r=e.getBoundingClientRect(); if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight||getComputedStyle(e).display==='none'||+getComputedStyle(e.closest('.sky-layer')||e).opacity<.3) continue;   // keine Glas-Geister unsichtbarer Karten
       const rad=Math.min(parseFloat(getComputedStyle(e).borderBottomLeftRadius)||parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,r.width/2,r.height/2);
-      lensR.set([r.left*q,H-(r.top+r.height)*q,r.width*q,r.height*q],n*4); lensK[n]=rad*q; e.setAttribute('data-lens',''); n++; }
-    lensS[0]=30*q; lensS[1]=22*q; if(!raf) draw(tNow); }); }
+      lensR.set([r.left*q,H-(r.top+r.height)*q,r.width*q,r.height*q],n*4); lensK[n]=rad*q; now.add(e); n++; }
+    fin(); lensS[0]=30*q; lensS[1]=22*q; if(!raf) draw(tNow); }); }
   addEventListener('resize',lensAll);
   { const c1=$('content'); if(c1) c1.addEventListener('scroll',lensAll,{passive:true}); }
   // ── Easter Egg: Flugzeug beim Tippen in den Himmel ──
