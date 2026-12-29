@@ -676,6 +676,12 @@ html.fx-on .sky-btn-2{height:54px;padding:0 22px;border-radius:27px;background:r
 .sky-row.st-DELAYED .sky-flaps-small{--flapc:#ffcf7a}
 .sky-row.st-DELAYED .sky-flap{color:#ffcf7a}
 .sky-row.st-LANDED .sky-flap{color:#7ff0bd}
+.sky-row.st-AIRBORNE .sky-flap{color:#8fd0ff}
+.sky-row.st-HOLDING .sky-flap{color:#ffe08a}
+.sky-row.st-BOARDING .sky-flap{color:#fff}
+.sky-row.st-ONTIME .sky-flap,.sky-row[class*="st-ON"] .sky-flap{color:#cfd6ea}
+html.fx-on:not(.fx-noanim) .sky-row.st-BOARDING .sky-flaps-small:last-child{animation:fxboard 1.6s ease-in-out infinite}
+@keyframes fxboard{50%{opacity:.55}}
 /* Ebenen (Vorlage): Tiefe per Maus, beim Start weg, beim Zurückkommen gestaffelt */
 html.fx-on .sky-layer{transition:transform .9s cubic-bezier(.6,0,.1,1),opacity .6s;transform:translate3d(calc(var(--mx,0)*var(--z,4)*.25px),calc(var(--my,0)*var(--z,4)*.25px),0)}
 html.sky-focus .sky-layer{transform:translate3d(0,var(--fy,0px),0) scale(.94)!important;opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
@@ -758,6 +764,30 @@ html.fx-on .sync-indicator .sync-txt{font-family:ui-monospace,SFMono-Regular,Men
 html.fx-on .sync-dot.loading{animation:none}
 html.fx-on .sync-indicator.fx-err{border-color:rgba(224,69,69,.7);background:rgba(61,15,15,.75);box-shadow:0 0 10px rgba(224,69,69,.45)}
 @media (max-width:700px){html.fx-on .fx-ann{display:none}}
+/* Obere Leiste adaptiv (Stufen per tbFit) */
+html.tb-c1 .ver-badge,html.tb-c1 #fx-lamp-net{display:none!important}
+html.tb-c1 .tab{padding-left:11px!important;padding-right:11px!important}
+html.tb-c1 .logo{padding-right:12px!important;margin-right:4px!important}
+html.tb-c2 .logo span{display:none}
+html.tb-c2 .tab{padding-left:8px!important;padding-right:8px!important;font-size:12px!important}
+html.tb-c2 .topbar-right{gap:4px!important;padding-left:8px!important}
+html.tb-c2 .tb-menu-btn{font-size:0!important;padding:5px 9px!important}
+html.tb-c2 .tb-menu-btn::before{content:"☰";font-size:14px}
+html.tb-c2 .sync-txt{display:none}
+html.tb-c3 .logo{display:none}
+html.tb-c3 .fx-clock svg{display:none}
+html.tb-c3 .tab{padding-left:6px!important;padding-right:6px!important}
+html.tb-mob .topbar-right:not(.open){display:none!important}
+html.tb-mob .logo{display:none}
+html.tb-mob .mob-menu-btn{display:inline-flex!important}
+html.tb-mob .tb-menu-btn{display:none!important}
+html.tb-mob .tb-menu-wrap,html.tb-mob .tb-menu{display:contents!important}
+html.tb-mob .topbar-right.open{display:flex;position:fixed;top:52px;left:8px;right:8px;flex-direction:column;align-items:stretch;gap:8px;padding:12px;margin:0;border:1px solid var(--border2);border-radius:14px;background:var(--bg2);z-index:200}
+/* Wischbare Tabs: weiche Kante rechts zeigt, dass es weitergeht (Overlay statt Maske, damit das Menü nicht abgeschnitten wird) */
+html.tb-fader .topbar::before{content:"";position:sticky;right:0;order:99;flex:0 0 40px;margin-left:-40px;align-self:stretch;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(14,16,32,0),rgba(14,16,32,.85));border-radius:0 0 22px 0}
+html .mob-menu-btn{z-index:4}
+html.fx-on .mob-menu-btn{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgb(20,23,42)!important;border-color:rgba(255,255,255,.16)!important}
+html.tb-fadel .mob-menu-btn{box-shadow:10px 0 16px -2px rgba(8,10,24,.9)}
 #fx-sline{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden;opacity:0;transition:opacity .3s;pointer-events:none}
 #fx-sline i{position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:fxsl 1.3s ease-in-out infinite;animation-play-state:paused}
 html.fx-on.fx-syncing #fx-sline{opacity:1}
@@ -907,6 +937,10 @@ html.fx-on #content :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-gla
 .sky-alt-col i.m{line-height:7px;padding-left:8px}
 .sky-alt-win{position:absolute;left:3px;right:3px;top:50%;transform:translateY(-50%);height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(8,12,36,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.4);font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;letter-spacing:.04em;overflow:hidden}
 .sky-alt-sub{letter-spacing:.06em;font-size:9.5px}
+.sky-vsi svg{display:block;filter:drop-shadow(0 1px 1px rgba(255,255,255,.15))}
+#sky-vsin{transition:transform 1.6s cubic-bezier(.3,.1,.2,1)}
+#sky-vsibug{transition:transform 1.6s cubic-bezier(.3,.1,.2,1),opacity .6s}
+.sky-vsi text.l{font:600 7px ui-monospace,Menlo,monospace;fill:rgba(255,255,255,.85)}
 @media(max-width:640px){.sky-alt{display:none}}
 html.sky-focus .sky-alt,html.sky-closing .sky-alt{opacity:0}
 /* Kabinenlicht in der Fokus-Ansicht */
@@ -1016,11 +1050,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v516</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v517</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v516</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v517</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2857,7 +2891,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=516;
+const APP_VERSION=517;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10557,11 +10591,35 @@ void main(){
     vec3 mc=vec3(.94,.93,.89)*(.82+.28*cr)*(1.-.32*ma)*(1.-.38*pow(mr,3.));
     c=mix(c,mix(c*.6+mc*.06,mc,lit),smoothstep(1.03,.97,mr));
   } else c=mix(c,vec3(1.,.97,.9),I*smoothstep(.038,.033,d));
-  for(int j=0;j<4;j++){vec4 cb=CB[j];if(cb.z<.01)continue;float sz=cb.y,ht=.21*sz,w=.05*sz,hg=(y-(H-.03))/ht;if(hg<0.||hg>1.25)continue;   // Gewitterzelle (schwaches Fach) am Horizont
-    float cx=(cb.x-.5)*as+w*.9*smoothstep(.65,1.,hg);if(abs(p.x-cx)>w*4.)continue;
-    float wp=w*(1.15-.35*hg)+w*1.7*smoothstep(.72,1.,hg),en=(f(vec2(p.x*13.+cb.w,y*13.))-.5)*w*1.9+(f(vec2(p.x*38.,y*38.+cb.w))-.5)*w*.6;
-    float a=smoothstep(.012,-.012,abs(p.x-cx)-wp-en)*smoothstep(1.1,.97,hg+(f(vec2(p.x*11.,cb.w))-.5)*.16);
-    vec3 cc=mix(c2*.62+c4*.18,c3*.62+c4*.3,smoothstep(.35,1.1,hg));cc=mix(cc,c1,.3);float fl=step(.988,h(vec2(floor(T*2.),cb.w)))*(.55+.45*sin(T*37.));cc+=fl*vec3(.4,.45,.6)*smoothstep(.2,.7,hg);c=mix(c,cc,a*.7*cb.z);}
+  for(int j=0;j<4;j++){vec4 cb=CB[j];if(cb.z<.01)continue;   // Gewitterzelle (CB) eines schwachen Fachs: Turm, Amboss, Overshooting Top, Blitze
+    float sz=cb.y,ht=.24*sz,w=.05*sz,yb=H-.03,hg=(y-yb)/ht;if(hg<-.02||hg>1.3)continue;
+    float cx=(cb.x-.5)*as+w*.5*hg*hg;if(p.x<cx-w*3.5||p.x>cx+w*6.5)continue;
+    float sd=cb.w*7.31,tx=f(vec2(p.x*24.+sd,y*24.-T*.01)),tb=f(vec2(p.x*9.+sd,y*9.));
+    // Turm: Blumenkohl-Rand aus Quellungen, oben schmaler
+    float wc=w*(1.05-.3*smoothstep(0.,.8,hg))+(tb-.5)*w*1.5+(tx-.5)*w*.45;
+    float col=smoothstep(.006,-.006,abs(p.x-cx)-wc)*smoothstep(.84,.74,hg);
+    // Amboss: flache, scharfe Oberkante, zieht windabwärts aus und franst aus; Unterseite mit Mammatus-Beulen
+    float ax=(p.x-(cx-w*1.3))/(w*6.);float tp=.95-.05*smoothstep(.3,1.,ax)+(f(vec2(p.x*40.,sd))-.5)*.03,th=mix(.22,.04,clamp(ax,0.,1.));
+    float mm=pow(abs(sin(ax*34.+sd)),3.)*.035*smoothstep(.15,.6,ax);
+    float bt=tp-th+mm+(tb-.5)*.05;
+    float ae=ax+(tb-.5)*.12+.18*(1.-smoothstep(bt,tp,hg));   // Luvseite gerundet
+    float anv=smoothstep(-.02,.1,ae)*smoothstep(1.,.6,ax+(tx-.5)*.3)*smoothstep(bt-.02,bt+.02,hg)*smoothstep(tp+.012,tp-.008,hg);
+    // Overshooting Top über dem Aufwind
+    float dm=smoothstep(.12,-.12,length(vec2((p.x-cx-w*.15)/(w*.9),(hg-.93)*ht/(w*.55)))-1.+(tb-.5)*.4)*step(.9,hg);
+    float a=max(max(col,anv),dm);if(a<.003)continue;
+    // Licht: Sonnen-/Mondseite heller, Basis und Amboss-Unterseite dunkel, Textur aus Quellungen
+    float sdir=sign(s.x-cx+1e-4),side=clamp((p.x-cx)/(w*1.6)*sdir,-1.,1.);
+    float li=clamp(.42+.3*side+.35*hg+.25*(tx-.5)+.2*(tb-.5),0.,1.);li*=mix(1.,.55,anv*smoothstep(bt+.08,bt,hg));li*=mix(.55,1.,smoothstep(0.,.25,hg));
+    vec3 cc=mix(c4*.55+c2*.1,c3*.85+c4*.15,li);cc=mix(cc,c1,.22);
+    cc+=c3*I*.25*pow(clamp(side,0.,1.),3.)*smoothstep(.2,.9,hg);   // Randlicht zur Sonne
+    // Blitze: Leuchten im Inneren (flackernd) und ab und zu ein sichtbarer Blitz aus dem Amboss
+    float ep=floor(T*1.25+cb.w),r1=h(vec2(ep,cb.w)),fk=fract(T*1.25+cb.w);
+    float fl=step(.9,r1)*smoothstep(.0,.02,fk)*smoothstep(.35,.05,fk)*(.55+.45*sin(T*61.+r1*40.))*(.6+.4*sin(T*23.));
+    vec2 lc=vec2(cx+(h(vec2(ep,3.+cb.w))-.4)*w*2.4,yb+ht*mix(.25,.8,h(vec2(ep,9.+cb.w))));
+    cc+=fl*vec3(.75,.8,1.)*exp(-length((vec2(p.x,y)-lc)/vec2(w*2.2,ht*.35)))*1.4*a;
+    float bx=cx+w*(1.8+h(vec2(ep,5.))*2.)+(n(vec2(y*90.,ep))-.5)*w*.9+(n(vec2(y*300.,ep+1.))-.5)*w*.25;
+    float bolt=step(.95,r1)*smoothstep(.0,.015,fk)*smoothstep(.18,.04,fk)*step(.08,hg)*step(hg,tp-th*.6)*smoothstep(.0025,0.,abs(p.x-bx));
+    c=mix(c,cc,a*.88*cb.z);c+=bolt*cb.z*vec3(.9,.92,1.)*1.6;c+=fl*cb.z*.05*vec3(.6,.65,.9)*exp(-length(vec2(p.x-cx,y-yb-ht*.5))*6.);}
   for(int i=0;i<8;i++){
     float k=float(i)/7.,z=mix(8.5,1.35,pow(k,.6)),b=H+.015-k*k*.44-k*.06;float X=p.x*z+mod(D*mix(.05,.34,k),289.)+float(i)*13.7;
     float a=f(vec2(X,float(i)*3.3+T*.012)),e=f(vec2(X*2.6,y*z*2.6+float(i)*5.));
@@ -10775,18 +10833,40 @@ void main(){
   let D=null, picked=null;
   const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
   function stageOf(t){ return t&&t.stageId?ALL99.find(x=>x.id===+t.stageId):null; }
+  // Tafel-Zeiten pro Tag (nur auf diesem Gerät, ändert das Datenformat nicht): erste geplante Zeit (für DELAYED) und tatsächlicher Abflug
+  function boardTimes(k){ let o={}; try{ const a=JSON.parse(localStorage.getItem('cpl_board_t')||'{}'); o=a.day===k?a.t||{}:{}; }catch(e){} return o; }
+  function saveBoardTimes(k,o){ if(!o._dirty) return; delete o._dirty; try{ localStorage.setItem('cpl_board_t',JSON.stringify({day:k,t:o})); }catch(e){} }
+  // Status wie an der Abflugtafel: ON TIME (>60 min) · CHECK IN (≤60) · BOARDING (≤15) · DELAYED (später als ursprünglich geplant oder überfällig)
+  function flightStatus(key,s,now,BT,late){ const b=BT[key]||(BT[key]={}); if(b.plan==null){ b.plan=Math.round(s); BT._dirty=1; }
+    if(late||s>b.plan+10) return 'DELAYED'; const dt=s-now; return dt<=15?'BOARDING':dt<=60?'CHECK IN':'ON TIME'; }
+  // Abflugzeit eines gelandeten Eintrags: gemerkter Start, sonst aus den heutigen Lernblöcken dieses Stages (Endzeit minus Dauer)
+  function depOf(t,BT,key){ const b=BT[key]; if(b&&b.dep!=null) return b.dep;
+    if(t.stageId){ const L=(S.dayBlocks||[]).filter(x=>x.stageId===+t.stageId&&x.ts&&x.type!=='org').map(x=>_hm2m(x.ts)-(+x.mins||0)).filter(v=>v!=null&&v>=0);
+      if(L.length) return Math.min(...L); }
+    if(_hm2m(t.at)!=null) return _hm2m(t.at);
+    if(t.kind==='pomo'){ const L=(S.dayBlocks||[]).filter(x=>x.ts&&x.type!=='org').map(x=>_hm2m(x.ts)-(+x.mins||0)).filter(v=>v!=null&&v>=0); if(L.length) return Math.min(...L); }
+    return null; }
   function dashData(){
     const k=_pdK(0), now=_pdNowM(); let plan=null; try{ plan=pdPlan(k); }catch(e){}
     const items=[];
-    if(plan){ plan.items.forEach(o=>{ if(!o.t||o.t.pseudo||o.work) return; const st=stageOf(o.t);
+    const BT=boardTimes(k);
+    if(plan){ plan.items.forEach(o=>{ if(!o.t||o.t.pseudo||o.work) return; const st=stageOf(o.t), key='t'+o.t.id;
         const landed=!!o.t.done||(st&&o.t.kind!=='pomo'&&isDone(st.id));
-        items.push({key:'t'+o.t.id,t:o.t,st,s:o.s,status:landed?'LANDED':(o.over||(o.fixed&&o.s<now-1))?'DELAYED':'BOARDING'}); });
-      plan.done.forEach(t=>items.push({key:'t'+t.id,t,st:stageOf(t),s:_hm2m(t.at)??-1,status:'LANDED'})); }
+        let status='LANDED', s=o.s;
+        if(!landed){ const air=o.run||(o.t.kind!=='pomo'&&P.run&&P.pomoMode==='org'&&window._orgTask&&window._orgTask===o.t.text);
+          if(air){ const b=BT[key]||(BT[key]={}); if(b.dep==null){ b.dep=Math.round(Math.min(now,o.s)); BT._dirty=1; } s=b.dep;
+            status=P.run&&P.phase==='work'?'AIRBORNE':'HOLDING'; }
+          else status=flightStatus(key,o.s,now,BT,o.over||(o.fixed&&o.s<now-1)); }
+        else { const dep=depOf(o.t,BT,key); if(dep!=null) s=dep; }
+        items.push({key,t:o.t,st,s,status}); });
+      plan.done.forEach(t=>{ const key='t'+t.id, dep=depOf(t,BT,key); items.push({key,t,st:stageOf(t),s:dep??_hm2m(t.at)??-1,status:'LANDED'}); }); }
+    saveBoardTimes(k,BT);
     // Rep des Tages: als eigener Abflug, wenn sie nicht schon eingeplant ist – vor der Arbeit, sonst danach, sonst gleich
     try{ const rd=repOfTheDay(); if(rd&&!items.some(x=>x.st&&x.st.id===rd.s.id&&x.status!=='LANDED')){
       const wk=plan?plan.items.find(o=>o.work):null, c5=m=>Math.ceil(m/5)*5; let at;
       if(wk&&now<wk.s-50) at=wk.s-50; else if(wk&&now<wk.e) at=wk.e+15; else at=c5(now+5);
-      items.push({key:'rep'+rd.s.id,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:Math.min(1439,at),status:'BOARDING',rep:rd}); } }catch(e){}
+      const key='rep'+rd.s.id, s0=Math.min(1439,at), air=P.run&&(P.pomoMode==='xrep'||P.pomoMode==='rep')&&(P.xrep?P.xrep.id===rd.s.id:true);
+      items.push({key,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:s0,status:air?'AIRBORNE':flightStatus(key,s0,now,BT,false),rep:rd}); saveBoardTimes(k,BT); } }catch(e){}
     items.sort((a,b)=>a.s-b.s);
     let fb=null; if(!items.length){ const id=S.activeId&&!isDone(S.activeId)?S.activeId:0; fb=id?ALL99.find(x=>x.id===id):getNextStage(); }
     const blk=(S.dayBlocks||[]).filter(b=>b.type!=='org'), dayH=Math.round(blk.reduce((a,b)=>a+(b.hours||0),0)*10)/10;
@@ -10801,6 +10881,7 @@ void main(){
         <div class="sky-bigrow"><div class="sky-flaps-big" id="sky-big" aria-hidden="true"></div><span class="sky-bigcap" id="sky-bigcap"></span></div>
         <p class="sky-title" id="sky-title" aria-live="polite"></p></div>
         <div class="sky-instr"><div class="sky-alt" id="sky-alt" role="img"><span class="sky-alt-cap">FL</span><div class="sky-alt-tape"><div class="sky-alt-col" id="sky-altcol"></div><div class="sky-alt-win" id="sky-altv">000</div></div><span class="sky-alt-sub">von 990</span></div>
+        <div class="sky-alt sky-vsi" id="sky-vsi" role="img"><span class="sky-alt-cap">V/S</span><svg viewBox="-50 -50 100 100" width="104" height="104" aria-hidden="true"><circle r="46" fill="rgba(4,8,30,.38)" stroke="rgba(255,255,255,.22)" stroke-width=".6"/><g id="sky-vsiticks"></g><path id="sky-vsibug" d="M0-45.5l-3.2-5.4h6.4z" fill="#4ade80" opacity="0"/><g id="sky-vsin" style="transform:rotate(-90deg)"><path d="M-2.2 4L0-38 2.2 4z" fill="#fff"/><circle r="5" fill="#1b2040" stroke="rgba(255,255,255,.6)" stroke-width=".8"/></g><text x="-17" y="21" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="5.5" letter-spacing=".4">×1000</text><text x="-17" y="28" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="5.5" letter-spacing=".4">FT/MIN</text></svg><span class="sky-alt-sub" id="sky-vsiv">–</span></div>
         <div id="sky-ringbox"><svg class="sky-ring" width="100%" height="100%" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
           <circle r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
           <circle id="sky-ring" r="56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)" style="transition:stroke-dasharray 1.2s cubic-bezier(.5,0,.1,1)"/>
@@ -10814,6 +10895,23 @@ void main(){
     return D;
   }
   // Höhenmesser: jede abgeschlossene Stage = 10 ft·100 (FL 10); 99 Stages = FL 990
+  // V/S-Anzeige (Variometer): aktuelles Lerntempo der letzten 3 Tage (inkl. heute) in Stage-Äquivalenten (8h = 1 Stage = 1000 ft).
+  // 0 steht links wie im Flugzeug, Steigen dreht im Uhrzeigersinn nach oben; der grüne Bug zeigt das nötige Tempo bis zur Deadline.
+  const VSI_A=v=>{ v=Math.max(0,v); const P=[[0,0],[500,55],[1000,95],[1500,125],[2000,150],[4000,172]]; for(let i=1;i<P.length;i++) if(v<=P[i][0]){ const [a0,b0]=P[i-1],[a1,b1]=P[i]; return b0+(b1-b0)*(v-a0)/(a1-a0); } return 172; };
+  function vsi(){ const n=$('sky-vsin'), tv=$('sky-vsiv'), box=$('sky-vsi'); if(!n) return;
+    const tk=$('sky-vsiticks'); if(tk&&!tk.childElementCount){ let h='';
+      [0,250,500,750,1000,1500,2000,3000,4000].forEach(v=>{ const a=(VSI_A(v)+180)*Math.PI/180, big=[0,500,1000,2000,4000].includes(v), r1=big?37:40;
+        h+=`<line x1="${(Math.cos(a)*r1).toFixed(1)}" y1="${(Math.sin(a)*r1).toFixed(1)}" x2="${(Math.cos(a)*44).toFixed(1)}" y2="${(Math.sin(a)*44).toFixed(1)}" stroke="#fff" stroke-width="${big?1.6:.9}" stroke-opacity="${big?.9:.55}"/>`;
+        if(big){ const lr=29; h+=`<text class="l" x="${(Math.cos(a)*lr).toFixed(1)}" y="${(Math.sin(a)*lr+2.6).toFixed(1)}" text-anchor="middle">${v?String(v/1000).replace('.',','):'0'}</text>`; } });
+      tk.innerHTML=h; }
+    let h3=0; try{ for(let i=0;i<3;i++) h3+=dayAchievements(_keyOf(_addDays(new Date(),-i))).learnH||0; }catch(e){}
+    const perDay=h3/3/STAGE_TARGET_H, fpm=Math.round(perDay*1000);
+    let need=null; try{ const pi=paceInfo(); if(pi&&pi.remaining) need=pi.need/7*1000; }catch(e){}
+    n.style.transform=`rotate(${(VSI_A(fpm)-90).toFixed(1)}deg)`;
+    const bug=$('sky-vsibug'); if(bug){ bug.style.opacity=need!=null?1:0; if(need!=null) bug.style.transform=`rotate(${VSI_A(need).toFixed(1)-90}deg)`; }
+    const t=(fpm>0?'+':'')+fpm+' fpm'; if(tv.textContent!==t) tv.textContent=t;
+    box.setAttribute('aria-label',`Variometer: aktuelles Tempo ${perDay.toFixed(2).replace('.',',')} Stages pro Tag (${Math.round(h3*10)/10} h in 3 Tagen)${need!=null?`, nötig ${(need/1000).toFixed(1).replace('.',',')} pro Tag`:''}`);
+    box.title=`Aktuelles Tempo (letzte 3 Tage): ${Math.round(h3*10)/10} h → ${perDay.toFixed(2).replace('.',',')} Stages/Tag${need!=null?` · grüne Marke = nötig bis zur Deadline: ${(need/1000).toFixed(1).replace('.',',')} Stages/Tag`:''}`; }
   function altimeter(){ const col=$('sky-altcol'), v=$('sky-altv'), box=$('sky-alt'); if(!col) return;
     if(!col.childElementCount){ let h=''; for(let fl=990;fl>=0;fl-=10) h+=`<i class="${fl%50?'':'m'}">${fl%50?'':String(fl).padStart(3,'0')}</i>`; col.innerHTML=h; }
     let n=0; try{ n=ALL99.filter(x=>isDone(x.id)).length; }catch(e){} const fl=n*10;
@@ -10853,14 +10951,14 @@ void main(){
       r.b.children[0].textContent=x.s>=0&&x.s<1440?fmt(x.s):'—'; fade(r.b.children[1],x.t.text||'');
       { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
       if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,60],['n',v.n,90,48],['d',v.d,170,30],['g',v.g,260,60]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
-      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status; }
-      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${x.status==='LANDED'?'erledigt':x.status==='DELAYED'?'überfällig':'offen'}`);
+      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
+      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
     // FLIP: verschobene Zeilen gleiten an ihren Platz, neue blenden ein
     if(!calm()) D.rows.forEach((r,k)=>{ if(first.has(k)){ const dy=first.get(k)-r.b.getBoundingClientRect().top; if(Math.abs(dy)>1) r.b.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'}); }
       else if(r.isNew){ r.b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}); r.isNew=false; } });
     const idx=it?d.items.indexOf(it):-1; D.el.querySelector('#sky-mark').style.display='none';
-    altimeter();
+    altimeter(); vsi();
     stickyAttach('board',board,{items:()=>[...board.querySelectorAll(':scope > .sky-row')],idx:()=>idx,vertical:true,cls:'sky-stk-board',pick:()=>{}});
     // Karte
     // Klappanzeige: Fach-Nummer bei Stages, sonst die geplante Abflugzeit – mit Kennzeichnung daneben
@@ -10872,7 +10970,7 @@ void main(){
     swap($('sky-bigcap'),cap);
     fade($('sky-title'),it?(it.rep?it.t.text:st?`#${st.id} ${st.t}`:it.t.text):st?`#${st.id} ${st.t}`:'Kein offener Stage');
     const all=d.items.length&&d.items.every(x=>x.status==='LANDED');
-    fade($('sky-label'),all?'Butter. Alle gelandet, Captain.':it&&it.status==='LANDED'?'Gelandet':it&&it.status==='DELAYED'?'Verspätet':'Nächster Abflug');
+    fade($('sky-label'),all?'Butter. Alle gelandet, Captain.':it&&it.status==='LANDED'?'Gelandet':it&&it.status==='AIRBORNE'?'In der Luft':it&&it.status==='HOLDING'?'Warteschleife':it&&it.status==='DELAYED'?'Verspätet':it&&it.status==='BOARDING'?'Boarding':'Nächster Abflug');
     const landed=it?it.status==='LANDED':false; fade($('sky-done'),landed?'Wieder öffnen':'Erledigt');
     let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     fade($('sky-start'),act?'Zur Fokus-Ansicht':'Block starten');
@@ -11176,6 +11274,20 @@ void main(){
   { const c0=$('content'); let ly=0; if(c0) c0.addEventListener('scroll',()=>{ const y=c0.scrollTop; root.classList.toggle('fx-scrolled',y>12);
       if(y>60&&y>ly+6) root.classList.add('fx-tbmin'); else if(y<ly-6||y<=60) root.classList.remove('fx-tbmin'); if(Math.abs(y-ly)>6) ly=y; },{passive:true}); }
   if(tb) tb.insertAdjacentHTML('beforeend','<span id="fx-sline"><i></i></span>');
+  // Obere Leiste passt sich der Breite an: Stufe für Stufe kompakter, bis alles hineinpasst; zuletzt Handy-Leiste (Menüknopf + wischbare Tabs)
+  const TBL=['tb-c1','tb-c2','tb-c3','tb-mob']; let tbW=0, tbTab='';
+  function tbFit(force){ const t=document.querySelector('.topbar'); if(!t) return; const w=innerWidth;
+    if(!force&&w===tbW&&tbTab===S.tab&&!root.classList.contains('tb-dirty')) return; const sameW=w===tbW; tbW=w; tbTab=S.tab;
+    if(!sameW||force){ root.classList.remove(...TBL); if(w>800){ for(const c of TBL){ if(t.scrollWidth<=t.clientWidth+1) break; root.classList.add(c); } } }
+    // Handy/Scroll-Modus: aktiven Tab sanft in die Mitte holen
+    if(t.scrollWidth>t.clientWidth+1){ const on=t.querySelector('.tab.on'); if(on){ const r=on.getBoundingClientRect(), tr=t.getBoundingClientRect();
+        const x=t.scrollLeft+r.left-tr.left-(tr.width-r.width)/2; t.scrollTo({left:Math.max(0,x),behavior:calm()?'auto':'smooth'}); } }
+    tbEdges(); }
+  function tbEdges(){ const t=document.querySelector('.topbar'); if(!t) return; const ov=t.scrollWidth>t.clientWidth+1;
+    root.classList.toggle('tb-fadel',ov&&t.scrollLeft>4); root.classList.toggle('tb-fader',ov&&t.scrollLeft<t.scrollWidth-t.clientWidth-4); }
+  if(tb) tb.addEventListener('scroll',tbEdges,{passive:true});
+  { let rq=0; addEventListener('resize',()=>{ cancelAnimationFrame(rq); rq=requestAnimationFrame(()=>{ tbFit(true); try{ stickyAll(); }catch(e){} }); }); }
+  try{ document.fonts&&document.fonts.ready.then(()=>{ tbFit(true); try{ stickyAll(); }catch(e){} }); }catch(e){}
   // NETZ-Lampe
   const tr=document.querySelector('.topbar-right');
   if(tr) tr.insertAdjacentHTML('afterbegin','<span class="fx-ann"><span class="fx-lamp" id="fx-lamp-net" title="Netzwerk: verbunden">NETZ</span><span class="fx-clock" id="fx-clock" role="button" tabindex="0" onclick="FX.showBrief()" onkeydown="if(event.key==\'Enter\')FX.showBrief()" title="Lernfenster 08:30–21:00"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="11" class="t"/><circle cx="14" cy="14" r="11" class="a" id="fx-arc" stroke-dasharray="69.12" stroke-dashoffset="0"/></svg><b id="fx-time">--:--</b></span></span>');
@@ -11186,7 +11298,7 @@ void main(){
     const ck=$('fx-clock'); if(ck){ const r=Math.max(0,E-Math.max(now,A)); ck.title='Antippen: Briefing · '+(now<A?'Lernfenster 08:30–21:00 · beginnt um 08:30':r?`Lernfenster 08:30–21:00 · noch ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} h`:'Lernfenster 08:30–21:00 · vorbei'); } }
   clockTick(); setInterval(clockTick,15000);
   function tick(){ const n=$('fx-lamp-net'); if(n){ const offl=navigator.onLine===false; n.classList.toggle('err',offl); n.title=offl?'Netzwerk: offline – Änderungen bleiben lokal, Sync folgt später':'Netzwerk: verbunden'; }
-    setSky(pickMood()); }
+    setSky(pickMood()); try{ if(S.tab==='dash'&&!focusOpen()&&D&&D.el.isConnected) dash(); }catch(e){} }
   addEventListener('online',tick); addEventListener('offline',tick); setInterval(tick,60000);
   const sd=document.querySelector('.sync-indicator .sync-dot');
   if(sd){ let to=0; const sy=()=>{ const l=sd.classList.contains('loading'); sd.parentElement.classList.toggle('fx-err',sd.classList.contains('err')); root.classList.toggle('fx-syncing',l); clearTimeout(to); if(l) to=setTimeout(()=>root.classList.remove('fx-syncing'),8000); };
@@ -11428,7 +11540,7 @@ void main(){
     if(tab==='dash') dash();
     if(tab==='pomo'){ const w=c&&c.firstElementChild; const t=$('pt'); const tc=t&&t.closest('#content > div > .raised');
       if(w&&tc&&on()&&!w.querySelector(':scope > .fx-pside')){ w.classList.add('fx-pgrid'); const side=document.createElement('div'); side.className='fx-pside'; tc.before(side); side.appendChild(tc); const cap=side.nextElementSibling; if(cap&&cap.classList.contains('pomo-capture')) side.appendChild(cap); } }
-    stickyAll(); popChecks(); noSky(); lensAll(); storms();
+    tbFit(); stickyAll(); popChecks(); noSky(); lensAll(); storms();
     pomo(); track(tab); kick();
   }
   // Klänge (nur mit „Töne“ an): Gong wie das Anschnallzeichen beim Blockstart, weiches Rauschen bei der Landung
