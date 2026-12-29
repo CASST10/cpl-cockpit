@@ -612,8 +612,8 @@ html.fx-on .logo span{color:rgb(var(--sky-a))}
 @property --x{syntax:'<length-percentage>';inherits:false;initial-value:50%}
 @property --y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget){border:0;border-radius:24px;
- background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,30,.48);
- -webkit-backdrop-filter:blur(28px) brightness(.55) saturate(180%);backdrop-filter:blur(28px) brightness(.55) saturate(180%);
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 40%),rgba(14,16,32,.6);
+ -webkit-backdrop-filter:blur(16px) brightness(.6) saturate(150%);backdrop-filter:blur(16px) brightness(.6) saturate(150%);
  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.14)}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap)){position:relative}
 html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
@@ -830,7 +830,7 @@ html.fx-on input[type=checkbox]:active{transform:scale(.85)}
 html.fx-nosky #sky-u{display:none!important}
 html.fx-nosky body{background:#0d0f1a}
 html.fx-on :is(#micro-modal,#test-modal){background:rgba(8,9,20,.94)}
-html.fx-on .todo-panel{background:linear-gradient(180deg,rgba(40,42,66,.9),rgba(14,15,30,.96));-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border-left:0;box-shadow:-20px 0 50px rgba(0,0,0,.4),inset .5px 0 0 rgba(255,255,255,.18);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+html.fx-on .todo-panel{background:linear-gradient(180deg,rgba(40,42,66,.9),rgba(14,15,30,.96));-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);border-left:0;box-shadow:-20px 0 50px rgba(0,0,0,.4),inset .5px 0 0 rgba(255,255,255,.18);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
 html.fx-on .todo-item{background:rgba(255,255,255,.05);border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);border-radius:14px}
 html.fx-on .todo-panel input,html.fx-on .todo-panel button:not(.primary){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
 /* Unterseiten-Leisten am Handy: waagrecht scrollen statt über den Rand laufen */
@@ -845,7 +845,7 @@ html.fx-on .sky-tools .sky-tool-link{background:none!important;border:0!importan
 .chk:not(.on):hover svg{opacity:.35}
 /* ═══ Liquid Glass (nach Apple): Lichtbruch im Glas (nur Chromium), spiegelnde Kanten, weiches Nachgeben beim Drücken ═══ */
 /* Header als echtes Glas: Unschärfe auf einer Unterlage, damit das fixe Menü nicht abgeschnitten wird */
-html.fx-on .topbar::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(26px) brightness(.6) saturate(180%);backdrop-filter:blur(26px) brightness(.6) saturate(180%)}
+html.fx-on .topbar::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(16px) brightness(.6) saturate(160%);backdrop-filter:blur(16px) brightness(.6) saturate(160%)}
 html.fx-lg .topbar[data-lens]::after{-webkit-backdrop-filter:blur(12px) brightness(.6) saturate(185%);backdrop-filter:blur(12px) brightness(.6) saturate(185%)}
 html.fx-on .topbar{box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 -.5px 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s,padding .35s cubic-bezier(.2,.9,.25,1),border-radius .35s}
 html.fx-on.fx-scrolled .topbar{border-radius:0 0 26px 26px;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 -.5px 0 rgba(255,255,255,.22)}
@@ -878,6 +878,10 @@ html.fx-on.fx-tbmin .topbar .logo{padding-top:8px;padding-bottom:8px;font-size:1
 /* Option „Hintergrund scharf“: Glas ohne Unschärfe, nur abgedunkelt (Lesbarkeit bleibt durch die Abdunklung) */
 html.fx-sharp :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.tbar-wrap),#pomo-widget,[data-lens],.modal-box,.todo-panel,.cal-cell){-webkit-backdrop-filter:brightness(.42) saturate(160%)!important;backdrop-filter:brightness(.42) saturate(160%)!important}
 html.fx-sharp .topbar::after{-webkit-backdrop-filter:brightness(.6) saturate(160%)!important;backdrop-filter:brightness(.6) saturate(160%)!important}
+/* Tabwechsel: Seite gleitet über den Bildschirmrand; während der halben Sekunde kein Weichzeichnen (spart viel GPU, Bewegung bleibt flüssig) */
+html.fx-on,html.fx-on body{overflow-x:clip}
+html.fx-sliding #content,html.fx-sliding .sky-tabghost>div{will-change:transform}
+html.fx-sliding :is(#content,.sky-tabghost) :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-glass,[data-lens],.cal-cell){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(18,22,52,.82)!important}
 /* Einstellungen */
 .fx-opt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .fx-opt button{position:relative;height:34px;font-size:12.5px;border-radius:18px;background:transparent;border:0;color:#fff;padding:0 6px}
@@ -892,11 +896,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v480</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v481</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v480</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v481</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2733,7 +2737,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=480;
+const APP_VERSION=481;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5531,7 +5535,7 @@ function buildWkBlock(w,ws){
   const wd=ws.filter(s=>isDone(s.id)).length;
   const wh=r(ws.reduce((a,s)=>a+getH(s.id),0));
   const pct=Math.round(wd/ws.length*100);
-  let h=`<div style="margin-bottom:12px">
+  let h=`<div class="fx-panel" style="margin-bottom:12px">
     <div class="wk-hdr" onclick="toggleWeek('${w}')">
       <span>${w}</span>
       <span class="wbadge">${wd}/${ws.length}</span>
@@ -10343,7 +10347,7 @@ void main(){
   c+=K*c3*(.55*exp(-d*2.));c*=1.-.32*dot(u-.5,u-.5);c+=(h(gl_FragCoord.xy+fract(T))-.5)*.018;gl_FragColor=vec4(c,1.);
 }`;
   const cv=$('sky-cv'); let gl=null, prog=null; const loc={};
-  try{ gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true}); }catch(e){}
+  try{ gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:false}); }catch(e){}
   if(gl){ try{
     const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
     prog=gl.createProgram();
@@ -11003,18 +11007,18 @@ void main(){
     const dir=Math.sign(TABIDX.indexOf(S.tab)-TABIDX.indexOf(snap.from))||1;
     if(tabGhost) tabGhost.remove();
     const g=document.createElement('div'); g.className='sky-tabghost'; g.setAttribute('aria-hidden','true');
-    Object.assign(g.style,{position:'fixed',left:snap.r.left+'px',top:snap.r.top+'px',width:snap.r.width+'px',height:snap.r.height+'px',overflow:'hidden',pointerEvents:'none',zIndex:2});
+    Object.assign(g.style,{position:'fixed',left:snap.r.left+'px',top:snap.r.top+'px',width:snap.r.width+'px',height:snap.r.height+'px',overflow:'visible',clipPath:'inset(0 -200vw)',pointerEvents:'none',zIndex:2});   // oben/unten begrenzt, seitlich frei bis über den Bildschirmrand
     const inner=document.createElement('div'); inner.style.cssText=`position:absolute;left:0;right:0;top:${-snap.st}px;padding:${snap.pad}`;
     snap.kids.forEach(k=>{ if(k.id==='sky-dash') return; k.querySelectorAll&&k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); k.removeAttribute&&k.removeAttribute('id'); inner.appendChild(k); });
     g.appendChild(inner); document.body.appendChild(g); tabGhost=g;
     // Karussell: die ganze Seite schiebt sich in Tab-Richtung weg, die neue kommt gleichzeitig von der anderen Seite
-    const W=snap.r.width, EZ2='cubic-bezier(.32,.72,0,1)', DUR=quick?120:460;
-    if(!quick) skyPan(dir);
-    (quick?g:inner).animate(quick?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:`translateX(${-dir*W}px)`,opacity:.5}],{duration:DUR,easing:EZ2,fill:'forwards'}).onfinish=()=>{ g.remove(); if(tabGhost===g) tabGhost=null; };
+    const W=innerWidth, EZ2='cubic-bezier(.32,.72,0,1)', DUR=quick?120:520;
+    if(!quick){ skyPan(dir); root.classList.add('fx-sliding'); clearTimeout(tabAfter._t); tabAfter._t=setTimeout(()=>root.classList.remove('fx-sliding'),DUR+60); }
+    (quick?g:inner).animate(quick?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:`translateX(${-dir*W}px)`}],{duration:DUR,easing:EZ2,fill:'forwards'}).onfinish=()=>{ g.remove(); if(tabGhost===g) tabGhost=null; };
     const vis=[...c.children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; });
     const targets=vis.length===1&&vis[0].children.length>1?[...vis[0].children].filter(k=>{ const r=k.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }):vis;
     if(quick) targets.slice(0,10).forEach(k=>k.animate([{opacity:0},{opacity:1}],{duration:120}));
-    else [...c.children].forEach(k=>k.animate([{transform:`translateX(${dir*W}px)`,opacity:.5},{transform:'none',opacity:1}],{duration:DUR,easing:EZ2}));
+    else { c.animate([{transform:`translateX(${dir*W}px)`},{transform:'none'}],{duration:DUR,easing:EZ2}); }
     if(!quick) c.querySelectorAll('.pfill,.mfill').forEach(b=>{ const r=b.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight) b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:500,delay:120,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}); });
   }
   // Häkchen federn
@@ -11074,6 +11078,11 @@ void main(){
     stickyAll(); popChecks(); noSky(); lensAll();
     pomo(); track(tab); kick();
   }
+  // Stage-Liste wird ohne ganzen Render neu gebaut (Filter, Suche): Filterknöpfe, Markierung und Glasflächen nachziehen
+  function listAfter(){ const f=S.stageFilter||'all';
+    document.querySelectorAll('#content button[onclick^="S.stageFilter="]').forEach(b=>{ const on1=(b.getAttribute('onclick')||'').startsWith("S.stageFilter='"+f+"'");
+      b.style.background=on1?'var(--blue)':''; b.style.borderColor=on1?'var(--blue)':''; b.style.color=on1?'#fff':''; });
+    if(on()){ stickyAll(); try{ stkSet('stfilt'); }catch(e){} lensAll(); } }
   // ── Einstellungen (Menü → 🎨 Darstellung) ──
   const MOODS=['auto','Morgen','Tag','Abend','Nacht','Sturm','Nebel','Schnee'];
   function open(){
@@ -11113,11 +11122,12 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
-(function(){ const r0=render; let lastTab=null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
+(function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
   FX.wrapFlip('_pdRenderModal');
+  if(typeof buildStageList==='function'){ const bs=buildStageList; buildStageList=function(){ const x=bs.apply(this,arguments); try{ FX.listAfter(); }catch(e){} return x; }; }
   const u0=updP; updP=function(){ const x=u0.apply(this,arguments); try{ FX.pomo(); }catch(e){} return x; };
   setTimeout(()=>{ try{ FX.after(); }catch(e){} },0); })();
 
