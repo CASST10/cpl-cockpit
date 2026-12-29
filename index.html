@@ -1018,11 +1018,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v513</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v514</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v513</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v514</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2859,7 +2859,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=513;
+const APP_VERSION=514;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -7763,9 +7763,26 @@ function setStageDoneDate(id,v){ const k=_dsToKey(v); if(!k||!isDone(id)||k>_key
 function _lastStudyDayBefore(id,beforeKey){ let best=null;
   (S.archive||[]).forEach(a=>{ const k=_dsToKey(a.date); if(!k||k>=beforeKey) return; if((a.blocks||[]).some(b=>b.stageId===id&&(b.type||'pomo')!=='rep')&&(!best||k>best)) best=k; });
   return best; }
+// Früheres Abschlussdatum aus dem Gist-Verlauf holen (nur lesen; neueste ältere Version mit anderem Datum)
+async function restoreDoneDateFromHistory(id,btn){ if(!gistOK()) return; const cur=_dsToKey((S.stageDoneDates||{})[id]);
+  const H={'Authorization':`token ${GIST_TOKEN}`,'Accept':'application/vnd.github.v3+json'}; if(btn){ btn.disabled=true; btn.textContent='🕘 suche…'; }
+  let found=null, seen=0;
+  try{
+    for(let pg=1;pg<=3&&!found&&seen<80;pg++){
+      const r=await fetch(`https://api.github.com/gists/${GIST_ID}/commits?per_page=100&page=${pg}`,{headers:H,cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status);
+      const L=await r.json(); if(!L.length) break;
+      for(const c of L){ if(found||seen>=80) break; seen++;
+        const r2=await fetch(`https://api.github.com/gists/${GIST_ID}/${c.version}`,{headers:H,cache:'no-store'}); if(!r2.ok) continue;
+        const d=await r2.json(); const f=d.files&&d.files[GIST_FILE]; if(!f) continue;
+        let content=f.content; if(f.truncated&&f.raw_url) content=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+        let v=null; try{ v=_dsToKey(((JSON.parse(content)||{}).stageDoneDates||{})[id]); }catch(e){}
+        if(v&&v!==cur) found=v; } }
+  }catch(e){ try{ _toast('Sync-Verlauf nicht erreichbar: '+e.message); }catch(_){} }
+  if(found){ setStageDoneDate(id,found); }
+  else { try{ _toast('Kein anderes Datum im Sync-Verlauf gefunden ('+seen+' Versionen geprüft)'); }catch(e){} if(btn){ btn.disabled=false; btn.textContent='🕘 aus Sync-Verlauf'; } } }
 function doneDateHTML(id){ const cur=_dsToKey((S.stageDoneDates||{})[id]); if(!cur) return ''; const today=_keyOf(new Date());
   const sug=cur===today?_lastStudyDayBefore(id,today):null;
-  return `<span style="font-size:11px;color:var(--text2);display:inline-flex;align-items:center;gap:4px" onclick="event.stopPropagation()">✓ fertig am <input type="date" value="${cur}" max="${today}" style="font-size:11px;padding:2px 4px;width:auto" title="Abschlussdatum ändern" onchange="setStageDoneDate(${id},this.value)"></span>${sug?`<button style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();setStageDoneDate(${id},'${sug}')" title="Letzter Lerntag vor heute für diesen Stage">↩ ${sug.split('-').reverse().join('.')} (letzter Lerntag)</button>`:''}`; }
+  return `<span style="font-size:11px;color:var(--text2);display:inline-flex;align-items:center;gap:4px" onclick="event.stopPropagation()">✓ fertig am <input type="date" value="${cur}" max="${today}" style="font-size:11px;padding:2px 4px;width:auto" title="Abschlussdatum ändern" onchange="setStageDoneDate(${id},this.value)"></span>${sug?`<button style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();setStageDoneDate(${id},'${sug}')" title="Letzter Lerntag vor heute für diesen Stage">↩ ${sug.split('-').reverse().join('.')} (letzter Lerntag)</button>`:''}${cur===today&&typeof gistOK==='function'&&gistOK()?`<button style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();restoreDoneDateFromHistory(${id},this)" title="Sucht im Sync-Verlauf das Datum, das vorher eingetragen war">🕘 aus Sync-Verlauf</button>`:''}`; }
 
 // ── LHGA / JAVA / REP DAY BLOCKS ─────────────────────────────────
 function addLhgaBlock(){
@@ -8649,70 +8666,90 @@ function showDayEnd(){
   const el=document.getElementById('day-end-modal');
   if(el){el.style.display='flex';return;}
 
-  const today=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+  const now=new Date(), tk=_keyOf(now), today=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
   const dayBlocks=S.dayBlocks||[];
   const learnBlocks=dayBlocks.filter(b=>b.type!=='org');
   const orgBlocks=dayBlocks.filter(b=>b.type==='org');
-  const totalMins=learnBlocks.reduce((a,b)=>a+b.mins,0);
-  const totalH=Math.floor(totalMins/60)+'h '+(totalMins%60?totalMins%60+'min':'');
-  const pomos=learnBlocks.filter(b=>b.type==='pomo'||b.mins===50||b.mins===25).length;
-  const orgMins=orgBlocks.reduce((a,b)=>a+b.mins,0);
-  const done=dayBlocks.filter(b=>b.done).length;
-  const open=dayBlocks.filter(b=>!b.done).length;
+  const totalMins=Math.round(learnBlocks.reduce((a,b)=>a+(+b.mins||0),0));
+  const fmtM=m=>{ m=Math.round(m||0); return m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'min':''):m+'min'; };
+  const totalH=totalMins?fmtM(totalMins):'0min';
+  const orgMins=Math.round(orgBlocks.reduce((a,b)=>a+(+b.mins||0),0));
+  let A={}, Y={}, avg7=0, wk=0;
+  try{ A=dayAchievements(tk); const y=_addDays(now,-1); Y=dayAchievements(_keyOf(y));
+    let sum=0; for(let i=1;i<=7;i++) sum+=dayAchievements(_keyOf(_addDays(now,-i))).learnH||0; avg7=r(sum/7);
+    const dow=(now.getDay()+6)%7; for(let i=0;i<=dow;i++) wk+=dayAchievements(_keyOf(_addDays(now,-i))).learnH||0; wk=r(wk); }catch(e){}
+  const pomos=A.focus!=null?A.focus:learnBlocks.filter(b=>(b.mins||0)>=20).length;
   const stageIds=[...new Set(dayBlocks.filter(b=>b.stageId).map(b=>b.stageId))];
-  const stagesWorkedOn=stageIds.length;
-  const stagesCompletedToday=stageIds.filter(id=>isDone(id)).length;
-
-  // Get open todos for tomorrow suggestions
+  const stagesDone=A.stagesDone||[];
+  const planned=pdTasksOn(tk), openPlanned=planned.filter(t=>!t.done);
+  const doneTodos=(S.todos||[]).filter(t=>t.done&&(t.doneDay===tk||(!t.doneDay&&t.day===tk)));
   const openTodos=(S.todos||[]).filter(t=>!t.done&&t.type!=='idea');
+  const lh=r(totalMins/60), dY=r(lh-(Y.learnH||0)), dA=r(lh-avg7);
+  const sgn=v=>(v>0?'+':'')+v+'h';
+  const sec=t=>`<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px">${t}</div>`;
+  let cheer='';
+  if(stagesDone.length) cheer=`🎉 ${stagesDone.length===1?'Ein Stage':stagesDone.length+' Stages'} abgeschlossen — stark!`;
+  else if(lh>0&&dA>0) cheer=`📈 ${sgn(dA)} über deinem 7-Tage-Schnitt.`;
+  else if(lh>0) cheer='✅ Jeder Block zählt — morgen geht es weiter.';
+  else cheer='🌙 Heute ohne Lernzeit — morgen ist ein neuer Anlauf.';
+
+  // Zeitverteilung
+  const parts=[['📚 Stages',A.stageH,'#60A5FA'],['🔁 REP',A.repH,'#34D399'],['🏫 LHGA',A.lhgaH,'#A78BFA'],['☕ Java',A.javaH,'#F59E0B'],['📋 Orga',A.orgH,'#94A3B8']].filter(x=>x[1]>0);
+  const ptot=parts.reduce((a,x)=>a+x[1],0)||1;
+  const distHTML=parts.length?`<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--bg3)">${parts.map(x=>`<div title="${x[0]} ${x[1]}h" style="width:${x[1]/ptot*100}%;background:${x[2]}"></div>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-top:6px">${parts.map(x=>`<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x[2]};margin-right:4px"></span>${x[0]} ${x[1]}h</span>`).join('')}</div>`:'';
+
+  // Pro Stage
+  const stIds=[...new Set([...stagesDone,...stageIds,...Object.keys(A.loByStage||{}).map(Number)])];
+  const stageHTML=stIds.map(id=>{ const st=ALL99.find(x=>x.id===id); if(!st) return '';
+    const m=dayBlocks.filter(b=>b.stageId===id).reduce((a,b)=>a+(+b.mins||0),0), tot=getH(id), pc=Math.min(100,Math.round(tot/STAGE_TARGET_H*100));
+    const fin=stagesDone.includes(id), lo=(A.loByStage||{})[id]||0, rep=dayBlocks.some(b=>b.stageId===id&&b.type==='rep');
+    return `<div style="display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:600">${fin?'✅':rep?'🔁':'📚'} #${id} ${loEsc(st.t)}</div><div style="font-size:12px;color:var(--text2);text-align:right">${m?fmtM(m)+' heute':''}</div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;max-width:160px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${fin||tot>=STAGE_TARGET_H?'var(--green)':'var(--blue)'}"></div></div><span style="font-size:11px;color:var(--text3)">${r(tot)}h / ${STAGE_TARGET_H}h</span></div>
+      <div style="font-size:11px;color:var(--text3);text-align:right">${[fin?'<span style="color:var(--green)">fertig</span>':'',lo?lo+' Lernziele':'',rep?'Repetition':''].filter(Boolean).join(' · ')}</div></div>`; }).join('');
+
+  // Tagesverlauf
+  const ico={pomo:'⏱',lhga:'🏫',java:'☕',rep:'🔁',org:'🗂'};
+  const flow=[...dayBlocks].sort((a,b)=>(a.ts||'').localeCompare(b.ts||'')||(a.id||0)-(b.id||0));
+  const flowHTML=flow.map(b=>{ const st=b.stageId?ALL99.find(x=>x.id===b.stageId):null;
+    return `<div style="display:grid;grid-template-columns:46px 18px 1fr auto;gap:6px;align-items:baseline;padding:3px 0;font-size:12px;${b.done===false?'opacity:.55':''}">
+      <span style="color:var(--text3);font-variant-numeric:tabular-nums">${b.ts||'–'}</span><span>${ico[b.type]||'📝'}</span>
+      <span style="min-width:0">${st?'#'+st.id+' '+loEsc(st.t):loEsc(b.label||'')}${b.topic?`<span style="color:var(--text3)"> · ${loEsc(b.topic)}</span>`:''}</span>
+      <span style="color:var(--text2)">${fmtM(+b.mins||0)}</span></div>`; }).join('');
+
+  // Weitere Erfolge
+  let C={}; try{ C=cardDayStats(tk)||{}; }catch(e){}
+  const extra=[A.lo?`🎯 ${A.lo} Lernziele abgehakt`:'', A.reps?`🔁 ${A.reps} Repetition${A.reps>1?'en':''}`:'', C.cards?`⚡ ${C.cards} Karten (${C.pct} % sicher)`:'', A.lhga?`🏫 ${A.lhga} LHGA-Aufgaben`:'', (A.notes+A.wf)?`✍️ ${A.notes+A.wf} Notizen & Schritte`:'', orgMins?`🗂 ${fmtM(orgMins)} Organisatorisches`:''].filter(Boolean);
 
   const overlay=document.createElement('div');
   overlay.className='modal-overlay';
   overlay.id='day-end-modal';
   overlay.innerHTML=`
-    <div class="modal-box">
+    <div class="modal-box" style="max-height:92vh;overflow-y:auto">
       <div class="modal-title">🌙 Tagesabschluss</div>
+      <div style="font-size:12px;color:var(--text2);margin:-8px 0 10px">${today} · ${cheer}</div>
       <div class="modal-stats" style="grid-template-columns:repeat(5,1fr)">
-        <div>
-          <div class="modal-stat-lbl" style="color:var(--blue)">Lernzeit</div>
-          <div class="modal-stat-val" style="color:var(--blue)">${totalH||'0:00'}</div>
-        </div>
-        <div>
-          <div class="modal-stat-lbl" style="color:var(--blue)">Pomodoros</div>
-          <div class="modal-stat-val" style="color:var(--blue)">${pomos}</div>
-        </div>
-        <div>
-          <div class="modal-stat-lbl" style="color:#A78BFA">Stages</div>
-          <div class="modal-stat-val" style="color:#A78BFA">${stagesWorkedOn}</div>
-          ${stagesCompletedToday>0?`<div style="font-size:10px;color:var(--green)">${stagesCompletedToday} fertig</div>`:''}
-        </div>
-        <div>
-          <div class="modal-stat-lbl" style="color:var(--green)">Erledigt</div>
-          <div class="modal-stat-val" style="color:var(--green)">${done}</div>
-        </div>
-        <div>
-          <div class="modal-stat-lbl" style="color:var(--amber)">Offen</div>
-          <div class="modal-stat-val" style="color:var(--amber)">${open}</div>
-        </div>
+        <div><div class="modal-stat-lbl" style="color:var(--blue)">Lernzeit</div><div class="modal-stat-val" style="color:var(--blue)">${totalH}</div></div>
+        <div><div class="modal-stat-lbl" style="color:var(--blue)">Pomodoros</div><div class="modal-stat-val" style="color:var(--blue)">${pomos}</div></div>
+        <div><div class="modal-stat-lbl" style="color:#A78BFA">Stages</div><div class="modal-stat-val" style="color:#A78BFA">${stageIds.length}</div>${stagesDone.length?`<div style="font-size:10px;color:var(--green)">${stagesDone.length} fertig</div>`:''}</div>
+        <div><div class="modal-stat-lbl" style="color:var(--green)">Erledigt</div><div class="modal-stat-val" style="color:var(--green)">${doneTodos.length}</div><div style="font-size:10px;color:var(--text3)">Aufgaben</div></div>
+        <div><div class="modal-stat-lbl" style="color:var(--amber)">Offen</div><div class="modal-stat-val" style="color:var(--amber)">${openPlanned.length}</div><div style="font-size:10px;color:var(--text3)">von heute</div></div>
       </div>
 
-      ${dayBlocks.length>0?`
-      <div style="margin-bottom:14px">
-        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">📋 Aufgaben heute</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
-          <div>
-            ${dayBlocks.filter(b=>b.done).slice(0,5).map(b=>{
-              const s=b.stageId?ALL99.find(s=>s.id===b.stageId):null;
-              return `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;color:var(--green)">✓ ${s?'#'+s.id+' '+s.t.split(' ').slice(0,2).join(' '):b.label}</div>`;
-            }).join('')||'<span style="color:var(--text3)">Keine Aufgaben heute</span>'}
-          </div>
-          <div style="color:var(--text2);text-align:right">
-            ${dayBlocks.filter(b=>b.done).slice(0,5).map(b=>`<div style="padding:4px 0">${b.mins}min</div>`).join('')||'<span style="color:var(--text3)">Keine Lernzeit erfasst</span>'}
-          </div>
-        </div>
-      </div>`:''}
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;text-align:center">
+        <div class="raised" style="padding:8px"><div style="color:var(--text3)">vs. gestern</div><b style="color:${dY>=0?'var(--green)':'var(--amber)'}">${sgn(dY)}</b><div style="color:var(--text3);font-size:11px">gestern ${r(Y.learnH||0)}h</div></div>
+        <div class="raised" style="padding:8px"><div style="color:var(--text3)">vs. 7-Tage-Schnitt</div><b style="color:${dA>=0?'var(--green)':'var(--amber)'}">${sgn(dA)}</b><div style="color:var(--text3);font-size:11px">Schnitt ${avg7}h/Tag</div></div>
+        <div class="raised" style="padding:8px"><div style="color:var(--text3)">Diese Woche</div><b>${wk}h</b><div style="color:var(--text3);font-size:11px">seit Montag</div></div>
+      </div>
 
-      <div class="modal-2col">
+      ${distHTML?sec('⏱ Zeitverteilung')+distHTML:''}
+      ${stageHTML?sec('📚 Stages heute')+stageHTML:''}
+      ${extra.length?sec('🏆 Ausserdem')+`<div style="display:flex;flex-wrap:wrap;gap:6px">${extra.map(x=>`<span class="pd-chip" style="font-size:12px">${x}</span>`).join('')}</div>`:''}
+      ${flowHTML?`<details style="margin-top:12px"><summary style="cursor:pointer;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">🕒 Tagesverlauf (${flow.length} Einträge)</summary><div style="margin-top:6px">${flowHTML}</div></details>`:''}
+      ${doneTodos.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">✅ Erledigte Aufgaben (${doneTodos.length})</summary><div style="margin-top:6px">${doneTodos.map(t=>`<div style="font-size:12px;color:var(--green);padding:2px 0">✓ ${t.text}${t.min?` <span style="color:var(--text3)">· ${_pdMin(t.min)}</span>`:''}</div>`).join('')}</div></details>`:''}
+
+      <div class="modal-2col" style="margin-top:14px">
         <div>
           <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">📝 REFLEXION</div>
           <textarea class="modal-ta" id="de-reflect" placeholder="Wie war der Tag? Was lief gut, was schwierig?">${S.dayNote||''}</textarea>
@@ -8724,12 +8761,14 @@ function showDayEnd(){
         </div>
       </div>
 
-      ${openTodos.length?`
+      ${openPlanned.length?`
       <div style="margin-bottom:14px;padding:10px;background:var(--amber-dim);border-radius:8px;border:1px solid #5a3a00">
-        <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:6px">⚠️ ${openTodos.length} offene Todo${openTodos.length>1?'s':''} von heute</div>
-        ${openTodos.slice(0,3).map(t=>`<div style="font-size:11px;color:var(--text2);padding:2px 0">→ ${t.text}</div>`).join('')}
-        ${openTodos.length>3?`<div style="font-size:11px;color:var(--text3)">+${openTodos.length-3} weitere</div>`:''}
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="font-size:12px;font-weight:600;color:var(--amber);flex:1">⚠️ ${openPlanned.length} heute geplant, noch offen</div>
+          <button style="font-size:11px;padding:3px 9px" onclick="deMoveOpen()" title="Alle offenen Einträge von heute auf morgen verschieben">↷ Alle auf morgen</button></div>
+        ${openPlanned.slice(0,4).map(t=>`<div style="font-size:11px;color:var(--text2);padding:2px 0">→ ${t.text}${t.min?` <span style="color:var(--text3)">· ${_pdMin(t.min)}</span>`:''}</div>`).join('')}
+        ${openPlanned.length>4?`<div style="font-size:11px;color:var(--text3)">+${openPlanned.length-4} weitere</div>`:''}
       </div>`:''}
+      ${openTodos.length>openPlanned.length?`<div style="font-size:11px;color:var(--text3);margin:-6px 0 12px">Dazu ${openTodos.length-openPlanned.length} offene Einträge in der Sammelliste oder an anderen Tagen.</div>`:''}
 
       <div style="display:flex;gap:8px">
         <button class="primary" onclick="saveDayEnd()" style="flex:1;padding:10px">✓ Speichern</button>
@@ -8739,6 +8778,11 @@ function showDayEnd(){
   document.body.appendChild(overlay);
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayEnd();});
 }
+// Offene Einträge von heute auf morgen schieben; Eingaben im Fenster bleiben erhalten
+function deMoveOpen(){ const rf=document.getElementById('de-reflect')?.value, tm=document.getElementById('de-tomorrow')?.value;
+  pdTasksOn(_pdK(0)).filter(t=>!t.done).forEach(t=>pdSchedule(t.id,_pdK(1))); saveState();
+  closeDayEnd(); showDayEnd(); const a=document.getElementById('de-reflect'), b=document.getElementById('de-tomorrow'); if(a&&rf!=null) a.value=rf; if(b&&tm!=null) b.value=tm;
+  try{ _toast('↷ Offene Einträge auf morgen verschoben'); }catch(e){} }
 function saveDayEnd(plan){
   S.dayNote=document.getElementById('de-reflect')?.value||'';
   const tf=document.getElementById('de-tomorrow')?.value||'';
