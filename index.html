@@ -982,7 +982,9 @@ html.fx-on #content :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-gla
 .sky-vs{position:relative;width:26px;height:120px;border-radius:0 12px 12px 0;background:rgba(4,8,30,.28);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18);overflow:visible}
 .sky-vs svg{display:block;overflow:hidden;border-radius:0 12px 12px 0}
 .sky-vs text.l{font:600 7px ui-monospace,Menlo,monospace;fill:rgba(255,255,255,.8)}
-.sky-vs text.u{font-size:5.5px;fill:rgba(255,255,255,.55)}
+.sky-vs text.u{font-size:5px;fill:rgba(255,255,255,.55)}
+.sky-vs text.neg{fill:#ff9a9a}
+.sky-vs-d.neg{color:#ff7b7b}
 #sky-vsin{transform-origin:40px 60px;transform-box:view-box;transition:transform 1.6s cubic-bezier(.3,.1,.2,1);filter:drop-shadow(0 0 2px rgba(255,255,255,.5))}
 #sky-vsibug{transition:transform 1.6s cubic-bezier(.3,.1,.2,1),opacity .6s}
 .sky-vs-d{position:absolute;left:0;right:0;top:-15px;text-align:center;font:600 10px/1 ui-monospace,Menlo,monospace;color:#7ff0bd;letter-spacing:0}
@@ -1095,11 +1097,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v522</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v523</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v522</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v523</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2936,7 +2938,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=522;
+const APP_VERSION=523;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10641,8 +10643,12 @@ void main(){
     float cx=(cb.x-.5)*as+w*.5*hg*hg;if(p.x<cx-w*3.5||p.x>cx+w*6.5)continue;
     float sd=cb.w*7.31,tx=f(vec2(p.x*24.+sd,y*24.-T*.01)),tb=f(vec2(p.x*9.+sd,y*9.));
     // Turm: Blumenkohl-Rand aus Quellungen, oben schmaler
-    float wc=w*(1.05-.3*smoothstep(0.,.8,hg))+(tb-.5)*w*1.5+(tx-.5)*w*.45;
-    float col=smoothstep(.006,-.006,abs(p.x-cx)-wc)*smoothstep(.84,.74,hg);
+    float lob=.22*sin(hg*17.+sd)+.14*sin(hg*31.+sd*1.7);   // Quellungen am Rand
+    float wc=w*(1.05-.3*smoothstep(0.,.8,hg)+lob)+(tb-.5)*w*1.1+(tx-.5)*w*.35;
+    float col=smoothstep(.005,-.005,abs(p.x-cx)-wc)*smoothstep(.84,.76,hg);
+    // Blumenkohl-Kuppen oben am Turm
+    for(int q=0;q<3;q++){ float fq=float(q); vec2 kc=vec2(cx+w*(fq-1.)*.75,yb+ht*(.66+.07*sin(fq*2.3+sd))); float kr=w*(.62+.12*fq*(1.-fq*.4));
+      col=max(col,smoothstep(.006,-.006,length(vec2(p.x,y)-kc)-kr-(tx-.5)*w*.25)); }
     // Amboss: flache, scharfe Oberkante, zieht windabwärts aus und franst aus; Unterseite mit Mammatus-Beulen
     float ax=(p.x-(cx-w*1.3))/(w*6.);float tp=.95-.05*smoothstep(.3,1.,ax)+(f(vec2(p.x*40.,sd))-.5)*.03,th=mix(.22,.04,clamp(ax,0.,1.));
     float mm=pow(abs(sin(ax*34.+sd)),3.)*.035*smoothstep(.15,.6,ax);
@@ -10654,8 +10660,11 @@ void main(){
     float a=max(max(col,anv),dm);if(a<.003)continue;
     // Licht: Sonnen-/Mondseite heller, Basis und Amboss-Unterseite dunkel, Textur aus Quellungen
     float sdir=sign(s.x-cx+1e-4),side=clamp((p.x-cx)/(w*1.6)*sdir,-1.,1.);
-    float li=clamp(.42+.3*side+.35*hg+.25*(tx-.5)+.2*(tb-.5),0.,1.);li*=mix(1.,.55,anv*smoothstep(bt+.08,bt,hg));li*=mix(.55,1.,smoothstep(0.,.25,hg));
-    vec3 cc=mix(c4*.55+c2*.1,c3*.85+c4*.15,li);cc=mix(cc,c1,.22);
+    float t2=f(vec2(p.x*14.+sd,y*14.)),rl=f(vec2((p.x-sdir*.006)*14.+sd,(y-.004)*14.));   // Relief: Quellungen werfen kleine Schatten
+    float li=clamp(.4+.28*side+.35*hg+(t2-rl)*3.+.1*(tx-.5)+.15*(tb-.5),0.,1.);li*=mix(1.,.55,anv*smoothstep(bt+.08,bt,hg));li*=mix(.55,1.,smoothstep(0.,.25,hg));
+    vec3 cc=mix(c4*.5+c2*.12,c3*.9+vec3(.08),li);cc=mix(cc,c1,.18);
+    cc=mix(cc,cc*1.15+c3*.12,anv*smoothstep(tp-.06,tp,hg));   // Amboss-Oberkante heller
+    cc*=1.-.07*anv*smoothstep(.35,.75,n(vec2(p.x*9.+sd,y*240.)));   // Faserstruktur im Amboss
     cc+=c3*I*.25*pow(clamp(side,0.,1.),3.)*smoothstep(.2,.9,hg);   // Randlicht zur Sonne
     // Blitze: Leuchten im Inneren (flackernd) und ab und zu ein sichtbarer Blitz aus dem Amboss
     float ep=floor(T*1.25+cb.w),r1=h(vec2(ep,cb.w)),fk=fract(T*1.25+cb.w);
@@ -10715,7 +10724,7 @@ void main(){
   // Schwache Fächer (unter der Rep-Grenze) stehen als Gewitterzellen am Horizont; wiederholt man sie, lösen sie sich langsam auf
   const cbCur=new Float32Array(16), cbT=new Float32Array(16);
   function storms(){ cbT.fill(0); let L=[]; try{ L=fachAmpel().filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,4); }catch(e){}
-    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([.1+.8*((hs*.6180339)%1),.8+Math.min(.6,(REP_PASS-o.avg)/40),1,hs%50],i*4); });
+    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),.8+Math.min(.6,(REP_PASS-o.avg)/40),1,hs%50],i*4); });
     kick(); }
   function stormStep(d){ for(let i=0;i<4;i++){ const k=i*4; if(cbT[k+2]>0){ cbCur[k]=cbT[k]; cbCur[k+1]=cbT[k+1]; cbCur[k+3]=cbT[k+3]; } cbCur[k+2]+=(cbT[k+2]-cbCur[k+2])*Math.min(1,d*.35); if(cbCur[k+2]<.005&&!cbT[k+2]) cbCur[k+2]=0; } }
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
@@ -10991,25 +11000,26 @@ void main(){
     return D;
   }
   // Höhenmesser: jede abgeschlossene Stage = 10 ft·100 (FL 10); 99 Stages = FL 990
-  // V/S wie im PFD: schmaler Streifen rechts am Höhenband, 0 in der Mitte, Steigen nach oben (nicht linear), Zeiger von rechts aussen.
-  // Einheit bewusst einfach: Lernstunden pro Tag (Schnitt der letzten 3 Tage inkl. heute). Skala 1 · 2 · 4 · 8 · 12 h/Tag.
-  // Grüne Marke = nötige Stunden pro Tag bis zur Deadline (offene Stages × 8 h / verbleibende Tage); oben angeschlagen, wenn mehr als 12 h nötig wären.
-  const VSY=v=>{ const a=Math.abs(v), P=[[0,0],[1,14],[2,24],[4,36],[8,47],[12,54]]; let y=55; for(let i=1;i<P.length;i++) if(a<=P[i][0]){ const [a0,b0]=P[i-1],[a1,b1]=P[i]; y=b0+(b1-b0)*(a-a0)/(a1-a0); break; } return 60-(v<0?-y:y); };
+  // V/S wie im PFD: schmaler Streifen rechts am Höhenband, Zeiger von rechts aussen, nicht linear (1 · 2 · 4 · 8).
+  // 0 = nötiges Tempo bis zur Deadline. Ausschlag = aktuelles Lerntempo (Schnitt der letzten 3 Tage, h/Tag) minus nötiges Tempo:
+  // oben = schneller als nötig (Steigflug), unten (rot) = zu langsam.
+  const VSY=v=>{ const a=Math.abs(v), P=[[0,0],[1,16],[2,28],[4,40],[8,52]]; let y=55; for(let i=1;i<P.length;i++) if(a<=P[i][0]){ const [a0,b0]=P[i-1],[a1,b1]=P[i]; y=b0+(b1-b0)*(a-a0)/(a1-a0); break; } return 60-(v<0?-y:y); };
   function vsi(){ const n=$('sky-vsin'), tv=$('sky-vsiv'), box=$('sky-vsi'); if(!n) return;
-    const tk=$('sky-vsiticks'); if(tk&&!tk.childElementCount){ let h='';
-      [-8,-4,-2,-1,0,1,2,4,8,12].forEach(v=>{ const y=VSY(v).toFixed(1), big=v===0||[2,4,8,12].includes(Math.abs(v));
-        h+=`<line x1="${v===0?4:8}" y1="${y}" x2="${big?15:12}" y2="${y}" stroke="#fff" stroke-opacity="${v===0?.95:big?.8:.5}" stroke-width="${v===0?1.6:1}"/>`;
-        if(big&&v>0) h+=`<text x="21.5" y="${(+y+2.6).toFixed(1)}" text-anchor="middle" class="l">${v}</text>`; });
-      h+=`<text x="13" y="100" text-anchor="middle" class="l u">h/Tag</text>`;
+    const tk=$('sky-vsiticks'); if(tk&&!tk.childElementCount){ let h=`<rect x="0" y="60" width="26" height="60" fill="rgba(255,70,70,.16)"/><line x1="0" y1="60" x2="26" y2="60" stroke="rgba(255,90,90,.5)" stroke-width=".6"/>`;
+      [-8,-4,-2,-1,0,1,2,4,8].forEach(v=>{ const y=VSY(v).toFixed(1), big=v===0||[2,4,8].includes(Math.abs(v));
+        h+=`<line x1="${v===0?4:8}" y1="${y}" x2="${big?15:12}" y2="${y}" stroke="${v<0?'#ff8a8a':'#fff'}" stroke-opacity="${v===0?.95:big?.8:.5}" stroke-width="${v===0?1.6:1}"/>`;
+        if(big&&v!==0) h+=`<text x="21.5" y="${(+y+2.6).toFixed(1)}" text-anchor="middle" class="l${v<0?' neg':''}">${Math.abs(v)}</text>`; });
+      h+=`<text x="13" y="${(VSY(0)+9).toFixed(1)}" text-anchor="middle" class="l u">REQ</text>`;
       tk.innerHTML=h; }
     let h3=0; try{ for(let i=0;i<3;i++) h3+=dayAchievements(_keyOf(_addDays(new Date(),-i))).learnH||0; }catch(e){}
-    const hpd=h3/3, spd=hpd/STAGE_TARGET_H;
+    const hpd=h3/3;
     let need=null; try{ const pi=paceInfo(); if(pi&&pi.remaining) need=pi.need/7*STAGE_TARGET_H; }catch(e){}
-    { const y=VSY(hpd), L=Math.hypot(37,60-y); n.setAttribute('x2',(40-L).toFixed(1)); n.style.transform=`rotate(${(Math.atan2(60-y,37)*180/Math.PI).toFixed(2)}deg)`; }
-    const bug=$('sky-vsibug'); if(bug){ bug.setAttribute('opacity',need!=null?1:0); if(need!=null) bug.setAttribute('transform',`translate(0,${Math.max(5,VSY(need)).toFixed(1)})`); }
-    const f1=v=>(Math.round(v*10)/10).toString().replace('.',',');
-    const t=hpd>=.05?f1(hpd)+'h':''; if(tv.textContent!==t) tv.textContent=t;
-    const txt=`V/S ${f1(hpd)} h Lernen pro Tag (Schnitt der letzten 3 Tage: ${f1(h3)} h) ≈ ${spd.toFixed(2).replace('.',',')} Stages pro Tag${need!=null?` · grüne Marke = nötig bis zur Deadline: ${f1(need)} h pro Tag`:''}. Höhenmesser: 1 Stage = 1000 ft.`;
+    const dv=need!=null?hpd-need:hpd, neg=dv<-.05;
+    { const y=VSY(dv), L=Math.hypot(37,60-y); n.setAttribute('x2',(40-L).toFixed(1)); n.style.transform=`rotate(${(Math.atan2(60-y,37)*180/Math.PI).toFixed(2)}deg)`; n.setAttribute('stroke',neg?'#ff6b6b':'#fff'); }
+    const bug=$('sky-vsibug'); if(bug) bug.setAttribute('opacity',0);
+    const f1=v=>(Math.round(Math.abs(v)*10)/10).toString().replace('.',',');
+    const t=Math.abs(dv)>=.05?(dv>0?'+':'−')+f1(dv)+'h':'0'; if(tv.textContent!==t) tv.textContent=t; tv.classList.toggle('neg',neg);
+    const txt=`V/S: ${dv>=0?'+':'−'}${f1(dv)} h/Tag gegenüber dem nötigen Tempo. Du lernst im Schnitt der letzten 3 Tage ${f1(hpd)} h pro Tag${need!=null?`, nötig bis zur Deadline sind ${f1(need)} h pro Tag (0 auf der Skala)`:''}. Unter 0 (rot) = zu langsam.`;
     box.setAttribute('aria-label',txt); box.title=txt; }
   function altimeter(){ const col=$('sky-altcol'), v=$('sky-altv'), box=$('sky-alt'); if(!col) return;
     if(!col.childElementCount){ let h=''; for(let fl=990;fl>=0;fl-=10) h+=`<i class="${fl%50?'':'m'}">${fl%50?'':String(fl).padStart(3,'0')}</i>`; col.innerHTML=h; }
@@ -11086,7 +11096,8 @@ void main(){
     // übrige Dashboard-Inhalte als Ebenen (fliegen beim Start mit weg)
     let n=0; [...$('content').children].forEach(c=>{ if(c!==D.el){ c.classList.add('sky-layer','d2'); c.style.setProperty('--z',4); c.style.setProperty('--fy',(240+(n++)*20)+'px'); } });
   }
-  function startBlock(){ morphSel=null;
+  let pwBefore=null; const pwVis=()=>{ const w=$('pomo-widget'); return !!(w&&w.classList.contains('visible')); };
+  function startBlock(){ morphSel=null; pwBefore=pwVis();
     let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage); chime();
       if(it&&it.rep){ try{ repStartTimer(it.st.id,it.rep.rp.iv,45); }catch(e){} }
@@ -11270,13 +11281,13 @@ void main(){
   }
   let fSince=0;
   // Aus Pomodoro oder Stages direkt in die Fokus-Ansicht: Block starten (falls nötig) und aus dem Knopf/der Uhr heraus aufgehen
-  function focusFrom(sel,start){ morphSel=sel||null; grabSrc(); let st=false;
+  function focusFrom(sel,start){ morphSel=sel||null; grabSrc(); pwBefore=pwVis(); let st=false;
     if(start){ let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){} if(!act){ chime(); toggleP(); st=true; } }
     enterFocus(st); }
-  function focusStage(id){ morphSel=`.fx-fokbtn[data-sid="${id}"]`; grabSrc(); let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
+  function focusStage(id){ morphSel=`.fx-fokbtn[data-sid="${id}"]`; grabSrc(); pwBefore=pwVis(); let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     if(!act){ window._orgTask=null; if(P.pomoMode!=='stage') setPomoMode('stage'); if(S.activeId!==id){ S.activeId=id; saveState(); } chime(); toggleP(); }
     enterFocus(!act); }
-  function enterFocus(started){ if(!on()){ showPW(); return; }
+  function enterFocus(started){ if(!on()){ showPW(); return; } if(pwBefore==null) pwBefore=pwVis();
     // Aus Pomodoro/Stages usw.: die Seite dahinter tritt zurück (verblasst, wird kleiner), damit nur der Himmel und der Fokus-Ring bleiben
     const ext=S.tab!=='dash'; root.classList.toggle('fx-fext',ext); const cEl=$('content');
     if(ext&&cEl&&!calm()) cEl.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'scale(.95)',filter:'blur(8px)'}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)'});
@@ -11293,7 +11304,8 @@ void main(){
     const s=$('sky-start'); if(s) s.focus({preventScroll:true}); }
   // ‹ Cockpit: nur Ansicht verlassen (Timer läuft weiter, keine Landung). Landen: Block sofort beenden (Daten zuerst), dann Landung.
   function leave(land){
-    if(!land){ closeFocus(); setTimeout(()=>{ if(!focusOpen()) showPW(); },calm()?0:950); return; }   // kleiner Timer erst, wenn der Ring gelandet ist
+    if(!land){ const keep=pwBefore; pwBefore=null; closeFocus(); if(!keep){ try{ hidePW(); }catch(e){} } return; }   // kleines Timer-Fenster nur, wenn es vorher schon offen war
+    pwBefore=null;
     if(mode==='approach'){ finishApproach(); return; }   // zweiter Tipp überspringt
     // Organisatorisches: die bisher gearbeitete Zeit wird beim Landen gebucht (Lernblöcke unverändert wie bisher)
     try{ if(P.pomoMode==='org'&&P.phase==='work'){ const em=Math.round((P.workElapsed||0)/60); if(em>=1){ P.block=(P.block||0)+1; logPomoBlockNow(em,{deferNote:true}); } P.pendNote=[]; } }catch(e){}
