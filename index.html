@@ -973,11 +973,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v498</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v499</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v498</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v499</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2814,7 +2814,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=498;
+const APP_VERSION=499;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11008,11 +11008,11 @@ void main(){
   const EZ='cubic-bezier(.2,.9,.2,1)';
   function modalFx(n){ if(!on()||calm()) return;
     // Lern-Dialoge (Mikro-Rep, Prüfung …): nur beim ersten Öffnen kurz hineinzoomen. Beim Neuaufbau nach jeder Antwort nicht (nichts wird langsamer).
-    if(CALM_MODALS.has(n.id)){ if(performance.now()-(goneAt[n.id]||-1e9)<600) return; pop();
+    if(CALM_MODALS.has(n.id)){ if(performance.now()-(goneAt[n.id]||-1e9)<600) return;
       const bx=n.querySelector('.modal-box'); n.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
       if(bx) bx.animate([{transform:'translateY(14px) scale(.9)',opacity:.4},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.15,.3,1)'});
       return; }
-    const box=n.querySelector('.modal-box')||n.firstElementChild; if(performance.now()-(goneAt[n.id]||-1e9)>600) pop();
+    const box=n.querySelector('.modal-box')||n.firstElementChild; 
     n.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-out'});
     if(box) box.animate([{transform:'translateY(12px) scale(.92)',opacity:.5},{transform:'none',opacity:1}],{duration:360,easing:'cubic-bezier(.2,1.15,.3,1)'});
     const rm=Element.prototype.remove;
@@ -11087,7 +11087,7 @@ void main(){
     if(!st.run){ st.run=true; st.lastT=performance.now(); requestAnimationFrame(t=>stkFrame(st,t)); } }
   function stkSet(key,idx){ const st=STK.get(key); if(!st||!st.box.isConnected) return; const i=idx!=null?idx:st.opt.idx(); st.idx=i;
     if(i<0){ st.mark.style.opacity=0; return; }
-    const was=st.mark.style.opacity==='0'; st.mark.style.opacity=1; if(!was&&st.lastIdx!=null&&st.lastIdx!==i) tock(); st.lastIdx=i;
+    const was=st.mark.style.opacity==='0'; st.mark.style.opacity=1; st.lastIdx=i;
     const e=st.opt.items()[i], [x,y]=stkAt(st,i);
     // Ziel ausserhalb des sichtbaren Bereichs: weich aus- und einblenden statt weit zu gleiten
     let far=false; if(e&&st.a!=null&&!calm()){ const r=e.getBoundingClientRect(), b=st.box.getBoundingClientRect();
@@ -11362,7 +11362,7 @@ void main(){
       ${sw('fx-sharp','Hintergrund scharf','Glas ohne Unschärfe – der Himmel bleibt klar sichtbar, nur abgedunkelt',sharp,'FX.setSharp')}
       ${sw('fx-classic','Klassische Ansicht','ohne Himmel und Glas',off,'FX.setClassic')}
       ${sw('fx-o-vib','Vibration','Kurzes Antippen bei Start, Blockende und „Erledigt“ (nur Android)',vib,'FX.setVib')}
-      ${sw('fx-snd','Töne','Fallblatt-Rattern der Anzeigetafel, Bahnhofsgong beim Blockstart, Triebwerk bei Start und Landung, Ping beim Abhaken',snd,'FX.setSnd')}
+      ${sw('fx-snd','Töne','Fallblatt-Anzeige, Bahnhofsgong beim Blockstart, Triebwerk bei Start und Landung, Ping beim Abhaken – keine Klicktöne',snd,'FX.setSnd')}
       ${sw('fx-brief','Morgen-Briefing','kurzer Überblick beim ersten Öffnen am Vormittag',brief,'FX.setBrief')}
       <button class="fx-showbrief" onclick="FX.showBrief()">☀️ Briefing jetzt zeigen</button>
       <div style="font-size:11px;color:var(--text3);margin-top:6px">Gilt nur für dieses Gerät und wird nicht synchronisiert.</div>
