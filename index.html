@@ -973,11 +973,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v500</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v501</span></button>
     <div class="logo">✈️ CPL<span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v500</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v501</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2814,7 +2814,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=500;
+const APP_VERSION=501;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10701,7 +10701,7 @@ void main(){
     const code=st?String(st.f||'').padStart(3,' ').slice(-3):hasT?fmt(it.s):'---', cap=st?'Fach':hasT?'Abflugzeit':'ohne Zeit';
     const bg=$('sky-big'), shape=code.replace(/[^:]/g,'0');
     if(D.bigShape!==shape){ D.bigShape=shape; bg.innerHTML=''; D.big=[...code].map(ch=>{ if(ch===':'){ const c=document.createElement('span'); c.className='sky-bigcolon'; c.textContent=':'; bg.appendChild(c); return null; } return cell(bg); }); }
-    let kk=0; [...code].forEach((ch,k)=>{ const c=D.big[k]; if(c) flip(c,ch,(kk++)*90,DIGITS,62); });
+    let kk=0; [...code].forEach((ch,k)=>{ const c=D.big[k]; if(c) flip(c,ch,(kk++)*150,DIGITS,105); });   // grosse Anzeige klappt gemächlicher
     swap($('sky-bigcap'),cap);
     fade($('sky-title'),it?(it.rep?it.t.text:st?`#${st.id} ${st.t}`:it.t.text):st?`#${st.id} ${st.t}`:'Kein offener Stage');
     const all=d.items.length&&d.items.every(x=>x.status==='LANDED');
@@ -11257,8 +11257,8 @@ void main(){
   function clack(big){ if(!snd||document.hidden) return; const a=audio(); if(!a) return; if(!flapBufs) flapBufs=[1,2,3,4,5,6].map(k=>flapBuf(a,k));
     const now=a.currentTime, at=Math.max(now+.003,flapNext); if(at-now>.12) return; flapNext=at+(big?.03:.022)+Math.random()*.012;
     const src=a.createBufferSource(), g=a.createGain(); src.buffer=flapBufs[(Math.random()*6)|0]; src.playbackRate.value=(big?.66:.97)+Math.random()*.06;
-    g.gain.value=(big?.14:.075)+Math.random()*.035; src.connect(g); g.connect(a.destination);
-    if(big){ const h=a.createGain(); h.gain.value=1.8; g.connect(h).connect(hall(a)); } else g.connect(hall(a)); src.start(at); }
+    g.gain.value=(big?.08:.075)+Math.random()*.03; src.connect(g); g.connect(a.destination);
+    if(big){ const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600; lp.Q.value=.5; src.disconnect(); src.connect(lp).connect(g); const h=a.createGain(); h.gain.value=1.3; g.connect(h).connect(hall(a)); } else g.connect(hall(a)); src.start(at); }   // gross: weicher (Höhen gedämpft)
   function tone(fq,dur,vol,type,f2){ if(!snd) return; const a=audio(); if(!a) return; const t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(fq,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0005,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
   function tock(){ tone(1180,.07,.035,'sine',900); }
