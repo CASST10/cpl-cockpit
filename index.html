@@ -1158,11 +1158,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v533</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v534</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v533</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v534</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2999,7 +2999,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=533;
+const APP_VERSION=534;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -9117,7 +9117,10 @@ function pdAddTermin(k){ const ti=document.getElementById('pd-tt'), at=document.
   const n=document.getElementById('pd-tt'); if(n) n.focus(); }
 function pdAddPomo(k,stageId,n){
   const s=ALL99.find(x=>x.id===+stageId); const txt=s?`Lernblock #${s.id} ${s.t}`:'Lernblock';
-  const id=pdAdd(k,txt,0,stageId,{kind:'pomo',n:+n||2}); return id;
+  // Mehrere Pomodoros = mehrere einzelne Lernblöcke (je 1 Block), damit jeder eine eigene Zeile, Zeit und Abhaken hat
+  const cnt=Math.max(1,Math.min(12,+n||2)); let first=null;
+  for(let i=0;i<cnt;i++){ const id=pdAdd(k,txt,0,stageId,{kind:'pomo',n:1}); if(first==null) first=id; }
+  return first;
 }
 function pdStartPomo(id){
   const t=(S.todos||[]).find(x=>x.id===id); if(!t) return;
@@ -9388,7 +9391,7 @@ function _pdRenderModal(){
       <select id="pd-pst" class="pd-sel" style="max-width:190px">${openStages.map(s=>`<option value="${s.id}"${nextSt&&s.id===nextSt.id?' selected':''}>#${s.id} ${loEsc(s.t)}</option>`).join('')}</select>
       <select id="pd-pn" class="pd-sel">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} 🍅 (${_pdMin(n*_pdPomoLen().w+(n-1)*_pdPomoLen().b)})</option>`).join('')}</select>
       <input type="time" id="pd-pat" class="pd-time" title="Feste Startzeit (leer = flexibel)">
-      <button onclick="pdAddPomo('${k}',document.getElementById('pd-pst').value,document.getElementById('pd-pn').value);const a=document.getElementById('pd-pat').value;if(a){const t=pdTasksOn('${k}').filter(x=>x.kind==='pomo').sort((x,y)=>y.id-x.id)[0];if(t)pdSetAt(t.id,a);}_pdRenderModal()">＋ Lernblock</button>
+      <button onclick="window._pdLastPomo=pdAddPomo('${k}',document.getElementById('pd-pst').value,document.getElementById('pd-pn').value);const a=document.getElementById('pd-pat').value;if(a&&window._pdLastPomo)pdSetAt(window._pdLastPomo,a);_pdRenderModal()">＋ Lernblock</button>
     </div>
     <div class="pd-addrow" style="flex-wrap:wrap;align-items:center">
       <span style="font-size:12px;color:var(--text2)">📅 Termin:</span>
