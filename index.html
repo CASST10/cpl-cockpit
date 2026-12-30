@@ -423,6 +423,16 @@
   .pd-tm{width:42px;flex-shrink:0;display:flex;flex-direction:column;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
   .pd-tm span{color:var(--text3);font-size:11px}
   .pd-ico{width:18px;text-align:center;font-size:13px;flex-shrink:0}
+  .todo-subbtn{flex-shrink:0;font-size:11px;padding:2px 7px;margin-right:4px;border-radius:999px;border:1px solid var(--border2);color:var(--text2);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .todo-subbtn:hover{color:#fff;border-color:var(--text3)}
+  .todo-subs{margin:-4px 0 8px 30px;padding-left:10px;border-left:1px solid var(--border2)}
+  .todo-subi{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12.5px}
+  .todo-subi .chk{width:15px;height:15px;flex-shrink:0;cursor:pointer}
+  .todo-subi .tx{flex:1;min-width:0;cursor:pointer}
+  .todo-subi.done .tx{text-decoration:line-through;opacity:.55}
+  .todo-subadd{display:flex;gap:6px;margin-top:4px}
+  .todo-subadd input{flex:1;min-width:0;font-size:12px;padding:5px 8px}
+  .todo-subadd button{font-size:12px;padding:4px 10px}
   .pd-chip.pd-termin{color:#ffd77a;border-color:rgba(255,200,61,.45)}
   .pd-run{background:rgba(59,130,246,.08);border-radius:8px}
   .pd-fix .pd-tm b{color:#fbbf24}
@@ -1140,11 +1150,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v531</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v532</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v531</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v532</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2981,7 +2991,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=531;
+const APP_VERSION=532;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -9143,7 +9153,7 @@ function _pdTimeline(k,opt){
     const durSel=!opt.edit&&!o.run?(isP?`<select class="pd-chip pd-chipsel" title="Anzahl Pomodoros" onclick="event.stopPropagation()" onchange="pdSetN(${t.id},this.value)">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${(+t.n||1)===n?' selected':''}>🍅 ${n}× ${L.w}′</option>`).join('')}</select>`
       :`<select class="pd-chip pd-chipsel" title="Dauer ändern" onclick="event.stopPropagation()" onchange="pdSetMin(${t.id},this.value)">${['',5,10,15,20,30,45,60,90,120,180].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?'⏱ '+_pdMin(m):'⏱ Dauer'}</option>`).join('')}</select>`):'';
     const chips=[_pdPrio(t,opt.edit), _pdStageChip(t), durSel||(isP?`<span class="pd-chip">🍅 ${o.run?(P.total||t.n):t.n||1}× ${L.w}′</span>`:''), !durSel&&!isP&&t.min?`<span class="pd-chip">⏱ ${_pdMin(t.min)}</span>`:'',
-      o.fixed?(t.kind==='termin'?`<span class="pd-chip pd-termin">📅 Termin ${t.at}</span>`:`<span class="pd-chip">📌 fix ${t.at}</span>`):'', o.over?`<span class="pd-chip pd-late" title="Noch nicht abgehakt – verlängert sich, alles Folgende rutscht nach">⏳ dauert länger</span>`:'', pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Darf während der Arbeitszeit liegen">${isP?'⚙️ während Arbeit':'🗂 Orga'}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
+      (()=>{ const pr=todoSubProg(t); return pr?`<span class="pd-chip" title="Unteraufgaben">☑ ${pr.d}/${pr.n}</span>`:''; })(),o.fixed?(t.kind==='termin'?`<span class="pd-chip pd-termin">📅 Termin ${t.at}</span>`:`<span class="pd-chip">📌 fix ${t.at}</span>`):'', o.over?`<span class="pd-chip pd-late" title="Noch nicht abgehakt – verlängert sich, alles Folgende rutscht nach">⏳ dauert länger</span>`:'', pdIsOrga(t)&&wdIsWork(k)?`<span class="pd-chip" title="Darf während der Arbeitszeit liegen">${isP?'⚙️ während Arbeit':'🗂 Orga'}</span>`:'', o.clash?`<span class="pd-chip pd-late">⚠ überschneidet sich</span>`:'', o.nobrk?`<span class="pd-chip pd-late">☕ keine Pause frei → eigener Slot</span>`:'',
       o.run?`<span class="pd-chip" style="color:#60A5FA;border-color:#1A3A80">läuft</span>`:'', t.day&&t.day<_pdK(0)?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
     let acts='';
     if(opt.edit){
@@ -9451,6 +9461,20 @@ function clearDoneTodos(){
   saveState();renderTodos();
 }
 
+// ── Unteraufgaben: t.subs=[{id,text,done}] direkt am Todo (synct mit dem Todo, neueste Änderung gewinnt) ──
+function _todoById(id){ return (S.todos||[]).find(x=>x.id===id); }
+function todoSubProg(t){ const a=(t&&t.subs)||[]; return a.length?{d:a.filter(x=>x.done).length,n:a.length}:null; }
+function todoSubAdd(id,inp){ const t=_todoById(id); const v=(inp&&inp.value||'').trim(); if(!t||!v) return;
+  t.subs=t.subs||[]; v.split(/\n|;\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>t.subs.push({id:Date.now()+Math.floor(Math.random()*1e3),text:x,done:false}));
+  _pdTouch(t); saveState(); window._subOpen=id; renderTodos(); _todoAfter(); const n=document.getElementById('sub-inp-'+id); if(n) n.focus(); }
+function todoSubToggle(id,sid){ const t=_todoById(id); const x=t&&(t.subs||[]).find(q=>q.id===sid); if(!x) return; x.done=!x.done; _pdTouch(t); saveState(); renderTodos(); _todoAfter();
+  const pr=todoSubProg(t); if(x.done&&pr&&pr.d===pr.n&&!t.done){ try{ _toast('✓ Alle Unteraufgaben erledigt – Aufgabe abhaken?'); }catch(e){} } }
+function todoSubDel(id,sid){ const t=_todoById(id); if(!t) return; t.subs=(t.subs||[]).filter(q=>q.id!==sid); if(!t.subs.length) delete t.subs; _pdTouch(t); saveState(); renderTodos(); _todoAfter(); }
+function todoSubOpenToggle(id){ window._subOpen=window._subOpen===id?null:id; renderTodos(); const n=document.getElementById('sub-inp-'+id); if(n) n.focus(); }
+function _todoAfter(){ try{ if(document.getElementById('pd-modal')) _pdRenderModal(); }catch(e){} try{ if(S.tab==='dash') render(); }catch(e){} }
+function todoSubsHTML(t){ const a=t.subs||[], open=window._subOpen===t.id; if(!a.length&&!open) return '';
+  return `<div class="todo-subs" onclick="event.stopPropagation()">${a.map(x=>`<div class="todo-subi${x.done?' done':''}"><span class="chk${x.done?' on':''}" onclick="todoSubToggle(${t.id},${x.id})"><svg width="9" height="9" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" fill="none"/></svg></span><span class="tx" onclick="todoSubToggle(${t.id},${x.id})">${loEsc(x.text)}</span><span class="todo-del" onclick="todoSubDel(${t.id},${x.id})" title="Unteraufgabe löschen">✕</span></div>`).join('')}
+    ${open?`<div class="todo-subadd"><input id="sub-inp-${t.id}" placeholder="Unteraufgabe… (Enter; mehrere mit ; trennen)" onkeydown="if(event.key==='Enter'){event.preventDefault();todoSubAdd(${t.id},this)}else if(event.key==='Escape'){todoSubOpenToggle(${t.id})}"><button onclick="todoSubAdd(${t.id},document.getElementById('sub-inp-${t.id}'))">+</button></div>`:''}</div>`; }
 function renderTodos(){
   const el=document.getElementById('todo-body');
   if(!el) return;
@@ -9499,8 +9523,9 @@ function renderTodos(){
           <div class="todo-sub">${t.ts?`<span class="todo-dt">${t.dt} ${t.ts}</span>`:''}
           ${t.day?`<span class="pd-chip" style="cursor:pointer" title="Tag ändern" onclick="event.stopPropagation();showPlanDay('${t.day<_pdK(0)?_pdK(0):t.day}')">📅 ${_pdLabel(t.day)}</span>`:`<span class="pd-chip" style="cursor:pointer" title="Für morgen einplanen" onclick="event.stopPropagation();pdSchedule(${t.id},_pdK(1))">→ Morgen</span>`}
           <select class="todo-min-sel sm" title="Dauer" onclick="event.stopPropagation()" onchange="pdSetMin(${t.id},this.value);renderTodos()">${['',5,10,15,20,30,45,60,90,120].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?'⏱ '+_pdMin(m):'⏱ –'}</option>`).join('')}</select>${_pdPrio(t,true)}</div></div>
+        <span class="todo-subbtn" onclick="event.stopPropagation();todoSubOpenToggle(${t.id})" title="Unteraufgabe hinzufügen">${(()=>{ const pr=todoSubProg(t); return pr?`☑ ${pr.d}/${pr.n}`:'＋☑'; })()}</span>
         <span class="todo-del" onclick="deleteTodo(${t.id})">✕</span>
-      </div>`;
+      </div>${todoSubsHTML(t)}`;
     });
     return s;
   };
