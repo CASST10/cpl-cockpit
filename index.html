@@ -1140,11 +1140,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v530</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v531</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v530</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v531</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2981,7 +2981,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=530;
+const APP_VERSION=531;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11313,7 +11313,7 @@ void main(){
     try{ const live=P.run&&P._lastTickAt?Math.max(0,Math.min(1,(Date.now()-P._lastTickAt)/1000)):0;
       if(brk){ tot=breakSecs(P.block); rest=Math.max(0,P.secs-live); }
       else if(_flowCounting()){ tot=workSecs(); const el=(P.workElapsed||0)+live; rest=Math.max(0,tot-(el%tot)); }
-      else { tot=workSecs(); rest=Math.max(0,P.secs-live); tot=Math.max(tot,(P.workElapsed||0)+live+rest); } }catch(e){}
+      else { rest=Math.max(0,P.secs-live); tot=(P.workElapsed||0)+live+rest||workSecs(); } }catch(e){}   // Ring skaliert auf die echte Blocklänge (z. B. 30 min Orga)
     tot=Math.max(tot,rest,1); return {tot,rest,brk,p:clamp(1-rest/tot)}; }
   let fRaf=0, fTo=0, lastPh=null, lastRunF=null, lastFrameT=0, lastProg=0;
   const focusOpen=()=>root.classList.contains('sky-focus');
@@ -11469,7 +11469,7 @@ void main(){
     if(!on()) return;
     const mob=innerWidth<=700, rings=[ring('pw-clock',mob?176:200), ring('pt',mob?240:280)];
     let tot=0,el=0;
-    try{ if(P.phase==='break'){ tot=breakSecs(P.block); el=tot-P.secs; } else if(_flowCounting()){ tot=workSecs(); el=(P.workElapsed||0)%tot; } else { tot=workSecs(); el=tot-P.secs; } }catch(e){}
+    try{ if(P.phase==='break'){ tot=Math.max(breakSecs(P.block),P.secs||0); el=tot-P.secs; } else if(_flowCounting()){ tot=workSecs(); el=(P.workElapsed||0)%tot; } else { el=P.workElapsed||0; tot=el+(P.secs||0)||workSecs(); } }catch(e){}   // auf die echte Blocklänge skaliert
     const f=tot?Math.max(0,Math.min(1,el/tot)):0;
     if(ringBase&&S.tab==='dash'&&!focusOpen()) dayRing();
     fabRing(f);
