@@ -730,6 +730,21 @@ html.fx-on:not(.fx-noanim) #sky-ringbox.party{animation:fxparty 1.1s cubic-bezie
 @keyframes fxparty{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}100%{transform:scale(1)}}
 html.fx-on:not(.fx-noanim) #sky-ringbox.party #sky-ring2g{animation:fxovburst 1.6s ease-out}
 @keyframes fxovburst{0%{opacity:1;stroke-width:9}40%{opacity:1;stroke-width:22}100%{opacity:.75;stroke-width:9}}
+.fx-cbpop{position:fixed!important;z-index:9300;width:min(340px,calc(100vw - 20px));padding:16px 16px 14px;border-radius:20px!important;color:#fff;font-size:13px}
+.fx-cbpop .fx-cbx{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border-radius:50%;font-size:12px;line-height:1}
+.fx-cbh{font-size:14px;margin:0 30px 4px 0}
+.fx-cbs{color:#dfe3ef;font-size:12px}
+.fx-cbbar{position:relative;height:6px;margin:10px 0 12px;border-radius:3px;background:rgba(255,255,255,.14)}
+.fx-cbbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#ff6b6b,#ffb36b)}
+.fx-cbbar b{position:absolute;top:-3px;width:2px;height:12px;background:#7ff0bd;border-radius:1px}
+.fx-cbl>div{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.1);font-size:12px}
+.fx-cbl>div span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-cbl .neg{color:#ff9a9a;font-variant-numeric:tabular-nums}
+.fx-cbl button{font-size:11px;padding:3px 9px}
+.fx-cbf{font-size:11px;color:#cdd3e4;margin:8px 0 10px}
+.fx-cbb{display:flex;gap:8px;flex-wrap:wrap}
+.fx-cbb button{font-size:12px;padding:6px 12px}
+html.fx-cbhov,html.fx-cbhov body{cursor:pointer}
 .fx-spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:9400;background:radial-gradient(circle,#fff,#ffd77a 45%,rgba(255,194,77,0) 70%)}
 html.sky-focus #sky-ringbox,html.sky-closing #sky-ringbox{opacity:0;transition:none}
 /* Fokus-Ansicht mit Timer der Vorlage */
@@ -1118,11 +1133,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v528</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v529</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v528</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v529</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2959,7 +2974,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=528;
+const APP_VERSION=529;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10743,9 +10758,41 @@ void main(){
   const lensR=new Float32Array(24), lensK=new Float32Array(6), lensS=[0,0];
   // Schwache Fächer (unter der Rep-Grenze) stehen als Gewitterzellen am Horizont; wiederholt man sie, lösen sie sich langsam auf
   const cbCur=new Float32Array(16), cbT=new Float32Array(16);
-  function storms(){ cbT.fill(0); let L=[]; try{ L=fachAmpel().filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,4); }catch(e){}
+  const cbInfo=[];
+  function storms(){ cbT.fill(0); cbInfo.length=0; let L=[]; try{ L=fachAmpel().filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,4); }catch(e){}
+    L.forEach((o,i)=>{ cbInfo[i]=o; });
     L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),.8+Math.min(.6,(REP_PASS-o.avg)/40),1,hs%50],i*4); });
     kick(); }
+  // Gewitterzelle antippen: Fach, Schnitt und schwächste Stages, direkt zur Repetition oder ins Training
+  function cbRect(i){ const k=i*4; if(cbCur[k+2]<.3||!cbInfo[i]) return null; const W=innerWidth, Hh=innerHeight, as=Math.min(W/Hh,1.5), u=W/as;
+    const sz=cbCur[k+1], w=.05*sz, ht=.24*sz, yb=.47, x=cbCur[k]*W;
+    return {l:x-1.7*w*u, r:x+(cbCur[k]>.5?3:5.2)*w*u, t:(1-(yb+ht*1.02))*Hh, b:(1-yb+.01)*Hh}; }
+  const CB_SKIP='button,a,input,select,textarea,label,summary,[onclick],[contenteditable],.card,.sky-hero,.sky-board,.modal-overlay,#pomo-widget,.topbar,#sky-dialwrap,.sky-fctl,.fx-cbpop,.todo-fab,#pomo-fab,.todo-panel,table,details,.sky-glass,[data-lens]';
+  function cbAt(x,y,tg){ if(!on()||!cbInfo.length) return -1; if(tg&&tg.closest&&tg.closest(CB_SKIP)) return -1;
+    if(!(S.tab==='dash'||focusOpen())) return -1;
+    for(let i=0;i<4;i++){ const r=cbRect(i); if(r&&x>=r.l&&x<=r.r&&y>=r.t&&y<=r.b) return i; } return -1; }
+  document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; root.classList.toggle('fx-cbhov',cbAt(e.clientX,e.clientY,e.target)>=0); },{passive:true});
+  document.addEventListener('click',e=>{ if(e.defaultPrevented) return; const i=cbAt(e.clientX,e.clientY,e.target); if(i<0) return; cbPop(i,e.clientX,e.clientY); });
+  function cbClose(){ const p=document.querySelector('.fx-cbpop'); if(!p) return; if(calm()) p.remove(); else p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:160}).onfinish=()=>p.remove(); }
+  function cbPop(i,x,y){ cbClose(); const o=cbInfo[i]; if(!o) return;
+    const sc=id=>{ let v=null; try{ v=lastRepScore(id); if(v==null) v=lastTest(id,'sap'); }catch(e){} return v; };
+    const weak=ALL99.filter(s=>s.f===o.f&&isDone(s.id)).map(s=>({s,v:sc(s.id)})).filter(z=>z.v!=null).sort((a,b)=>a.v-b.v).slice(0,3);
+    const p=document.createElement('div'); p.className='fx-cbpop sky-glass'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Gewitterzelle '+o.f);
+    p.innerHTML=`<button class="fx-cbx" aria-label="Schliessen" onclick="FX.cbClose()">✕</button>
+      <div class="fx-cbh">⛈ Gewitterzelle · <b>${loEsc(o.f)}${(()=>{ const z=ALL99.find(q=>q.f===o.f); const n=z?String(z.t).replace(/\s*\d+.*$/,''):''; return n?' '+loEsc(n):''; })()}</b></div>
+      <div class="fx-cbs">Ø ${o.avg} % · Ziel ${REP_PASS} % · ${o.done}/${o.tot} Stages fertig</div>
+      <div class="fx-cbbar"><i style="width:${Math.max(3,Math.min(100,o.avg))}%"></i><b style="left:${REP_PASS}%"></b></div>
+      ${weak.length?`<div class="fx-cbl">${weak.map(z=>`<div><span>#${z.s.id} ${loEsc(z.s.t)}</span><span class="${z.v<REP_PASS?'neg':''}">${z.v} %</span><button onclick="FX.cbClose();startExtraRep(${z.s.id},45,'atplq')" title="45 min ATPL_Q für diesen Stage">▶ Rep</button></div>`).join('')}</div>`:''}
+      <div class="fx-cbf">Wiederholst du das Fach über ${REP_PASS} %, löst sich die Zelle auf.</div>
+      <div class="fx-cbb">${weak.length?`<button class="primary" onclick="FX.cbClose();startExtraRep(${weak[0].s.id},45,'atplq')">▶ Schwächsten wiederholen</button>`:''}<button onclick="FX.cbClose();S.tab='training';render()">🎯 Training</button></div>`;
+    document.body.appendChild(p);
+    const r=p.getBoundingClientRect(), W=innerWidth, Hh=innerHeight; let L=x+14, T=y-r.height/2; if(L+r.width>W-10) L=x-r.width-14; L=Math.max(10,L); T=Math.max(10,Math.min(Hh-r.height-10,T));
+    p.style.left=L+'px'; p.style.top=T+'px';
+    if(!calm()) p.animate([{opacity:0,transform:'scale(.94) translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.9,.25,1)'});
+    const off=ev=>{ if(!p.isConnected){ document.removeEventListener('pointerdown',off,true); return; } if(!p.contains(ev.target)){ cbClose(); document.removeEventListener('pointerdown',off,true); } };
+    setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+    const esc=ev=>{ if(ev.key==='Escape'){ cbClose(); document.removeEventListener('keydown',esc); } }; document.addEventListener('keydown',esc);
+    const fb=p.querySelector('.fx-cbb button'); if(fb) fb.focus({preventScroll:true}); }
   function stormStep(d){ for(let i=0;i<4;i++){ const k=i*4; if(cbT[k+2]>0){ cbCur[k]=cbT[k]; cbCur[k+1]=cbT[k+1]; cbCur[k+3]=cbT[k+3]; } cbCur[k+2]+=(cbT[k+2]-cbCur[k+2])*Math.min(1,d*.35); if(cbCur[k+2]<.005&&!cbT[k+2]) cbCur[k+2]=0; } }
   // bewegt nur im Dashboard und in der Fokus-Ansicht; sonst Standbild. Im Hintergrund wird nie gezeichnet.
   // Himmel bewegt sich in allen Tabs (nur im Training ist er aus); im Hintergrund wird nie gezeichnet
@@ -11912,7 +11959,7 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); if(!same&&lastTab!==null&&S.tab==='dash') FX.replayBoard(); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
