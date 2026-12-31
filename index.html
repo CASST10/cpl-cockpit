@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v535</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v536</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v535</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v536</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=535;
+const APP_VERSION=536;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -5233,7 +5233,17 @@ function _scrollRestore(snap){
     if(el) el.scrollTop=top;
   });
 }
+// Lernblöcke mit mehreren Pomodoros (ältere Einträge) in einzelne Blöcke aufteilen – nur offene, eingeplante und nicht gerade laufende
+function pdSplitAll(){ try{ if(_pdRunning()) return; const today=_pdK(0); let ch=false;
+  (S.todos||[]).slice().forEach(t=>{ if(t.done||t.kind!=='pomo'||!t.day||t.day<today||(+t.n||1)<=1) return; const n=Math.min(12,+t.n);
+    const base=t.ord??0; const nx=pdTasksOn(t.day).filter(x=>x.id!==t.id&&(x.ord??0)>base).map(x=>x.ord??0); const gap=nx.length?(Math.min(...nx)-base)/n:1;
+    t.n=1; _pdTouch(t);
+    for(let i=1;i<n;i++){ const id=Math.max(Date.now(),...(S.todos||[]).map(x=>+x.id||0).map(x=>x+1)); const o={id,text:t.text,done:false,type:t.type||'task',ts:t.ts,dt:t.dt,mt:id,day:t.day,ord:base+gap*i,kind:'pomo',n:1};
+      if(t.stageId) o.stageId=t.stageId; if(t.prio) o.prio=t.prio; S.todos.unshift(o); }
+    ch=true; });
+  if(ch) saveState(); }catch(e){} }
 function render(){
+  pdSplitAll();
   const _keep=_lastRenderTab===S.tab?_scrollSnap():null;
   window._prevTab=_lastRenderTab; _lastRenderTab=S.tab;
   if(S.tab==='theory'){ const c=document.getElementById('content'), d=document.scrollingElement||document.documentElement; window._thPreY=window._thRestoreY!=null?window._thRestoreY:Math.max(c?c.scrollTop:0,d.scrollTop); }
