@@ -1167,11 +1167,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v543</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v544</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v543</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v544</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3008,7 +3008,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=543;
+const APP_VERSION=544;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10710,7 +10710,7 @@ const FX=(()=>{
 
   // ── Himmel (Vorlage: Wolkenmeer-Shader, Stimmungen) ──
   // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
-  let mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
+  let aurora=ls('cpl_aurora','1')!=='0', mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
   const lensOK=true;
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas>'; document.body.prepend(U);
   document.body.insertAdjacentHTML('beforeend','<svg id="sky-egg" viewBox="-40 -40 80 80" aria-hidden="true"><path transform="rotate(84)" fill="#10122a" d="M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z"/></svg>');
@@ -10734,7 +10734,7 @@ const FX=(()=>{
   const flat=m=>[...m[0],...m[1],...m[2],...m[3],...m[4],...m[5],m[6],m[7],m[8],m[10]||0,m[11]||0];
   let mood='Abend', target=flat(M.Abend), SK=target.slice();
   const FRAG=`precision highp float;
-uniform vec2 R;uniform float T,D,B,K,I,N,W,L,Q,G,MP;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P,LS;uniform vec4 LR[6];uniform float LK[6];uniform vec4 CB[4];
+uniform vec2 R;uniform float T,D,B,K,I,N,W,L,Q,G,MP,AU;uniform vec3 c0,c1,c2,c3,c4;uniform vec2 P,LS;uniform vec4 LR[6];uniform float LK[6];uniform vec4 CB[4];
 float h(vec2 p){p=mod(p,289.);p=fract(p*vec2(.12334,.45621)*1000.);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
@@ -10747,6 +10747,15 @@ void main(){
   vec3 c=mix(c2,c1,smoothstep(0.,.2,g));c=mix(c,c0,smoothstep(.12,.52,g));
   vec2 s=vec2((P.x-.5)*as,P.y);float ar=R.x/R.y;vec2 pq=mat2(cs,sn,-sn,cs)*vec2((u.x-.5)*ar,u.y-.5);vec2 sT=vec2((P.x-.5)*ar,P.y);float d=length(vec2(pq.x,pq.y+.5)-sT);   // Sonne/Mond rund, auch im Ultrawide
   if(N>.01){vec2 q=vec2(p.x,y)*95.;float r=h(floor(q));vec2 o=fract(q)-.5;c+=N*step(.972,r)*smoothstep(.22,0.,length(o))*(.55+.45*sin(T*1.7+r*900.))*smoothstep(.02,.25,g);}
+  if(AU>.5&&N>.05){ // Polarlicht: zwei wogende Vorhänge, unten grün, oben ins Violett, mit feinen senkrechten Strahlen
+    vec3 ac=vec3(0.);
+    for(int k=0;k<2;k++){ float fk=float(k), xw=p.x+fk*.9;
+      float yb=H+.09+fk*.08+.05*sin(xw*1.6+T*.045+fk*2.)+.025*sin(xw*4.3-T*.07);
+      float dy=y-yb; float band=smoothstep(-.012,.01,dy)*exp(-max(dy,0.)/(.15+.06*fk));
+      float ray=.35+.65*pow(f(vec2(p.x*38.+T*.12+fk*7.,fk*3.)),1.5); float fade=smoothstep(.2,.55,f(vec2(p.x*1.3-T*.02+fk*5.,fk)));
+      vec3 col=mix(vec3(.16,1.,.55),vec3(.62,.32,1.),smoothstep(.02,.22,dy));
+      ac+=col*band*ray*fade*(.55-.2*fk); }
+    c+=ac*N*1.05*(1.-I*.5); }
   float ci=f(vec2(p.x*2.2+mod(D*.02,289.),g*9.+f(vec2(p.x*3.,g*5.))*1.6));c=mix(c,mix(c3,c2,.4),smoothstep(.5,.85,ci)*.42*smoothstep(0.,.14,g));
   c+=I*c3*(exp(-d*5.5)*.5+exp(-d*17.)*.55);
   if(N>.5){ // Mond: Krater, Maria, dunkler Rand, echte Phase, schwaches Erdlicht
@@ -10815,7 +10824,7 @@ void main(){
       gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-      ['R','T','D','B','K','I','N','W','L','Q','G','MP','LS','LR','LK','CB','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
+      ['R','T','D','B','K','I','N','W','L','Q','G','MP','AU','LS','LR','LK','CB','c0','c1','c2','c3','c4','P'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
     } else prog=null; }catch(e){ prog=null; } }
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
@@ -10827,7 +10836,7 @@ void main(){
     const q=t%11000; u('L',calm()?0:Math.exp(-Math.pow((q-500)/190,2))*.55+Math.exp(-Math.pow((q-1050)/330,2)));   // Wetterleuchten: weich, höchstens alle 11 s
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
     gl.uniform2f(loc.P,SK[15],SK[16]);
-    u('MP',moonPhase()); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]); gl.uniform4fv(loc.CB,cbCur);
+    u('MP',moonPhase()); u('AU',aurora?1:0); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]); gl.uniform4fv(loc.CB,cbCur);
     gl.drawArrays(gl.TRIANGLES,0,3); }
   // Mondphase 0 = Neumond, .5 = Vollmond (synodischer Monat ab Neumond 6.1.2000)
   function moonPhase(){ const d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5; return ((d/29.530588853)%1+1)%1; }
@@ -10921,7 +10930,7 @@ void main(){
   // es wird nie Nacht. Sonnenauf- und -untergang bleiben an der echten Zeit (bei 0° wird die Sonne auf ~6° angehoben).
   let msDay='', msMin=-40, msMax=40;
   function msRange(d){ const k=d.toDateString(); if(msDay===k) return; msDay=k; let lo=90, hi=-90; for(let h=0;h<24;h+=.25){ const t=new Date(d); t.setHours(0,0,0,0); t.setMinutes(h*60); const e=solar(t)[0]; if(e<lo) lo=e; if(e>hi) hi=e; } msMin=Math.min(-1,lo); msMax=Math.max(1,hi); }
-  function solarMS(d){ const [el,az]=solar(d); msRange(d); const e=el>=0?6+el/msMax*52:-2.5+(el-msMin)/(0-msMin)*8.5; return [e,az]; }
+  function solarMS(d){ const [el,az]=solar(d); msRange(d); const e=el>=0?3+el/msMax*19:-1.5+(el-msMin)/(0-msMin)*4.5; return [e,az]; }
   function sunPos(){ const d=new Date();
     if(mids){ const [e,az]=solarMS(d); return [Math.max(.04,Math.min(.96,az/360)), .5+.36*Math.max(-.35,Math.min(1,e/65))]; }
     const [el,az]=solar(d);
@@ -10940,6 +10949,7 @@ void main(){
   // Blaue Stunde: Anteil Nacht (0 … 1) zwischen −4° und −10° Sonnenhöhe
   function twilight(){ if(mids) return null; try{ const [el,az]=solar(new Date()); if(el<= -4&&el> -10) return {from:az<180?'Morgen':'Abend',t:(-el-4)/6}; }catch(e){} return null; }
   function setSky(name,instant){ if(!M[name]) name='Abend'; const ch=name!==mood; mood=name; target=flat(M[name]);
+    if(skyMode==='auto'&&mids&&(name==='Abend'||name==='Morgen')&&M.Tag){ try{ const [e]=solarMS(new Date()); const k=Math.max(0,Math.min(1,(e-6)/16))*.38, a=flat(M[name]), b=flat(M.Tag); target=a.map((v,i)=>v+(b[i]-v)*k); }catch(e){} }   // Lofoten: goldenes Licht, mittags nur ein Hauch Tag
     if(skyMode==='auto'&&(name==='Abend'||name==='Morgen')){ const bl=twilight(); if(bl&&M.Nacht){ const a=flat(M[bl.from]), b=flat(M.Nacht), k=bl.t*bl.t*(3-2*bl.t); target=a.map((v,i)=>v+(b[i]-v)*k); } }
     if(skyMode==='auto'){ const sp=sunPos(); target[15]=sp[0]; target[16]=sp[1]; }
     root.style.setProperty('--sky-a',M[name][9]); U.style.background=`linear-gradient(${GRAD[name]})`;
@@ -10978,7 +10988,7 @@ void main(){
     const ok=wx&&wx.t&&Date.now()-wx.t<3*3600e3;
     if(ok&&wx.day===d.toDateString()){ const r2=wxMin(wx.rise), s2=wxMin(wx.set); if(r2!=null) r=r2; if(s2!=null) s=s2; }
     // Tageszeit nach echtem Sonnenstand; zwischen −4° und −10° (blaue Stunde) gleitet die Dämmerung fliessend in die Nacht
-    if(mids){ try{ const [e,az]=solarMS(d); return e<10?(az<180?'Morgen':'Abend'):'Tag'; }catch(e){ return 'Tag'; } }   // Mitsommer: nie Nacht, kein trübes Wetter
+    if(mids){ try{ const [e,az]=solarMS(d); return az<180?'Morgen':'Abend'; }catch(e){ return 'Abend'; } }   // Mitsommer: nie Nacht, kein trübes Wetter
     let tod; try{ const [el,az]=solar(d); tod=el< -10?'Nacht':el<8?(az<180?'Morgen':'Abend'):'Tag'; }catch(e){ tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend'; }
     if(ok){ const k=wxKind(wx.code), nt=tod==='Nacht'; if(k==='storm') return nt?'SturmNacht':'Sturm'; if(k==='fog') return nt?'NebelNacht':'Nebel'; if(k==='snow') return nt?'SchneeNacht':'Schnee'; if(k==='haze') return 'Dunst'+tod; }
     return tod; };
@@ -12056,6 +12066,7 @@ void main(){
       <div class="fx-opt fx-seg fx-seg2" id="fx-boardsel">${[['glas','Glas'],['tafel','Tafel'],['tafelglas','Tafel in Glas']].map(([v,l])=>`<button data-v="${v}" class="${boardMode===v?'on':''}" aria-pressed="${boardMode===v}" onclick="FX.setBoard('${v}')">${l}</button>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Tafel: Zeit, Flug, Ziel, Gate und Status als Fallblatt-Anzeige wie in einer Abflughalle – matt-schwarz oder in Glas.</div>
       ${sw('fx-mids','Mitsommer','Sonne statt Grau: Die Sonne zieht ihren Bogen wie im Hochsommer und taucht nachts nur kurz unter – es wird nie Nacht, Wolken und Regen draussen bleiben aussen vor. Den Tagesverlauf siehst du trotzdem.',mids,'FX.setMids')}
+      ${sw('fx-aurora','Polarlicht','In der Nacht ziehen sanfte Nordlichter über den Himmel – die Nacht wirkt weniger trist.',aurora,'FX.setAurora')}
       ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
       ${sw('fx-lg','Liquid Glass','Lichtbruch an den Glasrändern, spiegelnde Kanten, Knöpfe geben beim Drücken nach',lg,'FX.setLG')}
       ${sw('fx-sharp','Hintergrund scharf','Glas ohne Unschärfe – der Himmel bleibt klar sichtbar, nur abgedunkelt',sharp,'FX.setSharp')}
@@ -12078,6 +12089,7 @@ void main(){
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
   function toggleAnim(){ setAnim(!anim); }
   function setBoard(v){ boardMode=['tafel','tafelglas'].includes(v)?v:'glas'; ss('cpl_board',boardMode); selOpt('fx-boardsel',boardMode); applyMode(); if(D){ D.el.remove(); D=null; } try{ if(S.tab==='dash') render(); }catch(e){} }
+  function setAurora(v){ aurora=!!v; ss('cpl_aurora',aurora?'1':'0'); $('fx-aurora')?.setAttribute('aria-checked',aurora); if(on()) draw(tNow); kick(); }
   function setMids(v){ mids=!!v; ss('cpl_mids',mids?'1':'0'); $('fx-mids')?.setAttribute('aria-checked',mids); msDay=''; setSky(pickMood()); kick(); }
   function setSharp(v){ sharp=!!v; ss('cpl_sharp',sharp?'1':'0'); $('fx-sharp')?.setAttribute('aria-checked',sharp); applyMode(); }
   function setLG(v){ lg=!!v; ss('cpl_lg',lg?'1':'0'); $('fx-lg')?.setAttribute('aria-checked',lg); applyMode(); lensAll(); }
@@ -12091,7 +12103,7 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setAurora,setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); if(!same&&lastTab!==null&&S.tab==='dash') FX.replayBoard(); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
