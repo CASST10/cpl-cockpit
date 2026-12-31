@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v539</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v540</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v539</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v540</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=539;
+const APP_VERSION=540;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -9083,6 +9083,12 @@ function pdPlan(k){
   const fit=(s,d,org)=>{ let moved=true; while(moved){ moved=false; for(const f of fixed){ if(org&&f.work) continue; if(s<f.e&&s+d>f.s){ s=f.e; moved=true; } } } return s; };
   const takeBrk=(cap)=>{ const got=[]; let used=0; while(brkQ.length){ const d=Math.max(+brkQ[0].min||5,1); if(!got.length||used+d<=cap){ got.push(brkQ.shift()); used+=d; } else break; } return {got,len:Math.max(cap,used)}; };
   let runningUsed=false;
+  // Läuft gerade ein Orga- oder Rep-Block (auch pausiert), belegt er die Zeit bis zu seinem Ende – der Plan geht erst danach weiter
+  if(isToday&&P&&P.sess&&P.phase==='work'&&(P.pomoMode==='org'||P.pomoMode==='xrep')&&(P.run||(P.workElapsed||0)>0)){
+    const rem=Math.max(0,P.secs||0)/60, st=now-(P.workElapsed||0)/60, mt=P.pomoMode==='org'&&window._orgTask?flex.find(t=>t.kind!=='pomo'&&t.text===window._orgTask):null;
+    if(mt){ flex.splice(flex.indexOf(mt),1); out.push({t:mt,s:Math.min(st,now),e:now+rem,run:1,org:1}); }
+    else out.push({t:{id:0,pseudo:1,live:1,text:P.pomoMode==='org'?'📋 '+(window._orgTask||'Organisatorisches')+' (läuft)':'🔁 Repetition (läuft)',min:Math.round(rem)},s:Math.min(st,now),e:now+rem,run:1});
+    cur=Math.max(cur,now+rem); }
   for(const t of flex){
     if(t.kind==='pomo'){
       const segs=[]; let n=+t.n||1, s;
@@ -9177,6 +9183,7 @@ function _pdTimeline(k,opt){
   if(!plan.items.length&&!plan.done.length) return `<div class="pd-empty">${opt.empty||'Noch nichts geplant.'}</div>`;
   let h='', nowShown=false;
   const rowFor=(o)=>{
+    if(o.t&&o.t.live) return `<div class="pd-trow pd-run"><div class="pd-tm"><b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span></div><div class="pd-ico">▶️</div><div class="pd-txt">${loEsc(o.t.text)}<div class="pd-meta"><span class="pd-chip">noch ${_pdMin(Math.max(1,Math.round(o.e-nowM)))}</span>${P.run?'':'<span class="pd-chip">⏸ pausiert</span>'}</div></div></div>`;
     if(o.work) return `<div class="pd-trow pd-fix pd-work"><div class="pd-tm"><b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span></div><div class="pd-ico">⚙️</div><div class="pd-txt"><b>Arbeit</b><div class="pd-meta"><span class="pd-chip">⏱ ${_pdMin(o.e-o.s)}</span>${o.clash?'<span class="pd-chip pd-late">⚠ überschneidet sich</span>':''}</div></div></div>`;
     const t=o.t, isP=t.kind==='pomo';
     const tm=o.nodur?`<b>${_m2hm(o.s)}</b>`:`<b>${_m2hm(o.s)}</b><span>${_m2hm(o.e)}</span>`;
@@ -11069,7 +11076,7 @@ void main(){
 
   // ── Dashboard: Abflug-Karte + Tafel aus dem echten Tagesplan ──
   let D=null, picked=null; let ringBase=null, ringShown=null, ringRaf=0, ringOverDay='';
-  const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+  const fmt=m=>{ m=Math.round(m); m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };   // gleich gerundet wie der Tagesplan
   // Spaltenköpfe exakt über die Klappen-Spalten der ersten Zeile setzen (gemessen, passt bei jeder Breite)
   function alignHead(){ const board=$('sky-board'); const hl=board&&board.querySelector('.fx-fhl'); if(!hl) return; const row=board.querySelector('.sky-row'); if(!row){ hl.style.visibility='hidden'; return; }
     const h0=hl.getBoundingClientRect().left; hl.style.visibility='';
