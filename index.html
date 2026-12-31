@@ -774,7 +774,7 @@ html.sky-closing #sky-focus{visibility:visible}
 #sky-phase span{position:absolute;inset:0}
 #sky-time{display:flex;justify-content:center;font-size:76px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 4px}
 .sky-roll{position:relative;display:block;width:.62em;height:1.15em;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18% 82%,transparent);mask:linear-gradient(transparent,#000 18% 82%,transparent)}
-.sky-roll b{position:absolute;inset:0;text-align:center;font-weight:inherit}
+.sky-roll b{position:absolute;inset:0;text-align:center;font-weight:inherit;will-change:transform,opacity}
 .sky-colon{width:.3em;text-align:center}
 .sky-ftitle{font-size:15px;max-width:200px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sky-wave{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px;border-radius:50%;border:2px solid #fff;pointer-events:none;box-shadow:0 0 40px rgb(var(--sky-a)),inset 0 0 40px rgb(var(--sky-a))}
@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v538</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v539</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v538</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v539</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=538;
+const APP_VERSION=539;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11054,7 +11054,7 @@ void main(){
     // Bei vielen Schritten wird jedes Blatt schneller, damit eine Zeile nicht ewig dauert; das letzte Blatt fällt etwas ruhiger.
     c.job=(async()=>{ if(!calm()&&on()&&boardSeen()){ await new Promise(r=>setTimeout(r,delay));
         const drum=set, i0=Math.max(0,drum.indexOf(c.v)), i1=drum.indexOf(to);
-        if(i1>=0){ const n=(i1-i0+drum.length)%drum.length; const step=Math.max(ms*.6,Math.min(ms*1.15,ms*8/Math.max(1,n)));
+        if(i1>=0){ const n=(i1-i0+drum.length)%drum.length; const step=Math.max(ms*.38,Math.min(ms,ms*7/Math.max(1,n)));
           for(let k=1;k<n&&c.id===id;k++) await turn(c,drum[(i0+k)%drum.length],step); } }
       if(c.id===id) await turn(c,to,ms*1.3); })().catch(()=>{ const [up,lo]=c.e.children; c.v=to; up.firstChild.textContent=lo.firstChild.textContent=to; [...c.e.children].slice(2).forEach(x=>x.remove()); }); }
   const LETTERS=' ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIGITS=' 0123456789';   // Trommel-Reihenfolge (Leerblatt zuerst)
@@ -11235,8 +11235,8 @@ void main(){
       r.b.children[0].textContent=x.s>=0&&x.s<1440?fmt(x.s):'—'; fade(r.b.children[1],x.t.text||'');
       { const ar=r.b.querySelector('.fx-arr'); const ht=x.e!=null&&x.e>=0&&x.e<1440?(x.status==='LANDED'?ICO_LD+' '+fmt(x.e):'ETA '+fmt(x.e)):''; if(ar&&ar._h!==ht){ ar._h=ht; ar.innerHTML=ht; ar.title=x.status==='LANDED'?'Gelandet um '+fmt(x.e):ht?'Voraussichtliche Landung':''; } }
       { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
-      if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,80],['a',v.a,40,80],['n',v.n,90,64],['d',v.d,170,40],['g',v.g,260,80]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
-      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*60,LETTERS,64)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
+      if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,60],['a',v.a,40,60],['n',v.n,90,48],['d',v.d,170,30],['g',v.g,260,60]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
+      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
       r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',CONFLICT:'überschneidet sich mit dem laufenden Block',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
     requestAnimationFrame(alignHead);
@@ -11327,12 +11327,13 @@ void main(){
   const streaks=Array.from({length:14},()=>({l:svgEl('line',$('sky-streaks')),x:Math.random()*400,y:5+Math.random()*15,z:.6+Math.random()*.7}));
   // rollende Ziffern (Struktur passt sich an, z. B. 50:00 oder 1:15:00)
   let digits=[], digStr='';
-  function rollTo(d,ch){ if(d.v===ch) return; const now=performance.now(), fast=now-d.at<400; d.v=ch; d.at=now;
+  function rollTo(d,ch){ if(d.v===ch) return; const now=performance.now(), fast=now-d.at<700; d.v=ch; d.at=now;
     if(calm()||fast){ d.e.innerHTML='<b></b>'; d.e.firstChild.textContent=ch; return; }
+    while(d.e.children.length>1) d.e.firstElementChild.remove();   // nie mehr als ein altes Blatt
     const old=d.e.lastElementChild, b=document.createElement('b'); b.textContent=ch; d.e.appendChild(b);
-    const o={duration:380,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'both'};
-    b.animate([{transform:'translateY(70%)',opacity:0},{transform:'none',opacity:1}],o);
-    if(old) old.animate([{transform:'none',opacity:1},{transform:'translateY(-70%)',opacity:0}],o).onfinish=()=>old.remove(); }
+    const o={duration:720,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'};
+    b.animate([{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],o);
+    if(old) old.animate([{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],o).onfinish=()=>old.remove(); }
   function setTime(t){ const box=$('sky-time'); const shape=t.replace(/\d/g,'0');
     if(shape!==digStr){ digStr=shape; box.innerHTML=''; digits=[...t].map(ch=>{ const e=document.createElement('span'); box.appendChild(e);
         if(!/\d/.test(ch)){ e.className='sky-colon'; e.textContent=ch; return null; } e.className='sky-roll'; e.innerHTML='<b></b>'; e.firstChild.textContent=ch; return {e,v:ch,at:0}; }); return; }
