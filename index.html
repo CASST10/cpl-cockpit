@@ -1170,11 +1170,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v551</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v552</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v551</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v552</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3011,7 +3011,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=551;
+const APP_VERSION=552;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10713,7 +10713,7 @@ const FX=(()=>{
 
   // ── Himmel (Vorlage: Wolkenmeer-Shader, Stimmungen) ──
   // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
-  let aurora=ls('cpl_aurora','1')!=='0', mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
+  let hq=ls('cpl_hq','0')==='1', aurora=ls('cpl_aurora','1')!=='0', mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
   const lensOK=true;
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-st"></canvas><canvas id="sky-cv"></canvas><canvas id="sky-hi"></canvas>'; document.body.prepend(U);
   // Gestochen scharfer Mond als eigene Ebene über dem (niedrig aufgelösten) Himmel; Phase wie berechnet, Position folgt dem Himmel
@@ -10872,7 +10872,7 @@ void main(){
     } else prog=null; }catch(e){ prog=null; } }
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
-  function size(){ const w0=innerWidth, h0=innerHeight, fo=root.classList.contains('sky-focus'), q=Math.min(.95,(fo?Math.min(.62,1100/w0):Math.min(.55,950/w0))*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
+  function size(){ const w0=innerWidth, h0=innerHeight, fo=root.classList.contains('sky-focus'), q=Math.min(hq?1:.95,(hq?Math.min(1,2300/w0):fo?Math.min(.62,1100/w0):Math.min(.55,950/w0))*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
     if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); if(typeof lensAll==='function') lensAll(); } }
   function draw(t){ if(!prog) return; const u=(k,v)=>gl.uniform1f(loc[k],v);
     gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist+panCur);u('B',bank);u('K',flare);
@@ -12110,6 +12110,7 @@ void main(){
       <div class="fx-opt fx-seg fx-seg2" id="fx-boardsel">${[['glas','Glas'],['tafel','Tafel'],['tafelglas','Tafel in Glas']].map(([v,l])=>`<button data-v="${v}" class="${boardMode===v?'on':''}" aria-pressed="${boardMode===v}" onclick="FX.setBoard('${v}')">${l}</button>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Tafel: Zeit, Flug, Ziel, Gate und Status als Fallblatt-Anzeige wie in einer Abflughalle – matt-schwarz oder in Glas.</div>
       ${sw('fx-mids','Mitsommer','Sonne statt Grau: Die Sonne zieht ihren Bogen wie im Hochsommer und taucht nachts nur kurz unter – es wird nie Nacht, Wolken und Regen draussen bleiben aussen vor. Den Tagesverlauf siehst du trotzdem.',mids,'FX.setMids')}
+      ${sw('fx-hq','Hohe Qualität','Himmel in (fast) voller Auflösung – schärfere Wolken. Braucht deutlich mehr Grafikleistung; ruckelt es, regelt die App von selbst wieder herunter. Für starke Geräte.',hq,'FX.setHQ')}
       ${sw('fx-aurora','Polarlicht','In der Nacht ziehen sanfte Nordlichter über den Himmel – die Nacht wirkt weniger trist.',aurora,'FX.setAurora')}
       ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
       ${sw('fx-lg','Liquid Glass','Lichtbruch an den Glasrändern, spiegelnde Kanten, Knöpfe geben beim Drücken nach',lg,'FX.setLG')}
@@ -12133,6 +12134,7 @@ void main(){
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
   function toggleAnim(){ setAnim(!anim); }
   function setBoard(v){ boardMode=['tafel','tafelglas'].includes(v)?v:'glas'; ss('cpl_board',boardMode); selOpt('fx-boardsel',boardMode); applyMode(); if(D){ D.el.remove(); D=null; } try{ if(S.tab==='dash') render(); }catch(e){} }
+  function setHQ(v){ hq=!!v; ss('cpl_hq',hq?'1':'0'); $('fx-hq')?.setAttribute('aria-checked',hq); skyQ=1; size(); kick(); }
   function setAurora(v){ aurora=!!v; ss('cpl_aurora',aurora?'1':'0'); $('fx-aurora')?.setAttribute('aria-checked',aurora); if(on()) draw(tNow); kick(); }
   function setMids(v){ mids=!!v; ss('cpl_mids',mids?'1':'0'); $('fx-mids')?.setAttribute('aria-checked',mids); msDay=''; setSky(pickMood()); kick(); }
   function setSharp(v){ sharp=!!v; ss('cpl_sharp',sharp?'1':'0'); $('fx-sharp')?.setAttribute('aria-checked',sharp); applyMode(); }
@@ -12147,7 +12149,7 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {setAurora,setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setHQ,setAurora,setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); if(!same&&lastTab!==null&&S.tab==='dash') FX.replayBoard(); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
