@@ -1167,11 +1167,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v544</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v545</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v544</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v545</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3008,7 +3008,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=544;
+const APP_VERSION=545;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10808,7 +10808,8 @@ void main(){
       float r=h(vec2(floor(q.x),3.+k)),l=fract(q.y+r*7.);c+=W*gu*(.1-k*.035)*step(.5,r)*smoothstep(.5,0.,abs(fract(q.x)-.5)*2.6)*smoothstep(0.,.35,l)*smoothstep(.5,.35,l);}}
   if(Q>.01){for(int i=0;i<4;i++){float k=float(i),z=24.-k*5.;vec2 q=vec2(p.x+sin(T*.32+k*2.+y*3.)*.025+T*.012,y+T*(.028+k*.014))*z;
       vec2 id=floor(q);float r=h(id+k*31.);vec2 o=fract(q)-.5-vec2(sin(r*40.),cos(r*70.))*.28;float w=.05+.05*r;c=mix(c,vec3(.97,.98,1.),Q*step(.45,r)*smoothstep(w+.05,w*.4,length(o))*(.35+k*.16));}}
-  c+=K*c3*(.55*exp(-d*2.));c*=1.-.32*dot(u-.5,u-.5);c+=(h(gl_FragCoord.xy)-.5)*.0045;gl_FragColor=vec4(c,1.);
+  c+=K*c3*(.55*exp(-d*2.));if(AU>.5&&N>.05){ c=c*(1.+.22*N)+N*vec3(.012,.045,.04)*(1.-smoothstep(.0,.35,g)); }   // Polarlicht hellt die Nacht etwas auf und schimmert grünlich auf den Wolken
+  c*=1.-.32*dot(u-.5,u-.5);c+=(h(gl_FragCoord.xy)-.5)*.0045;gl_FragColor=vec4(c,1.);
 }`;
   const cv=$('sky-cv'); let gl=null, prog=null; const loc={};
   try{ gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:false}); }catch(e){}
