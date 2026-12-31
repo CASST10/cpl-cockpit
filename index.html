@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v537</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v538</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v537</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v538</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=537;
+const APP_VERSION=538;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -9133,7 +9133,11 @@ function pdAddPomo(k,stageId,n){
   const s=ALL99.find(x=>x.id===+stageId); const txt=s?`Lernblock #${s.id} ${s.t}`:'Lernblock';
   // Mehrere Pomodoros = mehrere einzelne Lernblöcke (je 1 Block), damit jeder eine eigene Zeile, Zeit und Abhaken hat
   const cnt=Math.max(1,Math.min(12,+n||2)); let first=null;
-  for(let i=0;i<cnt;i++){ const id=pdAdd(k,txt,0,stageId,{kind:'pomo',n:1}); if(first==null) first=id; }
+  const ids=[]; for(let i=0;i<cnt;i++){ const id=pdAdd(k,txt,0,stageId,{kind:'pomo',n:1}); if(first==null) first=id; ids.push(id); }
+  // Einreihen nach Stage-Nummer: kommt im Plan ein offener Lernblock mit höherem Stage, gehören die neuen davor
+  try{ const sid=+stageId; if(k&&sid){ const L=pdTasksOn(k).filter(x=>!ids.includes(x.id)).sort((x,y)=>(x.ord??0)-(y.ord??0));
+      const j=L.findIndex(x=>!x.done&&x.kind==='pomo'&&+x.stageId>sid);
+      if(j>=0){ const nw=ids.map(id=>(S.todos||[]).find(x=>x.id===id)).filter(Boolean); L.splice(j,0,...nw); L.forEach((x,n)=>{ if(x.ord!==n){ x.ord=n; _pdTouch(x); } }); saveState(); } } }catch(e){}
   return first;
 }
 function pdStartPomo(id){
