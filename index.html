@@ -612,6 +612,7 @@
 #sky-u{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;background:linear-gradient(#14123f,#7a2b6b 40%,#ff7a38 58%,#381c4d)}
 #sky-cv{position:absolute;inset:0;width:100%;height:100%}
 #sky-hi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#sky-st{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
 html.sky-dim #sky-hi{opacity:.55!important;transition:opacity 4s}
 html.fx-on #sky-u{display:block}
 html.fx-on body{background:#14123f}
@@ -1169,11 +1170,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v549</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v550</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v549</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v550</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3010,7 +3011,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=549;
+const APP_VERSION=550;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10714,40 +10715,40 @@ const FX=(()=>{
   // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
   let aurora=ls('cpl_aurora','1')!=='0', mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
   const lensOK=true;
-  const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas><canvas id="sky-hi"></canvas>'; document.body.prepend(U);
+  const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-st"></canvas><canvas id="sky-cv"></canvas><canvas id="sky-hi"></canvas>'; document.body.prepend(U);
   // Gestochen scharfer Mond als eigene Ebene über dem (niedrig aufgelösten) Himmel; Phase wie berechnet, Position folgt dem Himmel
   const MOON=true; let moonK='';   // eigene Mond-Ebene aus: der Mond wird wieder im Himmel gerechnet, jetzt kantengeglättet
   // ── Scharfe Nacht-Ebene in voller Bildschirmauflösung: Sterne und Mond (der Himmel darunter bleibt niedrig aufgelöst und schnell) ──
-  const HI=document.getElementById('sky-hi'), hx=HI.getContext('2d'); let hiW=0, hiH=0, stars=null, moonImg=null, moonKey='';
+  const HI=document.getElementById('sky-hi'), hx=HI.getContext('2d'), STc=document.getElementById('sky-st'), sx=STc.getContext('2d',{alpha:false}); let hiW=0, hiH=0, stars=null, moonImg=null, moonKey='';
   const hh=(x,y)=>{ const v=Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   const vn=(x,y)=>{ const ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy, ux=fx*fx*(3-2*fx), uy=fy*fy*(3-2*fy);
     const a=hh(ix,iy), b=hh(ix+1,iy), c=hh(ix,iy+1), d=hh(ix+1,iy+1); return a+(b-a)*ux+(c-a)*uy+(a-b-c+d)*ux*uy; };
   const fbm=(x,y)=>{ let v=0, a=.5; for(let i=0;i<5;i++){ v+=a*vn(x,y); x=x*2.03+1.7; y=y*2.03+9.2; a*=.5; } return v; };
   function makeStars(){ stars=[]; for(let i=0;i<420;i++){ const u=hh(i,1.3), v=hh(i,7.7), m=hh(i,3.1); stars.push({u:u*2-1, v:Math.pow(v,1.25), s:.55+Math.pow(m,3)*1.4, a:.35+.65*hh(i,5.5), ph:hh(i,9.9)*6.28, sp:.6+hh(i,2.2)*1.8}); } }
-  function makeMoon(R,ph){ const n=Math.ceil(R*2.3), c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d'), im=x.createImageData(n,n), dd=im.data, cx=n/2;
-    for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const mx=(i+.5-cx)/R, my=(j+.5-cx)/R, mr=Math.hypot(mx,my); if(mr>1.05) continue;
-      const yy=Math.max(-1,Math.min(1,my)), xt=Math.cos(6.2832*ph)*Math.sqrt(Math.max(0,1-yy*yy)), tw=.05;
+  function makeMoon(R,ph){ const n=Math.ceil(R*2.3+8), c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d'), im=x.createImageData(n,n), dd=im.data, cx=n/2;
+    for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const mx=(i+.5-cx)/R, my=(j+.5-cx)/R, mr=Math.hypot(mx,my); if(mr>1+4/R) continue;
+      const yy=Math.max(-1,Math.min(1,my)), xt=Math.cos(6.2832*ph)*Math.sqrt(Math.max(0,1-yy*yy)), tw=.13;
       let lit=ph<.5?(mx-(xt-tw))/(2*tw):((-xt+tw)-mx)/(2*tw); lit=Math.max(0,Math.min(1,lit)); lit=lit*lit*(3-2*lit);
       const ma=Math.max(0,Math.min(1,(fbm(mx*1.3+3.1,my*1.3+1.7)-.48)/.18)), cr=fbm(mx*5+7,my*5+7), fine=vn(mx*24,my*24);
       const sh=(.8+.3*cr+.06*fine)*(1-.34*ma)*(1-.4*Math.pow(Math.min(1,mr),3));
-      const edge=Math.max(0,Math.min(1,(1-mr)*R+.5));   // 1 px weicher Rand
+      const edge=Math.max(0,Math.min(1,(1-mr)*R/3.2+.5)); const e2=edge*edge*(3-2*edge);   // weicher Rand über ~3 px
       const L=lit, k=4*(j*n+i);
-      dd[k]=Math.min(255,240*sh*L+40*(1-L)); dd[k+1]=Math.min(255,237*sh*L+47*(1-L)); dd[k+2]=Math.min(255,227*sh*L+72*(1-L)); dd[k+3]=255*edge*(L+(1-L)*.42); }
+      dd[k]=Math.min(255,240*sh*L+40*(1-L)); dd[k+1]=Math.min(255,237*sh*L+47*(1-L)); dd[k+2]=Math.min(255,227*sh*L+72*(1-L)); dd[k+3]=255*e2*(L+(1-L)*.3); }
     x.putImageData(im,0,0); return c; }
   function moonPos(){ hiDraw(); }
   function hiDraw(){ const n=SK[18]; const show=MOON&&on()&&!off&&n>.02; if(!show){ if(HI._v){ HI._v=0; hx.clearRect(0,0,hiW,hiH); HI.style.opacity=0; } return; }
-    const dpr=Math.min(2,devicePixelRatio||1), W=innerWidth, Hh=innerHeight; if(hiW!==Math.round(W*dpr)||hiH!==Math.round(Hh*dpr)){ hiW=HI.width=Math.round(W*dpr); hiH=HI.height=Math.round(Hh*dpr); moonKey=''; }
+    const dpr=Math.min(2,devicePixelRatio||1), W=innerWidth, Hh=innerHeight; if(hiW!==Math.round(W*dpr)||hiH!==Math.round(Hh*dpr)){ hiW=HI.width=STc.width=Math.round(W*dpr); hiH=HI.height=STc.height=Math.round(Hh*dpr); moonKey=''; }
     if(!HI._v){ HI._v=1; HI.style.opacity=1; } if(!stars) makeStars();
-    hx.setTransform(1,0,0,1,0,0); hx.clearRect(0,0,hiW,hiH);
+    hx.setTransform(1,0,0,1,0,0); hx.clearRect(0,0,hiW,hiH); sx.fillStyle='#000'; sx.fillRect(0,0,hiW,hiH);
     const ar=W/Hh, as=Math.min(ar,1.5), cs=Math.cos(bank), sn=Math.sin(bank), t=tNow/1000;
-    const scr=(px,py)=>{ const qx=cs*px+sn*py, qy=-sn*px+cs*py; return [(qx/ar+.5)*W*dpr,(1-(qy+.5))*Hh*dpr]; };   // Himmelskoordinate → Bildschirm, mit derselben Neigung wie der Himmel
-    const horizon=Hh*dpr*.5; hx.fillStyle='#fff'; const mR=.048*Hh*dpr, [mX,mY]=scr((SK[15]-.5)*ar,SK[16]-.5), mOn=n>.5;
-    for(const st of stars){ const g=st.v*.5; if(g<.02) continue; const fade=Math.max(0,Math.min(1,(g-.02)/.23)); const [x,y]=scr(st.u*ar*.55,g); if(y>horizon-2*dpr||x<-4||x>hiW+4) continue; if(mOn&&Math.hypot(x-mX,y-mY)<mR*1.08) continue;
+    const scr=(px,py)=>{ const qx=cs*px+sn*py, qy=-sn*px+cs*py; return [(qx/as+.5)*W*dpr,(1-(qy+.5))*Hh*dpr]; };   // exakt wie der Himmel (gleiche Achsen-Streckung), damit bei Neigung alles zusammen dreht   // Himmelskoordinate → Bildschirm, mit derselben Neigung wie der Himmel
+    const horizon=Hh*dpr*.5; sx.fillStyle='#fff'; const mR=.048*Hh*dpr, [mX,mY]=scr((SK[15]-.5)*as,SK[16]-.5), mOn=n>.5;
+    for(const st of stars){ const g=st.v*.5; if(g<.02) continue; const fade=Math.max(0,Math.min(1,(g-.02)/.23)); const [x,y]=scr(st.u*as*.55,g); if(y>horizon-2*dpr||x<-4||x>hiW+4) continue; if(mOn&&Math.hypot(x-mX,y-mY)<mR*1.08) continue;
       const tw=calm()?1:.65+.35*Math.sin(t*st.sp+st.ph), a=n*st.a*fade*tw; if(a<.02) continue;
-      hx.globalAlpha=Math.min(1,a); hx.beginPath(); hx.arc(x,y,st.s*dpr,0,6.2832); hx.fill(); }
-    hx.globalAlpha=1;
+      sx.globalAlpha=Math.min(1,a); sx.beginPath(); sx.arc(x,y,st.s*dpr,0,6.2832); sx.fill(); }
+    sx.globalAlpha=1;
     if(n>.5){ const R=.048*Hh*dpr, ph=moonPhase(), key=Math.round(R)+'|'+ph.toFixed(3); if(key!==moonKey){ moonKey=key; moonImg=makeMoon(R,ph); }
-      const [x,y]=scr((SK[15]-.5)*ar,SK[16]-.5); const op=Math.max(0,Math.min(1,(n-.5)*4)); if(op>0&&y-R<horizon){
+      const [x,y]=scr((SK[15]-.5)*as,SK[16]-.5); const op=Math.max(0,Math.min(1,(n-.5)*4)); if(op>0&&y-R<horizon){
         hx.save(); hx.beginPath(); hx.rect(0,0,hiW,horizon); hx.clip(); hx.globalAlpha=op;
         const ill=(1-Math.cos(6.2832*ph))/2, gl=hx.createRadialGradient(x,y,R*.9,x,y,R*3.2); gl.addColorStop(0,`rgba(205,215,255,${(.22*ill+.04).toFixed(3)})`); gl.addColorStop(1,'rgba(205,215,255,0)'); hx.fillStyle=gl; hx.fillRect(x-R*3.3,y-R*3.3,R*6.6,R*6.6);
         hx.translate(x,y); hx.rotate(-bank); hx.drawImage(moonImg,-moonImg.width/2,-moonImg.height/2); hx.restore(); } } }
@@ -10805,6 +10806,7 @@ void main(){
     vec3 mc=vec3(.94,.93,.89)*(.82+.28*cr)*(1.-.32*ma)*(1.-.38*pow(mr,3.));
     c=mix(c,mix(c*.45+mc*.05,mc,lit),smoothstep(1.+ea,1.-ea,mr));
   } else if(N<=.5) c=mix(c,vec3(1.,.97,.9),I*smoothstep(.038,.033,d));   // Sonnenscheibe nur am Tag (nachts zeichnet die scharfe Ebene den Mond)
+  vec3 cS=c;   // Himmel ohne Wolken: wo später Wolken darüberliegen, bleiben die (scharfen) Sterne verdeckt
   for(int j=0;j<4;j++){vec4 cb=CB[j];if(cb.z<.01)continue;   // Gewitterzelle (CB) eines schwachen Fachs: Turm, Amboss, Overshooting Top, Blitze
     float sz=cb.y,ht=.24*sz,w=.05*sz,yb=H-.03,hg=(y-yb)/ht;if(hg<-.02||hg>1.3)continue;
     float cx=(cb.x-.5)*as+w*.5*hg*hg;if(p.x<cx-w*4.||p.x>cx+w*6.5)continue;
@@ -10849,7 +10851,8 @@ void main(){
   if(Q>.01){for(int i=0;i<4;i++){float k=float(i),z=24.-k*5.;vec2 q=vec2(p.x+sin(T*.32+k*2.+y*3.)*.025+T*.012,y+T*(.028+k*.014))*z;
       vec2 id=floor(q);float r=h(id+k*31.);vec2 o=fract(q)-.5-vec2(sin(r*40.),cos(r*70.))*.28;float w=.05+.05*r;c=mix(c,vec3(.97,.98,1.),Q*step(.45,r)*smoothstep(w+.05,w*.4,length(o))*(.35+k*.16));}}
   c+=K*c3*(.55*exp(-d*2.));if(AU>.5&&N>.05){ c=c*(1.+.22*N)+N*vec3(.012,.045,.04)*(1.-smoothstep(.0,.35,g)); }   // Polarlicht hellt die Nacht etwas auf und schimmert grünlich auf den Wolken
-  c*=1.-.32*dot(u-.5,u-.5);c+=(h(gl_FragCoord.xy)-.5)*.0045;gl_FragColor=vec4(c,1.);
+  c*=1.-.32*dot(u-.5,u-.5);float sv=MO*N*smoothstep(.02,.25,g)*(1.-smoothstep(.015,.07,length(c-cS)));
+  c+=(h(gl_FragCoord.xy)-.5)*.0045;gl_FragColor=vec4(c,1.-sv);   // Sternen-Ebene darunter scheint nur am freien Nachthimmel durch
 }`;
   const cv=$('sky-cv'); let gl=null, prog=null; const loc={};
   try{ gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:false}); }catch(e){}
@@ -10877,7 +10880,7 @@ void main(){
     const q=t%11000; u('L',calm()?0:Math.exp(-Math.pow((q-500)/190,2))*.55+Math.exp(-Math.pow((q-1050)/330,2)));   // Wetterleuchten: weich, höchstens alle 11 s
     for(let i=0;i<5;i++) gl.uniform3f(loc['c'+i],SK[i*3],SK[i*3+1],SK[i*3+2]);
     gl.uniform2f(loc.P,SK[15],SK[16]);
-    u('MP',moonPhase()); u('AU',aurora?1:0); u('MO',MOON?1:0); moonPos(); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]); gl.uniform4fv(loc.CB,cbCur);
+    u('MP',moonPhase()); u('AU',aurora?1:0); u('MO',MOON&&SK[18]>.02&&!off?1:0); moonPos(); gl.uniform4fv(loc.LR,lensR); gl.uniform1fv(loc.LK,lensK); gl.uniform2f(loc.LS,lensS[0],lensS[1]); gl.uniform4fv(loc.CB,cbCur);
     gl.drawArrays(gl.TRIANGLES,0,3); }
   // Mondphase 0 = Neumond, .5 = Vollmond (synodischer Monat ab Neumond 6.1.2000)
   function moonPhase(){ const d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5; return ((d/29.530588853)%1+1)%1; }
