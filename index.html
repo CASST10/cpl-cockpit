@@ -1168,11 +1168,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v547</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v548</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v547</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v548</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3009,7 +3009,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=547;
+const APP_VERSION=548;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10715,8 +10715,8 @@ const FX=(()=>{
   const lensOK=true;
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas><svg id="sky-moon" viewBox="-1.25 -1.25 2.5 2.5"><defs><filter id="sky-mtx" x="-1" y="-1" width="2" height="2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="1.35" numOctaves="5" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 .36  0 0 0 0 .355  0 0 0 0 .35  0 0 0 -2.2 1.38"/><feComposite in2="SourceGraphic" operator="in"/></filter><filter id="sky-mtb" x="-1.3" y="-1.3" width="2.6" height="2.6" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation=".05"/></filter><mask id="sky-mlit" maskUnits="userSpaceOnUse" x="-1.3" y="-1.3" width="2.6" height="2.6"><path id="sky-mlp" fill="#fff" filter="url(#sky-mtb)"/></mask><radialGradient id="sky-mg" cx="42%" cy="40%" r="70%"><stop offset="0" stop-color="#f6f3ea"/><stop offset=".75" stop-color="#e2ded3"/><stop offset="1" stop-color="#c2beb3"/></radialGradient><clipPath id="sky-mdisc"><circle r="1"/></clipPath></defs><circle r="1" fill="#26304e" opacity=".28"/><g clip-path="url(#sky-mdisc)"><g mask="url(#sky-mlit)"><circle r="1" fill="url(#sky-mg)"/><circle r="1" fill="#fff" filter="url(#sky-mtx)" opacity=".85"/></g></g></svg>'; document.body.prepend(U);
   // Gestochen scharfer Mond als eigene Ebene über dem (niedrig aufgelösten) Himmel; Phase wie berechnet, Position folgt dem Himmel
-  const MOON=true; let moonK='';
-  function moonPos(){ const m=document.getElementById('sky-moon'); if(!m) return; const n=SK[18], show=n>.5&&!off;
+  const MOON=false; let moonK='';   // eigene Mond-Ebene aus: der Mond wird wieder im Himmel gerechnet, jetzt kantengeglättet
+  function moonPos(){ const m=document.getElementById('sky-moon'); if(!m) return; if(!MOON){ if(m._op!==0){ m._op=0; m.style.opacity=0; } return; } const n=SK[18], show=n>.5&&!off;
     const op=show?Math.max(0,Math.min(1,(n-.5)*4)):0; if(m._op!==op){ m._op=op; m.style.opacity=op; } if(!op) return;
     const W=innerWidth, Hh=innerHeight, ar=W/Hh, r=.044*Hh, px=(SK[15]-.5)*ar, py=SK[16]-.5, cs=Math.cos(bank), sn=Math.sin(bank), qx=cs*px+sn*py, qy=-sn*px+cs*py, x=(qx/ar+.5)*W, y=(1-(qy+.5))*Hh;   // gleiche Neigung wie der Himmel (Start/Landung)
     const k=x.toFixed(1)+','+y.toFixed(1)+','+r.toFixed(1); if(k!==moonK){ moonK=k; m.style.width=m.style.height=(r*2.5)+'px'; m.style.transform=`translate(${(x-r*1.25).toFixed(1)}px,${(y-r*1.25).toFixed(1)}px)`; const cut=Math.max(0,(y+r*1.25)-(Hh*.5-2)); m.style.clipPath=cut>0?`inset(0 0 ${cut.toFixed(1)}px 0)`:''; }   // unter dem Horizont: hinter den Wolken
@@ -10769,11 +10769,12 @@ void main(){
   float ci=f(vec2(p.x*2.2+mod(D*.02,289.),g*9.+f(vec2(p.x*3.,g*5.))*1.6));c=mix(c,mix(c3,c2,.4),smoothstep(.5,.85,ci)*.42*smoothstep(0.,.14,g));
   c+=I*c3*(exp(-d*5.5)*.5+exp(-d*17.)*.55);
   if(N>.5&&MO<.5){ // Mond (nur ohne gestochen scharfe Mond-Ebene): Krater, Maria, dunkler Rand, echte Phase, schwaches Erdlicht
-    vec2 mq=(vec2(pq.x,pq.y+.5)-sT)/.044;float mr=length(mq),yy=clamp(mq.y,-1.,1.),xt=cos(6.2832*MP)*sqrt(max(0.,1.-yy*yy));
-    float lit=MP<.5?smoothstep(xt-.08,xt+.08,mq.x):smoothstep(-xt+.08,-xt-.08,mq.x);
+    vec2 mq=(vec2(pq.x,pq.y+.5)-sT)/.048;float mr=length(mq),yy=clamp(mq.y,-1.,1.),xt=cos(6.2832*MP)*sqrt(max(0.,1.-yy*yy));
+    float ea=1.6/(R.y*.048), tw=max(.1,ea*1.5);   // Kantenglättung: so breit wie ~1,5 Himmelspixel, egal wie niedrig die Auflösung
+    float lit=MP<.5?smoothstep(xt-tw,xt+tw,mq.x):smoothstep(-xt+tw,-xt-tw,mq.x);
     float ma=smoothstep(.5,.68,f(mq*1.3+vec2(3.1,1.7))),cr=f(mq*4.+7.);
     vec3 mc=vec3(.94,.93,.89)*(.82+.28*cr)*(1.-.32*ma)*(1.-.38*pow(mr,3.));
-    c=mix(c,mix(c*.6+mc*.06,mc,lit),smoothstep(1.03,.97,mr));
+    c=mix(c,mix(c*.45+mc*.05,mc,lit),smoothstep(1.+ea,1.-ea,mr));
   } else c=mix(c,vec3(1.,.97,.9),I*smoothstep(.038,.033,d));
   for(int j=0;j<4;j++){vec4 cb=CB[j];if(cb.z<.01)continue;   // Gewitterzelle (CB) eines schwachen Fachs: Turm, Amboss, Overshooting Top, Blitze
     float sz=cb.y,ht=.24*sz,w=.05*sz,yb=H-.03,hg=(y-yb)/ht;if(hg<-.02||hg>1.3)continue;
