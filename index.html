@@ -1171,11 +1171,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v553</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v554</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v553</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v554</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3012,7 +3012,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=553;
+const APP_VERSION=554;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11508,7 +11508,7 @@ void main(){
     const rb=$('sky-ringbox'); if(!rb||!rb.offsetParent||!dw.offsetWidth) return null;
     const a=pagePos(rb), b=pagePos(dw); return `translate(${a[0]-b[0]}px,${a[1]-b[1]}px) scale(${rb.offsetWidth/dw.offsetWidth})`; }
   let moves=[];
-  function morph(open){ try{ hlOff(); }catch(e){}
+  function morph(open){ try{ hlOff(); const end=performance.now()+1600; (function lf(){ lensAll(); if(performance.now()<end) requestAnimationFrame(lf); })(); }catch(e){}   // Glas folgt den Elementen während des Übergangs
     moves.forEach(m=>m.cancel()); moves=[]; root.classList.remove('sky-closing','sky-back'); if(calm()) return;
     const small=fromRing(), inner=[...$('sky-dial').children], rest=[...F.children].slice(1);
     const play=(e,k,o)=>{ const m=e.animate(k,{fill:'both',...o}); moves.push(m); return m; };
@@ -11918,12 +11918,13 @@ void main(){
   const LENS_SEL='.topbar,.sky-hero,.sky-board,#pomo-widget,.todo-fab,#pomo-fab,#content.fx-dash .grid4 > .card';
   const LENS_FOCUS='#sky-dial,.sky-fnav .sky-glass';
   let lensRaf=0;
+  function effOp(e){ let o=1; for(let x=e;x&&x!==document.body;x=x.parentElement){ const c=getComputedStyle(x); o*=+c.opacity; if(c.visibility==='hidden') return 0; if(o<.05) break; } return o; }   // auch ausgeblendete Eltern zählen → keine Glas-Geister bei Übergängen
   function lensAll(){ if(lensRaf) return; lensRaf=requestAnimationFrame(()=>{ lensRaf=0; lensR.fill(0); lensK.fill(0);
     const had=new Set(document.querySelectorAll('[data-lens]')), now=new Set(), fin=()=>{ had.forEach(e=>{ if(!now.has(e)) e.removeAttribute('data-lens'); }); now.forEach(e=>{ if(!had.has(e)) e.setAttribute('data-lens',''); }); };
     if(!on()||!lg||!prog){ fin(); if(on()) draw(tNow); return; }
     const q=cv.width/innerWidth, H=cv.height; let n=0;
     const sel=root.classList.contains('sky-focus')?LENS_FOCUS:LENS_SEL;
-    for(const e of document.querySelectorAll(sel)){ if(n>=6) break; const r=e.getBoundingClientRect(); if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight||getComputedStyle(e).display==='none'||+getComputedStyle(e.closest('.sky-layer')||e).opacity<.3) continue;   // keine Glas-Geister unsichtbarer Karten
+    for(const e of document.querySelectorAll(sel)){ if(n>=6) break; const r=e.getBoundingClientRect(); if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight||getComputedStyle(e).display==='none'||effOp(e)<.6) continue;   // keine Glas-Geister unsichtbarer Karten
       const cs=getComputedStyle(e), rv=cs.borderBottomLeftRadius||cs.borderTopLeftRadius||'0', rad=Math.min(/%$/.test(rv)?parseFloat(rv)/100*Math.min(r.width,r.height)*2:(parseFloat(rv)||0),r.width/2,r.height/2);   // auch Prozent-Radien (runde Flächen)
       lensR.set([r.left*q,H-(r.top+r.height)*q,r.width*q,r.height*q],n*4); lensK[n]=rad*q; now.add(e); n++; }
     fin(); lensS[0]=30*q; lensS[1]=22*q; if(!raf) draw(tNow); }); }
