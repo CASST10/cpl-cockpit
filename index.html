@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v540</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v541</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v540</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v541</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=540;
+const APP_VERSION=541;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10814,7 +10814,7 @@ void main(){
     } else prog=null; }catch(e){ prog=null; } }
   if(!prog) cv.style.display='none';
   let dist=0, flare=0, boost=0, go=false, bank=0, last=0, raf=0, tNow=9000, skyQ=1;
-  function size(){ const w0=innerWidth, h0=innerHeight, fo=root.classList.contains('sky-focus'), q=Math.min(.95,(fo?Math.min(.85,1500/w0):Math.min(.55,950/w0))*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
+  function size(){ const w0=innerWidth, h0=innerHeight, fo=root.classList.contains('sky-focus'), q=Math.min(.95,(fo?Math.min(.62,1100/w0):Math.min(.55,950/w0))*skyQ), w=Math.round(w0*q), h=Math.round(h0*q);
     if(prog&&w&&(cv.width!==w||cv.height!==h)){ cv.width=w; cv.height=h; gl.viewport(0,0,w,h); draw(tNow); if(typeof lensAll==='function') lensAll(); } }
   function draw(t){ if(!prog) return; const u=(k,v)=>gl.uniform1f(loc[k],v);
     gl.uniform2f(loc.R,cv.width,cv.height);u('T',t/1000%600);u('D',dist+panCur);u('B',bank);u('K',flare);
@@ -10882,7 +10882,7 @@ void main(){
     const want=boost>.6||flare>.3||pan?0:winIdle?1000/20:root.classList.contains('sky-focus')?frameMs:1000/24; panStep(t); if(t-last<want-4) return;
     const d0=(t-last)/1000||0, d=Math.min(.08,d0); last=t; tNow=t; adapt(d0,want);
     for(let i=0;i<22;i++) SK[i]+=(target[i]-SK[i])*Math.min(1,d*2.2); stormStep(d);
-    boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.32+(go?.5:0)+boost)*(skyCalm?.45:1);
+    boost*=Math.exp(-d*1.15); flare*=Math.exp(-d*1.5); dist+=d*(.3+(go?.16:0)+boost)*(skyCalm?.45:1);   // Reiseflug ruhiger: langsamere Wolken ruckeln auch bei 30 Bildern/s nicht
     const b=boost>.4?Math.sin(Math.min(1,boost/6)*3.14)*.13:Math.sin(t*.00023)*.012;
     bank+=(b-bank)*Math.min(1,d*2.4); draw(t); }
   // Passt die Auflösung des Himmels an die Grafikleistung an: ruckelt es (<~45 fps), wird er feiner gerechnet weniger scharf; läuft es lange flüssig, wieder schärfer.
