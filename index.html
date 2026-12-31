@@ -1170,11 +1170,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v550</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v551</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v550</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v551</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3011,7 +3011,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=550;
+const APP_VERSION=551;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10751,7 +10751,7 @@ const FX=(()=>{
       const [x,y]=scr((SK[15]-.5)*as,SK[16]-.5); const op=Math.max(0,Math.min(1,(n-.5)*4)); if(op>0&&y-R<horizon){
         hx.save(); hx.beginPath(); hx.rect(0,0,hiW,horizon); hx.clip(); hx.globalAlpha=op;
         const ill=(1-Math.cos(6.2832*ph))/2, gl=hx.createRadialGradient(x,y,R*.9,x,y,R*3.2); gl.addColorStop(0,`rgba(205,215,255,${(.22*ill+.04).toFixed(3)})`); gl.addColorStop(1,'rgba(205,215,255,0)'); hx.fillStyle=gl; hx.fillRect(x-R*3.3,y-R*3.3,R*6.6,R*6.6);
-        hx.translate(x,y); hx.rotate(-bank); hx.drawImage(moonImg,-moonImg.width/2,-moonImg.height/2); hx.restore(); } } }
+        hx.translate(x,y); hx.drawImage(moonImg,-moonImg.width/2,-moonImg.height/2); hx.restore(); } } }
 
   document.body.insertAdjacentHTML('beforeend','<svg id="sky-egg" viewBox="-40 -40 80 80" aria-hidden="true"><path transform="rotate(84)" fill="#10122a" d="M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z"/></svg>');
   const M={
