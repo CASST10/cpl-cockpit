@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v541</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v542</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v541</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v542</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=541;
+const APP_VERSION=542;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11136,9 +11136,11 @@ void main(){
     // Rep des Tages: als eigener Abflug, wenn sie nicht schon eingeplant ist – vor der Arbeit, sonst danach, sonst gleich
     try{ const rd=repOfTheDay(); if(rd&&!items.some(x=>x.st&&x.st.id===rd.s.id&&x.status!=='LANDED')){
       const wk=plan?plan.items.find(o=>o.work):null, c5=m=>Math.ceil(m/5)*5; let at;
-      if(wk&&now<wk.s-50) at=wk.s-50; else if(wk&&now<wk.e) at=wk.e+15; else at=c5(now+5);
+      // erste freie Lücke von mindestens 45 min im heutigen Plan (nach jetzt), sonst nach dem letzten Eintrag – nie mitten in einen Block
+      { let cur=c5(now+5); const L=(plan?plan.items:[]).filter(o=>o.e>now).sort((a,b)=>a.s-b.s);
+        for(const o of L){ if(o.e<=cur) continue; if(o.s-cur>=45) break; cur=c5(Math.max(cur,o.e)); } at=cur; void wk; }
       const key='rep'+rd.s.id, s0=Math.min(1439,at), air=P.run&&(P.pomoMode==='xrep'||P.pomoMode==='rep')&&(P.xrep?P.xrep.id===rd.s.id:true);
-      items.push({key,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:s0,status:air?'AIRBORNE':flightStatus(key,s0,now,BT,false),rep:rd}); saveBoardTimes(k,BT); } }catch(e){}
+      items.push({key,t:{text:'Rep · #'+rd.s.id+' '+rd.s.t},st:rd.s,s:s0,status:air?'AIRBORNE':(()=>{ const b=BT[key]||(BT[key]={}); if(b.plan!==Math.round(s0)){ b.plan=Math.round(s0); BT._dirty=1; } return flightStatus(key,s0,now,BT,false); })(),rep:rd}); saveBoardTimes(k,BT); } }catch(e){}   // Rep rückt in die nächste Lücke: das ist keine Verspätung
     { let act=false; try{ act=!!(P.run||(P.sess&&((P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
       if(act&&!items.some(x=>x.status==='AIRBORNE'||x.status==='HOLDING')){ const m=P.pomoMode||'stage', brk=P.phase==='break';
         const sid=m==='xrep'&&P.xrep?P.xrep.id:S.activeId, st=m==='org'?null:ALL99.find(z=>z.id===sid)||null;
