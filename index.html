@@ -150,6 +150,7 @@
   
   /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
+  html.fx-on, html.fx-on body{ scrollbar-width:none } html.fx-on::-webkit-scrollbar, html.fx-on body::-webkit-scrollbar{ display:none }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
   
@@ -937,8 +938,8 @@ html.fx-tabpomo #pomo-widget,html.fx-tabpomo #pomo-fab{display:none!important}
 html.fx-on #pd-modal .modal-box{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(140deg,rgb(36,37,64),rgb(12,13,30) 45%)}
 html.fx-on .tb-menu.open,html.fx-on .topbar-right.open{transform-origin:top right;background:linear-gradient(140deg,rgba(40,42,70,.97),rgba(10,11,28,.98) 45%);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 24px 50px rgba(4,5,20,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 /* Scrollleisten: schmal und durchsichtig; kein waagrechtes Scrollen durch den Tiefeneffekt */
-html.fx-on #content{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
-html.fx-on #content::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+html.fx-on #content{overflow-x:hidden;scrollbar-width:none}
+html.fx-on #content::-webkit-scrollbar{width:0;height:0;display:none}
 html.fx-on #content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:8px}
 html.fx-on #content::-webkit-scrollbar-track,html.fx-on #content::-webkit-scrollbar-corner{background:transparent}
 html.fx-on .topbar{scrollbar-width:none}
@@ -1170,11 +1171,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v552</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v553</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v552</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v553</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3011,7 +3012,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=552;
+const APP_VERSION=553;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11078,6 +11079,8 @@ void main(){
     if(!HL.classList.contains('on')){ HL.style.transition='none'; void HL.offsetWidth; HL.style.transition=''; } HL.classList.add('on'); }
   document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){ if(hlEl||HL.classList.contains('on')) hlOff(); return; } hlE={x:e.clientX,y:e.clientY,target:e.target}; if(!hlRaf) hlRaf=requestAnimationFrame(hlStep); },{passive:true});
   addEventListener('scroll',()=>{ if(HL.classList.contains('on')) hlOff(); },{passive:true,capture:true});
+  function hlCheck(){ if(!hlEl||!hlE) return; const top=document.elementFromPoint(hlE.x,hlE.y); if(!hlEl.isConnected||!top||!(top===hlEl||hlEl.contains(top))) hlOff(); }   // Glanz bleibt nicht auf verdeckten/verschwundenen Knöpfen hängen
+  document.addEventListener('click',()=>{ setTimeout(hlCheck,80); setTimeout(hlCheck,700); setTimeout(hlCheck,1500); },{capture:true,passive:true});
   // Kleine Glasflächen (Kacheln, runde Knöpfe) folgen dem Zeiger ein wenig wie flüssiges Glas und federn beim Verlassen zurück.
   // Nur bei kleinen, freistehenden Flächen – nie bei Listen, Textfeldern oder grossen Karten, wo es stören würde.
   const MSEL='#content.fx-dash .grid4 > .card,.achv-tile,.todo-fab,#pomo-fab';
@@ -11505,7 +11508,7 @@ void main(){
     const rb=$('sky-ringbox'); if(!rb||!rb.offsetParent||!dw.offsetWidth) return null;
     const a=pagePos(rb), b=pagePos(dw); return `translate(${a[0]-b[0]}px,${a[1]-b[1]}px) scale(${rb.offsetWidth/dw.offsetWidth})`; }
   let moves=[];
-  function morph(open){
+  function morph(open){ try{ hlOff(); }catch(e){}
     moves.forEach(m=>m.cancel()); moves=[]; root.classList.remove('sky-closing','sky-back'); if(calm()) return;
     const small=fromRing(), inner=[...$('sky-dial').children], rest=[...F.children].slice(1);
     const play=(e,k,o)=>{ const m=e.animate(k,{fill:'both',...o}); moves.push(m); return m; };
