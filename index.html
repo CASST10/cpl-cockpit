@@ -1073,6 +1073,10 @@ html.sky-dim #sky-focus>:not(#sky-dialwrap){opacity:.15;transition:opacity 4s}
 html.fx-on :is(#fx-brief-modal,#fx-land-modal) .modal-box{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 26%),rgba(20,27,62,.9);border:0;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.15),inset 0 0 0 .5px rgba(255,255,255,.22)}
 .fx-bs{font-size:12px;color:#d0d5e4;margin-top:3px;line-height:1.4}
 .fx-bchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.fx-btm{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;color:#eef1f8}
+.fx-btm .k{font-weight:700;margin-right:4px}
+.fx-bsrc{margin-top:8px;font-size:10.5px;color:#cfd5e6;line-height:1.45}
+.fx-bsrc code{font:10.5px ui-monospace,Menlo,monospace;color:#fff;word-break:break-word}
 .fx-bchips span{font:500 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18);white-space:nowrap}
 .fx-bchips em{font-style:normal;color:#fcd34d}
 .fx-bhold{width:100%;margin-top:10px;height:48px!important;border-radius:24px!important;font-size:15px;font-weight:600}
@@ -1158,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v534</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v535</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v534</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v535</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -2999,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=534;
+const APP_VERSION=535;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10928,13 +10932,13 @@ void main(){
       ()=>{ geo={denied:1}; ss('cpl_sky_geo',JSON.stringify(geo)); fetchWx(true); },{maximumAge:6*3600e3,timeout:15000}); }catch(e){ geo={denied:1}; } }
   function fetchWx(force){
     if(wxBusy||(skyMode!=='auto'&&force!=='brief')||!on()) return; if(navigator.onLine===false) return;
-    if(wx&&wx.v!==2) force=force||true;   // älterer Zwischenstand ohne Details: neu holen
+    if(wx&&wx.v!==3) force=force||true;   // älterer Zwischenstand ohne Details: neu holen
     const fresh=wx&&wx.t&&Date.now()-wx.t<30*60e3&&Math.abs((wx.lat||0)-lat)<.02&&Math.abs((wx.lon||0)-lon)<.02; if(fresh&&!force) return;
     if(wx&&wx.t&&Date.now()-wx.t<30*60e3&&!force) return;
     wxBusy=true;
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover,is_day,temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,pressure_msl,precipitation&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=kn&timezone=auto`,{cache:'no-store'})
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover,is_day,temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,pressure_msl,precipitation&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&forecast_days=2&wind_speed_unit=kn&timezone=auto`,{cache:'no-store'})
       .then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.current) return; const d=new Date();
-        const c0=j.current, dl=j.daily||{}; wx={v:2,t:Date.now(),lat,lon,temp:c0.temperature_2m,feel:c0.apparent_temperature,dew:c0.dew_point_2m,hum:c0.relative_humidity_2m,wind:c0.wind_speed_10m,wdir:c0.wind_direction_10m,gust:c0.wind_gusts_10m,vis:c0.visibility,qnh:c0.pressure_msl,rain:c0.precipitation,tmax:(dl.temperature_2m_max||[])[0],tmin:(dl.temperature_2m_min||[])[0],pop:(dl.precipitation_probability_max||[])[0],code:c0.weather_code,cloud:j.current.cloud_cover,isDay:j.current.is_day,rise:(j.daily&&j.daily.sunrise||[])[0],set:(j.daily&&j.daily.sunset||[])[0],day:d.toDateString()};
+        const c0=j.current, dl=j.daily||{}, d1=i=>(a=>a?a[1]:null)(dl[i]); wx={v:3,tm:{code:d1('weather_code'),tmin:d1('temperature_2m_min'),tmax:d1('temperature_2m_max'),pop:d1('precipitation_probability_max'),psum:d1('precipitation_sum'),wmax:d1('wind_speed_10m_max'),gmax:d1('wind_gusts_10m_max'),wdir:d1('wind_direction_10m_dominant')},t:Date.now(),lat,lon,temp:c0.temperature_2m,feel:c0.apparent_temperature,dew:c0.dew_point_2m,hum:c0.relative_humidity_2m,wind:c0.wind_speed_10m,wdir:c0.wind_direction_10m,gust:c0.wind_gusts_10m,vis:c0.visibility,qnh:c0.pressure_msl,rain:c0.precipitation,tmax:(dl.temperature_2m_max||[])[0],tmin:(dl.temperature_2m_min||[])[0],pop:(dl.precipitation_probability_max||[])[0],code:c0.weather_code,cloud:j.current.cloud_cover,isDay:j.current.is_day,rise:(j.daily&&j.daily.sunrise||[])[0],set:(j.daily&&j.daily.sunset||[])[0],day:d.toDateString()};
         ss('cpl_sky_wx',JSON.stringify(wx)); setSky(pickMood()); const bw=document.querySelector('#fx-brief-modal .fx-bwx'); if(bw) bw.innerHTML=wxHTML(); })
       .catch(()=>{}).finally(()=>{ wxBusy=false; }); }
   autoMood=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(); let [r,s]=sunTimes(d);
@@ -11953,7 +11957,7 @@ void main(){
     o.animate([{background:getComputedStyle(o).backgroundColor},{background:'rgba(0,0,0,0)'}],{duration:700,delay:600,fill:'forwards'});
     a.onfinish=()=>{ pl.remove(); o.remove(); }; setTimeout(()=>{ pl.remove(); if(o.isConnected) o.remove(); },3000); }
   // Wetter im Briefing: Lage und Temperatur, darunter die Fliegerwerte (Wind in Knoten, Sicht, QNH, Taupunkt/Spread)
-  function wxHTML(){ const w=wx&&wx.t&&Date.now()-wx.t<6*3600e3&&wx.v===2?wx:null, R=x=>Math.round(x), where=geo&&geo.lat?'an deinem Standort':'in Bern';
+  function wxHTML(){ const w=wx&&wx.t&&Date.now()-wx.t<6*3600e3&&wx.v>=2?wx:null, R=x=>Math.round(x), where=geo&&geo.lat?'an deinem Standort':'in Bern';
     if(!w) return `<div class="fx-bl">Wetter ${where}</div><div class="fx-bv">${navigator.onLine===false?'offline – keine aktuellen Daten':'wird geladen …'}</div>`;
     const dir=w.wdir!=null?String(Math.round(w.wdir/10)*10||360).padStart(3,'0')+'°':'', calm=(w.wind||0)<2.5;
     const vis=w.vis==null?'':w.vis>=10000?'über 10 km':w.vis>=1000?String(Math.round(w.vis/100)/10).replace('.',',')+' km':Math.round(w.vis/50)*50+' m';
@@ -11961,7 +11965,24 @@ void main(){
     const l1=[WXT(w.code), w.temp!=null?R(w.temp)+' °C'+(w.feel!=null&&Math.abs(w.feel-w.temp)>=2?` (gefühlt ${R(w.feel)} °C)`:''):''].filter(Boolean).join(' · ');
     const l2=[w.tmin!=null&&w.tmax!=null?`heute ${R(w.tmin)} bis ${R(w.tmax)} °C`:'', w.pop!=null?`Niederschlag ${w.pop} %`:''].filter(Boolean).join(' · ');
     const fl=[calm?'Wind still':`Wind ${dir} / ${R(w.wind)} kt${w.gust!=null&&w.gust-w.wind>=8?`, Böen ${R(w.gust)} kt`:''}`, vis?'Sicht '+vis:'', w.qnh!=null?'QNH '+R(w.qnh)+' hPa':'', w.dew!=null?`Taupunkt ${R(w.dew)} °C`+(spread!=null?` · Spread ${spread}°`:''):'', spread!=null&&spread<=2?'<em>Nebel möglich</em>':''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
-    return `<div class="fx-bl">Wetter ${where}</div><div class="fx-bv">${l1}</div>${l2?`<div class="fx-bs">${l2}</div>`:''}<div class="fx-bchips">${fl}</div>`; }
+    // Morgen (Tagesvorhersage)
+    const t=w.tm, tdir=t&&t.wdir!=null?String(Math.round(t.wdir/10)*10||360).padStart(3,'0')+'°':'';
+    const tm=t&&t.tmax!=null?`<div class="fx-btm"><span class="k">Morgen</span> ${[WXT(t.code), `${R(t.tmin)} bis ${R(t.tmax)} °C`, t.pop!=null?`Niederschlag ${t.pop} %${t.psum>=.5?` (${String(Math.round(t.psum*10)/10).replace('.',',')} mm)`:''}`:'', t.wmax!=null?`Wind ${tdir?tdir+' / ':''}${R(t.wmax)} kt${t.gmax!=null&&t.gmax-t.wmax>=8?`, Böen ${R(t.gmax)} kt`:''}`:''].filter(Boolean).join(' · ')}</div>`:'';
+    // Quelle: Wettermodell für den Standort; echtes METAR des nächsten Flughafens, falls erreichbar
+    const m=metar&&metar.raw&&Date.now()-metar.t<2*3600e3?metar:null;
+    const src=`<div class="fx-bsrc">Werte oben: Open-Meteo-Wettermodell ${geo&&geo.lat?'für deinen Standort':'für Bern'}, nicht von einem Flughafen.${m?`<br>Echtes METAR vom nächsten Flughafen ${loEsc(m.id)}${m.name?' ('+loEsc(m.name.replace(/\s+Arpt$/i,''))+', '+m.km+' km)':' ('+m.km+' km)'}:<br><code>${loEsc(m.raw)}</code>`:''}</div>`;
+    fetchMetar();
+    return `<div class="fx-bl">Wetter ${where}</div><div class="fx-bv">${l1}</div>${l2?`<div class="fx-bs">${l2}</div>`:''}<div class="fx-bchips">${fl}</div>${tm}${src}`; }
+  // Nächstes METAR (aviationweather.gov); wenn nicht erreichbar, bleibt es einfach weg
+  let metar=null, metarBusy=false; try{ metar=JSON.parse(localStorage.getItem('cpl_metar')||'null'); }catch(e){}
+  function fetchMetar(){ if(metarBusy||navigator.onLine===false) return; if(metar&&Date.now()-(metar.tq||metar.t||0)<30*60e3&&Math.abs((metar.lat0||0)-lat)<.05&&Math.abs((metar.lon0||0)-lon)<.05) return;
+    metarBusy=true; const b=[lat-.7,lon-1,lat+.7,lon+1].map(v=>v.toFixed(2)).join(',');
+    fetch(`https://aviationweather.gov/api/data/metar?bbox=${b}&format=json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
+      const km=(a,o)=>{ const R=6371, p=Math.PI/180, dl=(a-lat)*p, dn=(o-lon)*p, x=Math.sin(dl/2)**2+Math.cos(lat*p)*Math.cos(a*p)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
+      const best=(Array.isArray(L)?L:[]).filter(x=>x&&x.rawOb&&x.lat!=null).map(x=>({x,d:km(+x.lat,+x.lon)})).sort((a,b)=>a.d-b.d)[0];
+      metar=best?{id:best.x.icaoId,name:String(best.x.name||'').split(',')[0],raw:best.x.rawOb,km:Math.round(best.d),t:Date.now(),tq:Date.now(),lat0:lat,lon0:lon}:{t:0,tq:Date.now(),lat0:lat,lon0:lon};
+      ss('cpl_metar',JSON.stringify(metar)); const bw=document.querySelector('#fx-brief-modal .fx-bwx'); if(bw&&best) bw.innerHTML=wxHTML(); })
+    .catch(()=>{ metar=Object.assign({},metar||{},{tq:Date.now(),lat0:lat,lon0:lon}); }).finally(()=>{ metarBusy=false; }); }
   const MOODS_DE={Morgen:'Morgen',Tag:'Tag',Abend:'Abend',Nacht:'Nacht',Sturm:'Sturm',Nebel:'Nebel',Schnee:'Schnee'};
   // Tagesabschluss als Landung: sanftes Aufsetzen und kurze Bilanz
   function landing(plan){ if(!on()){ if(plan) showPlanDay(_pdK(1)); return; }
