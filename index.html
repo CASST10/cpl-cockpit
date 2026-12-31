@@ -695,7 +695,7 @@ html.fx-on .sky-btn-2{height:54px;padding:0 22px;border-radius:27px;background:r
 .sky-row .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sky-row .fx-arr{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-variant-numeric:tabular-nums;color:#c9d0e4;white-space:nowrap}
 .sky-row .fx-arr:empty{display:none}
-.sky-row.st-LANDED .fx-arr{color:#7ff0bd}
+.sky-row.st-LANDED .fx-arr{color:#7ff0bd;opacity:1}
 .fx-ico{width:14px;height:14px;fill:currentColor;flex-shrink:0}
 html.fx-fids #sky-board .sky-row .fx-arr{display:none}
 html.fx-fids .fx-fa .sky-flap{color:#7ff0bd}
@@ -710,14 +710,19 @@ html.fx-fids .fx-fa .sky-flap{color:#7ff0bd}
 .sky-flap .flap-lo b{top:auto;bottom:0}
 .sky-flaps-big{--w:62px;--c:86px;--f:58px;--r:12px;display:flex;gap:6px}
 .sky-flaps-small{--w:15px;--c:25px;--f:14px;--r:4px;display:flex;gap:2px;font-family:ui-monospace,Consolas,monospace;flex-shrink:0}
-.sky-row.st-DELAYED .sky-flaps-small{--flapc:#ffcf7a}
-.sky-row.st-DELAYED .sky-flap{color:#ffcf7a}
-.sky-row.st-LANDED .sky-flap{color:#7ff0bd}
-.sky-row.st-AIRBORNE .sky-flap{color:#8fd0ff}
-.sky-row.st-CONFLICT .sky-flap{color:#ff9b8f}
-.sky-row.st-HOLDING .sky-flap{color:#ffe08a}
-.sky-row.st-BOARDING .sky-flap{color:#fff}
-.sky-row.st-ONTIME .sky-flap,.sky-row[class*="st-ON"] .sky-flap{color:#cfd6ea}
+/* Status-Spalte farbcodiert wie an echten Abflugtafeln; der Rest der Zeile bleibt neutral */
+.sky-row{--stc:#e8ecf6}
+.sky-row.st-ONTIME{--stc:#e8ecf6}
+.sky-row.st-CHECKIN{--stc:#6fd3ff}
+.sky-row.st-BOARDING{--stc:#5df28a}
+.sky-row.st-DELAYED{--stc:#ffa63d}
+.sky-row.st-CONFLICT{--stc:#ff5f5f}
+.sky-row.st-AIRBORNE{--stc:#a9b8ff}
+.sky-row.st-HOLDING{--stc:#ffe066}
+.sky-row.st-LANDED{--stc:#7ff0bd}
+.sky-row > .sky-flaps-small:last-child .sky-flap{color:var(--stc)!important}
+.sky-row.st-LANDED > :not(.sky-flaps-small:last-child){opacity:.62}
+.sky-row.st-AIRBORNE .nr,.sky-row.st-HOLDING .nr{color:var(--stc)}
 html.fx-on:not(.fx-noanim) .sky-row.st-BOARDING .sky-flaps-small:last-child{animation:fxboard 1.6s ease-in-out infinite}
 @keyframes fxboard{50%{opacity:.55}}
 /* Ebenen (Vorlage): Tiefe per Maus, beim Start weg, beim Zurückkommen gestaffelt */
@@ -1162,11 +1167,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v542</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v543</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v542</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v543</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3008,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=542;
+const APP_VERSION=543;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
