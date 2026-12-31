@@ -1162,11 +1162,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v536</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v537</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v536</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v537</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3003,7 +3003,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=536;
+const APP_VERSION=537;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -8994,7 +8994,7 @@ function pdSchedule(id,k){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) retu
   _pdTouch(t); saveState(); _pdRefresh(); }
 function pdToggle(id){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; t.done=!t.done; if(t.done) t.doneDay=_pdK(0); _pdTouch(t); saveState(); _pdRefresh(); }
 function pdDel(id){ S.todos=(S.todos||[]).filter(x=>x.id!==id); _tomb(id); saveState(); _pdRefresh(); }
-function pdMove(id,dir){ const t=(S.todos||[]).find(x=>x.id===id); if(!t||!t.day) return; const L=pdTasksOn(t.day); const i=L.findIndex(x=>x.id===id), j=i+dir; if(j<0||j>=L.length) return;
+function pdMove(id,dir){ const t=(S.todos||[]).find(x=>x.id===id); if(!t||!t.day||t.at) return; const L=pdTasksOn(t.day); const i=L.findIndex(x=>x.id===id), j=i+dir; if(j<0||j>=L.length) return;
   [L[i],L[j]]=[L[j],L[i]]; L.forEach((x,n)=>{ if(x.ord!==n){ x.ord=n; _pdTouch(x); } }); saveState(); _pdRefresh(); }
 function pdSetMin(id,v){ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; if(+v) t.min=+v; else delete t.min; _pdTouch(t); saveState(); _pdRefresh(); }
 function _pdRefresh(){
@@ -9185,10 +9185,10 @@ function _pdTimeline(k,opt){
       o.run?`<span class="pd-chip" style="color:#60A5FA;border-color:#1A3A80">läuft</span>`:'', t.day&&t.day<_pdK(0)?`<span class="pd-chip pd-late">von ${_pdLabel(t.day)}</span>`:''].join('');
     let acts='';
     if(opt.edit){
-      acts=`<span class="pd-ic" onclick="pdMove(${t.id},-1)" title="früher">↑</span><span class="pd-ic" onclick="pdMove(${t.id},1)" title="später">↓</span>`+
+      acts=(t.at?`<span class="pd-ic pd-pin" title="Feste Uhrzeit – bleibt an ihrem Platz. Zum Verschieben die Uhrzeit ändern oder ⛓ anschliessen.">📌</span>`:`<span class="pd-ic" onclick="pdMove(${t.id},-1)" title="früher">↑</span><span class="pd-ic" onclick="pdMove(${t.id},1)" title="später">↓</span>`)+
         (isP?`<select class="pd-sel" onchange="pdSetN(${t.id},this.value)" title="Anzahl Pomodoros">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${(+t.n||1)===n?' selected':''}>${n} 🍅</option>`).join('')}</select>`
           :`<select class="pd-sel" onchange="pdSetMin(${t.id},this.value)" title="Dauer">${['',5,10,15,20,30,45,60,90,120,180].map(m=>`<option value="${m}"${(+t.min||'')==m?' selected':''}>${m?_pdMin(m):'⏱'}</option>`).join('')}</select>`)+
-        `<input type="time" class="pd-time" value="${t.at||''}" title="Feste Uhrzeit (leer = flexibel)" onchange="pdSetAt(${t.id},this.value)">`+
+        `<input type="time" class="pd-time" value="${t.at||''}" title="Feste Uhrzeit (leer = flexibel) – wird beim Verlassen des Felds oder mit Enter übernommen" onchange="this._dirty=1" onblur="if(this._dirty){this._dirty=0;pdSetAt(${t.id},this.value)}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`+
         (t.at?`<button class="pd-btn" onclick="pdSetAt(${t.id},'')" title="Feste Uhrzeit entfernen – schliesst dann automatisch an den vorherigen Eintrag an">⛓ anschliessen</button>`:'')+
         (isP?'':`<span class="pd-ic${t.brk?' pd-on':''}" onclick="pdToggleBrk(${t.id})" title="In einer Pomodoro-Pause erledigen">☕</span>`)+
         `<span class="pd-ic${pdIsOrga(t)?' pd-on':''}" onclick="pdToggleOrga(${t.id})" title="${pdIsOrga(t)?'Darf während der Arbeitszeit liegen. Tippen = erst nach der Arbeit':'Wird nicht während der Arbeit eingeplant. Tippen = darf auch während der Arbeit'}">${isP?'⚙️':'🗂'}</span>`+
@@ -9202,7 +9202,7 @@ function _pdTimeline(k,opt){
     let segs='';
     if(isP&&o.segs){ const br=o.segs.filter(s=>s.gap||(!s.w&&((s.tasks&&s.tasks.length)||opt.edit||s.cur)));
       segs=br.map(s=>s.gap?`<div class="pd-seg pd-seggap">⏸ ${_m2hm(s.s)}–${_m2hm(s.e)} unterbrochen (fixer Termin)${s.tasks&&s.tasks.length?' · '+s.tasks.map(x=>`<span class="pd-segt" onclick="pdToggle(${x.id})">${x.text}</span>`).join(' '):''}</div>`:`<div class="pd-seg${s.cur?' pd-segcur':''}"><span>☕ ${_m2hm(s.s)}–${_m2hm(s.e)}</span> ${s.tasks&&s.tasks.length?s.tasks.map(x=>`<span class="pd-segt" onclick="pdToggle(${x.id})" title="abhaken">${x.text}${x.min?` (${_pdMin(x.min)})`:''}</span>`).join(' '):'<i>Pause</i>'}${s.e-s.s>L.b+0.5&&!s.cur?' <span class="pd-late">→ verlängert</span>':''}</div>`).join(''); }
-    const dragOk=(opt.edit||opt.quick)&&!o.run&&!t.done;
+    const dragOk=(opt.edit||opt.quick)&&!o.run&&!t.done&&!t.at;   // Einträge mit fester Uhrzeit bleiben an ihrem Platz
     return `<div class="pd-trow${o.run?' pd-run':''}${o.fixed?' pd-fix':''}" data-pdid="${t.id}" data-pdday="${k}">${dragOk?`<span class="pd-drag" title="Ziehen zum Verschieben" onpointerdown="_pdDragStart(event,${t.id})">⠿</span>`:''}<div class="pd-tm">${tm}</div><div class="pd-ico">${ic}</div>${chk}<div class="pd-txt">${t.text}${chips?`<div class="pd-meta">${chips}</div>`:''}${segs}</div>${acts?`<div class="pd-acts">${acts}</div>`:''}</div>`;
   };
   plan.items.forEach(o=>{
@@ -9414,7 +9414,7 @@ function _pdRenderModal(){
       <select id="pd-tmin" class="pd-sel" title="Dauer">${[15,30,45,60,90,120,180,240,480].map(m=>`<option value="${m}"${m===60?' selected':''}>${_pdMin(m)}</option>`).join('')}</select>
       <button onclick="pdAddTermin('${k}')">＋ Termin</button>
     </div>
-    <div class="pd-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🕒 Zeitplan ${_pdLabel(k)}</span><span style="color:var(--text3);text-transform:none;letter-spacing:0;font-weight:400">Beginn <input type="time" class="pd-time" value="${pdDayStart(k)}" onchange="pdSetDayStart('${k}',this.value)"> ${sumMin?` · ≈ ${_pdMin(sumMin)}`:''}</span></div>
+    <div class="pd-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🕒 Zeitplan ${_pdLabel(k)}</span><span style="color:var(--text3);text-transform:none;letter-spacing:0;font-weight:400">Beginn <input type="time" class="pd-time" value="${pdDayStart(k)}" onchange="this._dirty=1" onblur="if(this._dirty){this._dirty=0;pdSetDayStart('${k}',this.value)}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"> ${sumMin?` · ≈ ${_pdMin(sumMin)}`:''}</span></div>
 
     <details class="pd-more"><summary>ℹ️ So rechnet der Zeitplan</summary><div class="pd-hint">Einträge ohne feste Uhrzeit schliessen der Reihe nach an (↑↓ verschiebt) und rutschen automatisch nach hinten, wenn etwas länger dauert. 📌 = feste Uhrzeit (⛓ anschliessen hebt sie auf). ☕ = in einer Pomodoro-Pause erledigen; dauert es länger, wird die Pause verlängert. 🗂 Organisatorisches (ohne Stage) darf während der Arbeitszeit liegen, Lernblöcke nur mit ⚙️.</div></details>
     ${_pdTimeline(k,{edit:1,empty:'Noch nichts geplant — oben eintragen oder unten aus der Sammelliste übernehmen.'})}
@@ -9724,7 +9724,7 @@ function wdPanel(k){
   const seg=(v,l)=>`<button class="pd-btn${(v==='work')===on?' primary':''}" onclick="${(v==='work')===on?'':`wdSet('${k}','${v}')`}">${l}</button>`;
   return `<div class="pd-wd${on?' on':''}">
     <span style="font-size:12px;color:var(--text2)">⚙️ Arbeiten?</span>${seg('work','Ja')}${seg('off','Nein')}
-    ${on?`<input type="time" class="pd-time" value="${t.from}" onchange="wdSet('${k}',null,this.value)" title="Arbeitsbeginn"><span>–</span><input type="time" class="pd-time" value="${t.to}" onchange="wdSet('${k}',null,undefined,this.value)" title="Arbeitsende">
+    ${on?`<input type="time" class="pd-time" value="${t.from}" onchange="this._dirty=1" onblur="if(this._dirty){this._dirty=0;wdSet('${k}',null,this.value)}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" title="Arbeitsbeginn"><span>–</span><input type="time" class="pd-time" value="${t.to}" onchange="this._dirty=1" onblur="if(this._dirty){this._dirty=0;wdSet('${k}',null,undefined,this.value)}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" title="Arbeitsende">
       <select class="pd-sel" onchange="wdMove('${k}',this.value)" title="Diesen Arbeitstag auf einen anderen Tag verschieben"><option value="">🔄 Arbeitstag verschieben auf…</option>${targets.map(x=>`<option value="${x}">${_pdLabel(x)}</option>`).join('')}</select>`:''}
     <span style="font-size:11px;color:var(--text3)">${w?(w.v==='work'?'zusätzlicher Arbeitstag':'normalerweise Arbeit, hier frei'):(def?'normaler Arbeitstag (Di/Mi)':'normalerweise frei')}</span>
     ${w?`<button class="pd-btn" onclick="wdReset('${k}')" title="Auf den Standard (Di + Mi = Arbeit) zurücksetzen">↺ Standard</button>`:''}
@@ -10694,7 +10694,7 @@ const FX=(()=>{
 
   // ── Himmel (Vorlage: Wolkenmeer-Shader, Stimmungen) ──
   // Liquid Glass: SVG-Filter für den Lichtbruch (nur Chromium kann Filter im backdrop-filter – Safari bekommt normales Glas)
-  let lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
+  let mids=ls('cpl_mids','0')==='1', lg=ls('cpl_lg','1')!=='0', sharp=ls('cpl_sharp','0')==='1', boardMode=['tafel','tafelglas'].includes(ls('cpl_board','glas'))?ls('cpl_board','glas'):'glas';
   const lensOK=true;
   const U=document.createElement('div'); U.id='sky-u'; U.setAttribute('aria-hidden','true'); U.innerHTML='<canvas id="sky-cv"></canvas>'; document.body.prepend(U);
   document.body.insertAdjacentHTML('beforeend','<svg id="sky-egg" viewBox="-40 -40 80 80" aria-hidden="true"><path transform="rotate(84)" fill="#10122a" d="M0-34L5-10 34 8v7L5 8 3 24l9 7v5L0 32l-12 4v-5l9-7L-5 8l-29 7V8L-5-10z"/></svg>');
@@ -10901,7 +10901,14 @@ void main(){
     const el=Math.asin(Math.max(-1,Math.min(1,Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha))))/rad;
     const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(decl)*Math.cos(la))/rad+180+360)%360;
     return [el,az]; }
-  function sunPos(){ const d=new Date(), [el,az]=solar(d);
+  // Mitsommer: der echte Sonnenbogen wird so gestreckt, dass die Sonne tagsüber hoch steht und nachts nur kurz knapp unter den Horizont taucht –
+  // es wird nie Nacht. Sonnenauf- und -untergang bleiben an der echten Zeit (bei 0° wird die Sonne auf ~6° angehoben).
+  let msDay='', msMin=-40, msMax=40;
+  function msRange(d){ const k=d.toDateString(); if(msDay===k) return; msDay=k; let lo=90, hi=-90; for(let h=0;h<24;h+=.25){ const t=new Date(d); t.setHours(0,0,0,0); t.setMinutes(h*60); const e=solar(t)[0]; if(e<lo) lo=e; if(e>hi) hi=e; } msMin=Math.min(-1,lo); msMax=Math.max(1,hi); }
+  function solarMS(d){ const [el,az]=solar(d); msRange(d); const e=el>=0?6+el/msMax*52:-2.5+(el-msMin)/(0-msMin)*8.5; return [e,az]; }
+  function sunPos(){ const d=new Date();
+    if(mids){ const [e,az]=solarMS(d); return [Math.max(.04,Math.min(.96,az/360)), .5+.36*Math.max(-.35,Math.min(1,e/65))]; }
+    const [el,az]=solar(d);
     if(el>-10){ const x=.12+.76*Math.max(0,Math.min(1,(az-60)/240)), y=.5+.36*Math.max(-.35,Math.min(1,el/65)); return [x,y]; }   // in der Dämmerung unter dem Horizont
     // Nacht: echter Mondstand am Standort (unter dem Horizont = hinter den Wolken verborgen)
     const [me,ma]=lunar(d); return [.12+.76*Math.max(0,Math.min(1,(ma-60)/240)), .5+.36*Math.max(-.35,Math.min(1,me/65))]; }
@@ -10915,7 +10922,7 @@ void main(){
     const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/rad+180+360)%360;
     return [el,az]; }
   // Blaue Stunde: Anteil Nacht (0 … 1) zwischen −4° und −10° Sonnenhöhe
-  function twilight(){ try{ const [el,az]=solar(new Date()); if(el<= -4&&el> -10) return {from:az<180?'Morgen':'Abend',t:(-el-4)/6}; }catch(e){} return null; }
+  function twilight(){ if(mids) return null; try{ const [el,az]=solar(new Date()); if(el<= -4&&el> -10) return {from:az<180?'Morgen':'Abend',t:(-el-4)/6}; }catch(e){} return null; }
   function setSky(name,instant){ if(!M[name]) name='Abend'; const ch=name!==mood; mood=name; target=flat(M[name]);
     if(skyMode==='auto'&&(name==='Abend'||name==='Morgen')){ const bl=twilight(); if(bl&&M.Nacht){ const a=flat(M[bl.from]), b=flat(M.Nacht), k=bl.t*bl.t*(3-2*bl.t); target=a.map((v,i)=>v+(b[i]-v)*k); } }
     if(skyMode==='auto'){ const sp=sunPos(); target[15]=sp[0]; target[16]=sp[1]; }
@@ -10955,6 +10962,7 @@ void main(){
     const ok=wx&&wx.t&&Date.now()-wx.t<3*3600e3;
     if(ok&&wx.day===d.toDateString()){ const r2=wxMin(wx.rise), s2=wxMin(wx.set); if(r2!=null) r=r2; if(s2!=null) s=s2; }
     // Tageszeit nach echtem Sonnenstand; zwischen −4° und −10° (blaue Stunde) gleitet die Dämmerung fliessend in die Nacht
+    if(mids){ try{ const [e,az]=solarMS(d); return e<10?(az<180?'Morgen':'Abend'):'Tag'; }catch(e){ return 'Tag'; } }   // Mitsommer: nie Nacht, kein trübes Wetter
     let tod; try{ const [el,az]=solar(d); tod=el< -10?'Nacht':el<8?(az<180?'Morgen':'Abend'):'Tag'; }catch(e){ tod=(m<r-45||m>s+50)?'Nacht':m<r+90?'Morgen':m<s-75?'Tag':'Abend'; }
     if(ok){ const k=wxKind(wx.code), nt=tod==='Nacht'; if(k==='storm') return nt?'SturmNacht':'Sturm'; if(k==='fog') return nt?'NebelNacht':'Nebel'; if(k==='snow') return nt?'SchneeNacht':'Schnee'; if(k==='haze') return 'Dunst'+tod; }
     return tod; };
@@ -11027,19 +11035,22 @@ void main(){
   function leaf(c,cls,ch){ const i=document.createElement('i'),b=document.createElement('b'); i.className=cls; b.textContent=ch; i.appendChild(b); c.e.appendChild(i); return i; }
   // Wartet auf das Animationsende, aber nie länger als nötig: hängt der Browser (GPU ausgelastet), geht es trotzdem weiter
   function animEnd(a,ms){ return Promise.race([a.finished.catch(()=>{}),new Promise(r=>setTimeout(r,ms+180))]).then(()=>{ try{ a.cancel(); }catch(e){} }); }
-  async function turn(c,n,ms){ const [up,lo]=c.e.children, old=c.v; c.v=n; clack(c.big??(c.big=!!c.e.closest('#sky-big,.sky-flaps-big')));
-    if(calm()||!on()||!c.e.isConnected){ up.firstChild.textContent=lo.firstChild.textContent=n; return; }
+  // Tafel nur sichtbar animieren: im Hintergrund, in der Fokus-Ansicht oder auf anderen Tabs sofort umstellen – ohne Ton
+  const boardSeen=()=>!document.hidden&&!focusOpen()&&S.tab==='dash';
+  async function turn(c,n,ms){ const [up,lo]=c.e.children, old=c.v; c.v=n;
+    if(calm()||!on()||!c.e.isConnected||!boardSeen()){ up.firstChild.textContent=lo.firstChild.textContent=n; return; }
+    clack(c.big??(c.big=!!c.e.closest('#sky-big,.sky-flaps-big')));
     const a=leaf(c,'flap-up',old); up.firstChild.textContent=n;
-    await animEnd(a.animate([{transform:'rotateX(0)'},{transform:'rotateX(-90deg)',filter:'brightness(.4)'}],{duration:ms,easing:'ease-in'}),ms); a.remove();
+    await animEnd(a.animate([{transform:'rotateX(0)',opacity:1},{transform:'rotateX(-90deg)',opacity:.55}],{duration:ms,easing:'ease-in'}),ms); a.remove();   // ohne Filter: deutlich leichter für die Grafik
     const b=leaf(c,'flap-lo',n);
-    await animEnd(b.animate([{transform:'rotateX(90deg)',filter:'brightness(1.8)'},{transform:'none'}],{duration:ms,easing:'ease-out'}),ms);
+    await animEnd(b.animate([{transform:'rotateX(90deg)',opacity:.75},{transform:'none',opacity:1}],{duration:ms,easing:'ease-out'}),ms);
     lo.firstChild.textContent=n; b.remove(); }
   async function flip(c,to,delay,set,ms){ const id=++c.id; await (c.job||Promise.resolve()).catch(()=>{}); if(c.id!==id||c.v===to) return;
     // Wie eine echte Fallblatt-Trommel: die Blätter laufen der Reihe nach vom aktuellen Zeichen bis zum Ziel (nur vorwärts, mit Umlauf).
     // Bei vielen Schritten wird jedes Blatt schneller, damit eine Zeile nicht ewig dauert; das letzte Blatt fällt etwas ruhiger.
-    c.job=(async()=>{ if(!calm()&&on()){ await new Promise(r=>setTimeout(r,delay));
+    c.job=(async()=>{ if(!calm()&&on()&&boardSeen()){ await new Promise(r=>setTimeout(r,delay));
         const drum=set, i0=Math.max(0,drum.indexOf(c.v)), i1=drum.indexOf(to);
-        if(i1>=0){ const n=(i1-i0+drum.length)%drum.length; const step=Math.max(ms*.38,Math.min(ms,ms*7/Math.max(1,n)));
+        if(i1>=0){ const n=(i1-i0+drum.length)%drum.length; const step=Math.max(ms*.6,Math.min(ms*1.15,ms*8/Math.max(1,n)));
           for(let k=1;k<n&&c.id===id;k++) await turn(c,drum[(i0+k)%drum.length],step); } }
       if(c.id===id) await turn(c,to,ms*1.3); })().catch(()=>{ const [up,lo]=c.e.children; c.v=to; up.firstChild.textContent=lo.firstChild.textContent=to; [...c.e.children].slice(2).forEach(x=>x.remove()); }); }
   const LETTERS=' ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIGITS=' 0123456789';   // Trommel-Reihenfolge (Leerblatt zuerst)
@@ -11220,8 +11231,8 @@ void main(){
       r.b.children[0].textContent=x.s>=0&&x.s<1440?fmt(x.s):'—'; fade(r.b.children[1],x.t.text||'');
       { const ar=r.b.querySelector('.fx-arr'); const ht=x.e!=null&&x.e>=0&&x.e<1440?(x.status==='LANDED'?ICO_LD+' '+fmt(x.e):'ETA '+fmt(x.e)):''; if(ar&&ar._h!==ht){ ar._h=ht; ar.innerHTML=ht; ar.title=x.status==='LANDED'?'Gelandet um '+fmt(x.e):ht?'Voraussichtliche Landung':''; } }
       { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
-      if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,60],['a',v.a,40,60],['n',v.n,90,48],['d',v.d,170,30],['g',v.g,260,60]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
-      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
+      if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,80],['a',v.a,40,80],['n',v.n,90,64],['d',v.d,170,40],['g',v.g,260,80]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
+      if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*60,LETTERS,64)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
       r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',CONFLICT:'überschneidet sich mit dem laufenden Block',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
     requestAnimationFrame(alignHead);
@@ -11258,7 +11269,7 @@ void main(){
     let n=0; [...$('content').children].forEach(c=>{ if(c!==D.el){ c.classList.add('sky-layer','d2'); c.style.setProperty('--z',4); c.style.setProperty('--fy',(240+(n++)*20)+'px'); } });
   }
   let pwBefore=null; const pwVis=()=>{ const w=$('pomo-widget'); return !!(w&&w.classList.contains('visible')); };
-  function startBlock(){ morphSel=null; pwBefore=pwVis();
+  function startBlock(){ morphSel=null; pwBefore=pwVis(); const tab0=S.tab; setTimeout(()=>{ if(S.tab!==tab0){ S.tab=tab0; render(); } },0);   // Start (z. B. Rep) soll nicht den Tab wechseln
     let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     if(!act){ const it=D&&D.cur, st=it?it.st:(D&&D.fbStage); chime();
       if(it&&it.rep){ try{ repStartTimer(it.st.id,it.rep.rp.iv,45); }catch(e){} }
@@ -11837,7 +11848,7 @@ void main(){
     const q=cv.width/innerWidth, H=cv.height; let n=0;
     const sel=root.classList.contains('sky-focus')?LENS_FOCUS:LENS_SEL;
     for(const e of document.querySelectorAll(sel)){ if(n>=6) break; const r=e.getBoundingClientRect(); if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight||getComputedStyle(e).display==='none'||+getComputedStyle(e.closest('.sky-layer')||e).opacity<.3) continue;   // keine Glas-Geister unsichtbarer Karten
-      const rad=Math.min(parseFloat(getComputedStyle(e).borderBottomLeftRadius)||parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,r.width/2,r.height/2);
+      const cs=getComputedStyle(e), rv=cs.borderBottomLeftRadius||cs.borderTopLeftRadius||'0', rad=Math.min(/%$/.test(rv)?parseFloat(rv)/100*Math.min(r.width,r.height)*2:(parseFloat(rv)||0),r.width/2,r.height/2);   // auch Prozent-Radien (runde Flächen)
       lensR.set([r.left*q,H-(r.top+r.height)*q,r.width*q,r.height*q],n*4); lensK[n]=rad*q; now.add(e); n++; }
     fin(); lensS[0]=30*q; lensS[1]=22*q; if(!raf) draw(tNow); }); }
   addEventListener('resize',lensAll);
@@ -12025,6 +12036,7 @@ void main(){
       <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Abflugtafel</div>
       <div class="fx-opt fx-seg fx-seg2" id="fx-boardsel">${[['glas','Glas'],['tafel','Tafel'],['tafelglas','Tafel in Glas']].map(([v,l])=>`<button data-v="${v}" class="${boardMode===v?'on':''}" aria-pressed="${boardMode===v}" onclick="FX.setBoard('${v}')">${l}</button>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3);margin:6px 2px 14px">Tafel: Zeit, Flug, Ziel, Gate und Status als Fallblatt-Anzeige wie in einer Abflughalle – matt-schwarz oder in Glas.</div>
+      ${sw('fx-mids','Mitsommer','Sonne statt Grau: Die Sonne zieht ihren Bogen wie im Hochsommer und taucht nachts nur kurz unter – es wird nie Nacht, Wolken und Regen draussen bleiben aussen vor. Den Tagesverlauf siehst du trotzdem.',mids,'FX.setMids')}
       ${sw('fx-anim','Animationen','Start, Landung, Übergänge und bewegter Himmel. Aus: Standbild und direkte Wechsel.',anim,'FX.setAnim')}
       ${sw('fx-lg','Liquid Glass','Lichtbruch an den Glasrändern, spiegelnde Kanten, Knöpfe geben beim Drücken nach',lg,'FX.setLG')}
       ${sw('fx-sharp','Hintergrund scharf','Glas ohne Unschärfe – der Himmel bleibt klar sichtbar, nur abgedunkelt',sharp,'FX.setSharp')}
@@ -12047,6 +12059,7 @@ void main(){
   function setAnim(v){ anim=!!v; ss('cpl_anim',anim?'1':'0'); $('fx-anim')?.setAttribute('aria-checked',anim); applyMode(); setSky(pickMood(),true); if(focusOpen()) fLoop(); }
   function toggleAnim(){ setAnim(!anim); }
   function setBoard(v){ boardMode=['tafel','tafelglas'].includes(v)?v:'glas'; ss('cpl_board',boardMode); selOpt('fx-boardsel',boardMode); applyMode(); if(D){ D.el.remove(); D=null; } try{ if(S.tab==='dash') render(); }catch(e){} }
+  function setMids(v){ mids=!!v; ss('cpl_mids',mids?'1':'0'); $('fx-mids')?.setAttribute('aria-checked',mids); msDay=''; setSky(pickMood()); kick(); }
   function setSharp(v){ sharp=!!v; ss('cpl_sharp',sharp?'1':'0'); $('fx-sharp')?.setAttribute('aria-checked',sharp); applyMode(); }
   function setLG(v){ lg=!!v; ss('cpl_lg',lg?'1':'0'); $('fx-lg')?.setAttribute('aria-checked',lg); applyMode(); lensAll(); }
   function setClassic(v){ off=!!v; ss('cpl_sky_off',off?'1':'0'); $('fx-classic')?.setAttribute('aria-checked',off); applyMode(); size(); setSky(pickMood(),true); try{ render(); }catch(e){} }
@@ -12059,7 +12072,7 @@ void main(){
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
   const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
-  return {fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
+  return {setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
 (function(){ const r0=render; let lastTab=typeof S!=='undefined'&&S.tab?S.tab:null; render=function(){ const same=typeof S!=='undefined'&&S.tab===lastTab; const b=same?FX.snap():null; let tb=null; try{ if(!same&&lastTab!==null) tb=FX.tabBefore(lastTab); if(!same&&lastTab!==null&&S.tab==='dash') FX.replayBoard(); }catch(e){} const x=r0.apply(this,arguments); try{ FX.after(); }catch(e){ console.warn('FX',e); } try{ FX.play(b); }catch(e){} try{ FX.tabAfter(tb); }catch(e){ console.warn('FX',e); } lastTab=S.tab; return x; };
