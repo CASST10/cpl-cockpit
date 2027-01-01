@@ -639,6 +639,20 @@ html.fx-on :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-car
  background:radial-gradient(360px circle at var(--x) var(--y),rgba(255,255,255,.085),rgba(255,255,255,.025) 45%,transparent 70%)}
 html.fx-on #content,html.fx-on #pomo-widget{--text2:#e2e6f1;--text3:#dadeeb}
 /* Apple-Zeiger: Lichtfeld über Knöpfen, gleitet von Knopf zu Knopf */
+
+.cards-hero{border-color:rgba(250,204,21,.35)!important;background:linear-gradient(135deg,rgba(250,204,21,.10),rgba(59,130,246,.06) 60%,transparent)!important}
+.cards-hero .ch-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cards-hero .ch-ic{font-size:30px;line-height:1}
+.cards-hero .ch-t{font-size:19px;font-weight:700;letter-spacing:.01em}
+.cards-hero .ch-s{font-size:13px;color:var(--text2);margin-top:2px}
+.cards-hero .ch-seg{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:3px;gap:2px}
+.cards-hero .ch-seg button{border:0;background:transparent;font-size:13px;padding:6px 14px;border-radius:9px;color:var(--text2)}
+.cards-hero .ch-seg button.on{background:#FACC15;color:#1a1400;font-weight:700}
+.cards-hero .ch-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cards-hero .ch-go{font-size:16px;font-weight:700;padding:11px 22px;border-radius:14px;background:#FACC15;border-color:#FACC15;color:#1a1400}
+.cards-hero .ch-go span{font-weight:500;font-size:13px;opacity:.75;margin-left:6px}
+.cards-hero .ch-go:hover{filter:brightness(1.08)}
+.cards-hero .ch-b{font-size:13px;padding:9px 16px;border-radius:12px}
 #fx-hl{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9500;opacity:0;
  background:radial-gradient(140px circle at var(--hx,50%) var(--hy,50%),rgba(255,255,255,.2),rgba(255,255,255,.07) 55%,rgba(255,255,255,.035));
  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.2);mix-blend-mode:plus-lighter;
@@ -1171,11 +1185,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v554</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v555</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v554</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v555</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3012,7 +3026,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=554;
+const APP_VERSION=555;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -7223,7 +7237,7 @@ function mistakeCount(){ return _mistakePool().length; }
 function startMistakeRep(){
   const pool=_mistakePool().sort((a,b)=>(b.mw+Math.random()*0.8)-(a.mw+Math.random()*0.8));
   if(!pool.length){ alert('Keine Fehlerkarten – alles zuletzt sicher beantwortet. 💪'); return; }
-  const sel=pool.slice(0,5); const cnt={}; sel.forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
+  const n=mrN()>=999?pool.length:mrN(); const sel=pool.slice(0,n); const cnt={}; sel.forEach(o=>cnt[o.id]=(cnt[o.id]||0)+1);
   const main=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
   MR={id:main,mixed:new Set(sel.map(o=>o.id)).size>1,mistakes:true,cur:false,keys:sel.map(o=>o.k),cards:Object.fromEntries(sel.map(o=>[o.k,o])),show:{},ans:{},act:0,t0:Date.now()};
   renderMicroRep();
@@ -7251,14 +7265,18 @@ function _pickCards(onlyId,n){
       return mainDue.sort((a,b)=>prio(b)-prio(a)).concat(rest).slice(0,n); } }
   const due=pool.filter(o=>o.over>=0).sort((a,b)=>prio(b)-prio(a));
   const picked=[]; let newN=0;
-  for(const o of due){ if(picked.length>=n) break; if(o.isNew&&newN>=5) continue; if(o.isNew) newN++; picked.push(o); }
+  for(const o of due){ if(picked.length>=n) break; if(o.isNew&&newN>=Math.max(5,Math.ceil(n/2))) continue; if(o.isNew) newN++; picked.push(o); }
   if(picked.length<n){
     pool.filter(o=>!picked.includes(o)).sort((a,b)=>b.over-a.over).slice(0,n-picked.length).forEach(o=>{ o.early=true; picked.push(o); });
   }
   return picked;
 }
-function startMicroRep(stageId){
-  let sel=_pickCards(stageId||0,5);
+function mrN(){ let v=5; try{ v=+(localStorage.getItem('cpl_mr_n')||5); }catch(e){} return v>0?v:5; }   // v555: gewählte Kartenzahl pro Runde (nur Bedienung, lokal)
+function setMrN(v){ try{ localStorage.setItem('cpl_mr_n',String(v)); }catch(e){} render(); }
+function cardDueStats(){ try{ const p=_cardPool(0); return {due:p.filter(o=>!o.isNew&&o.over>=0).length,neu:p.filter(o=>o.isNew).length}; }catch(e){ return {due:0,neu:0}; } }
+function startMicroRep(stageId,n){
+  n=n||mrN(); if(n>=999){ n=Math.max(5,cardDueStats().due); }
+  let sel=_pickCards(stageId||0,n);
   // v352: gemischte Runde nach Stage gruppieren (Reihenfolge des ersten Auftretens)
   { const ord=[]; sel.forEach(o=>{ if(!ord.includes(o.id)) ord.push(o.id); }); sel=sel.slice().sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
   if(sel.length>=3){
@@ -7277,7 +7295,7 @@ function startMicroRep(stageId){
   const keys=loKeys(id); const conf=S.loConf||{};
   // bevorzugt: wackelig/weiss nicht → nie bewertet → sicher (älteste zuerst)
   const rank=k=>{ const c=conf[id+'|'+k]; return c?(c.v==='no'?0:c.v==='shaky'?1:3+(c.date||'').localeCompare('')*0):2; };
-  const pick=keys.map(k=>({k,r:rank(k)+Math.random()})).sort((a,b)=>a.r-b.r).slice(0,5).map(o=>o.k);
+  const pick=keys.map(k=>({k,r:rank(k)+Math.random()})).sort((a,b)=>a.r-b.r).slice(0,Math.min(n,25)).map(o=>o.k);
   MR={id,keys:pick,ans:{},act:0,t0:Date.now()};
   renderMicroRep();
 }
@@ -7304,7 +7322,7 @@ function renderMicroRep(){ _mrVariants();
   const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='micro-modal'; ov.style.zIndex='10002';
   const B=(k,v,l,c)=>`<button onclick="microAns('${k}','${v}')" style="font-size:11px;padding:3px 9px;${MR.ans[k]===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
   ov.innerHTML=`<div class="modal-box" style="max-width:560px;max-height:88vh;overflow:auto">
-    <div class="modal-title">${MR.mistakes?'🩸 Fehlerkarten üben':'⚡ Mikro-Rep (5 min)'}</div>
+    <div class="modal-title">${MR.mistakes?'🩸 Fehlerkarten üben':(MR.keys&&MR.keys.length!==5?`⚡ Karteikarten · ${MR.keys.length} Karten`:'⚡ Mikro-Rep (5 min)')}</div>
     <div style="font-size:13px;font-weight:600;margin-bottom:2px">${MR.mixed?'Gemischt aus '+new Set(Object.values(MR.cards||{}).map(o=>o.id)).size+' Stages':'#'+st.id+' '+st.t}${MR.cards?(MR.cur?(()=>{ const q=curCardStats(MR.id); return ` <span style="font-weight:400;font-size:11px;color:#facc15">· 📖 aktuelles Stage · ${q.seen}/${q.n} Karten gesehen</span>`; })():` <span style="font-weight:400;font-size:11px;color:var(--text3)">· ${cardsDueCount()} fällig · ${cardsNewCount()} neu</span>`):''}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${MR.cards?'Antwort wählen – die Erklärung erscheint danach.':'Erkläre dir jedes Lernziel selbst und bewerte dann ehrlich.'}</div>
     ${MR.cards?MR.keys.map((k,i)=>{ const o=MR.cards[k], c=o.c; const _po=i?MR.cards[MR.keys[i-1]]:null; const _sh=(MR.mixed&&(!_po||_po.id!==o.id))?(()=>{ const s3=ALL99.find(x=>x.id===o.id); const nn=MR.keys.filter(x=>MR.cards[x].id===o.id).length; return `<div style="margin:${i?'14px':'2px'} 0 6px;padding:4px 10px;border-left:3px solid #60a5fa;background:rgba(96,165,250,.08);border-radius:0 6px 6px 0;font-size:12px;font-weight:700;color:#93c5fd">📚 #${o.id} ${loEsc(s3?s3.t:'')} <span style="font-weight:400;color:var(--text3)">· ${nn} Karte${nn>1?'n':''}</span></div>`; })():''; const tag=MR.mistakes?`🩸 Fehlerkarte${o.lapses?' · '+o.lapses+'× vergessen':''}`:o.isNew?'🆕 neu':o.early?'⏩ vorgezogen':`⏰ fällig${o.over>0?' seit '+o.over+' T.':''}${o.lapses?' · '+o.lapses+'× vergessen':''}`+(c[7]?' · 🎲 neue Werte':'');
@@ -7377,7 +7395,7 @@ function showMicroResult(id,weak,sure,nAns){
   const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='micro-modal'; ov.style.zIndex='10002';
   window._mrPrompt=weak.length?microQuizPrompt(id,weak):'';
   ov.innerHTML=`<div class="modal-box" style="max-width:520px">
-    <div class="modal-title">⚡ Mikro-Rep fertig — ${sure}/${nAns||5} sicher</div>
+    <div class="modal-title">⚡ Mikro-Rep fertig — ${sure}/${nAns||MR.keys.length} sicher</div>
     ${weak.length?`<div style="font-size:12px;color:var(--text2);margin-bottom:8px">${weak.length} Lernziel${weak.length>1?'e':''} noch wackelig. NotebookLM-Prompt mit Quizfragen genau dazu:</div>
       <textarea class="modal-ta" readonly style="min-height:150px;font-size:11px">${loEsc(window._mrPrompt)}</textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button onclick="copyText(window._mrPrompt,'✓ Quiz-Prompt kopiert')">📋 Prompt kopieren</button><button class="primary" onclick="document.getElementById('micro-modal').remove()">Schliessen</button></div>`
@@ -10395,12 +10413,25 @@ function renderRep(){
     return h+`</div>`;
   }
   const _m=repMetrics();
-  let h=`<div class="raised" style="margin-bottom:12px">
+  const _cs=cardDueStats(), _mn=mrN(), _mc=(()=>{ try{ return mistakeCount(); }catch(e){ return 0; } })(), _nLbl=n=>n>=999?'Alle fälligen':n+' Karten';
+  const _runN=_mn>=999?Math.max(5,_cs.due):_mn;
+  let h=`<div class="raised cards-hero" style="margin-bottom:12px">
+    <div class="ch-top">
+      <div class="ch-ic">🃏</div>
+      <div style="flex:1;min-width:180px"><div class="ch-t">Karteikarten</div>
+        <div class="ch-s">${_cs.due?`<b style="color:var(--amber)">${_cs.due}</b> fällig`:'<b style="color:var(--green)">nichts fällig</b>'} · <b>${_cs.neu}</b> neu${_mc?` · <b style="color:#fca5a5">${_mc}</b> Fehlerkarten`:''}</div></div>
+      <div class="ch-seg" role="group" aria-label="Karten pro Runde">${[5,10,20,999].map(n=>`<button class="${_mn===n?'on':''}" onclick="setMrN(${n})" aria-pressed="${_mn===n}">${n>=999?'Alle':n}</button>`).join('')}</div>
+    </div>
+    <div class="ch-act">
+      <button class="ch-go" onclick="startMicroRep()" title="Fällige Wiederholungen zuerst, dann neue Karten">▶ Karten starten <span>${_nLbl(_mn)}${_mn>=999?' ('+_runN+')':''}</span></button>
+      ${curCardStage()?`<button class="ch-b" onclick="startCurrentStageCards()" title="Karteikarten für das Stage, das du gerade lernst">📖 Aktuelles Stage</button>`:''}
+      ${_mc?`<button class="ch-b" onclick="startMistakeRep()" title="Zuletzt falsch / geraten beantwortete Karten">🩸 Fehlerkarten</button>`:''}
+    </div>
+  </div>
+  <div class="raised" style="margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <div class="sec" style="margin:0;flex:1">🚦 Fach-Ampel</div>
       <button onclick="showExtraRep()" style="font-size:12px;padding:5px 12px;background:#132a26;border-color:#1f5a4f;color:#2DD4BF" title="Freiwillige Extra-Rep für einen beliebigen Stage">🧠 Extra-Rep / Festigen</button>
-      ${curCardStage()?'<button onclick="startCurrentStageCards()" style="font-size:12px;padding:5px 12px;background:#102a1c;border-color:#1f6b45;color:#4ade80" title="Karteikarten für das Stage, das du gerade lernst">📖 Aktuelles Stage</button>':''}
-      <button onclick="startMicroRep()" style="font-size:12px;padding:5px 12px;background:#2a2410;border-color:#6b5a1f;color:#FACC15" title="5 Lernziele schnell checken: sicher / wackelig / weiss nicht">⚡ Mikro-Rep (5 min)</button>
     </div>
     ${fachAmpelHTML()||'<div style="font-size:12px;color:var(--text3)">Noch keine Rep-Scores — nach den ersten Reps erscheint hier die Ampel.</div>'}
     <div style="font-size:11px;color:var(--text3);margin-top:8px">Rep-Anteil 14 T: <b>${_m.share}%</b> · nie repetiert: <b>${_m.never.length}</b> · letzte Rep: <b>${_m.lastAge==null?'–':_m.lastAge===0?'heute':'vor '+_m.lastAge+'T'}</b> · Wechsel/Woche: <b>${_m.switches}</b></div>
@@ -10889,9 +10920,12 @@ void main(){
   // Schwache Fächer (unter der Rep-Grenze) stehen als Gewitterzellen am Horizont; wiederholt man sie, lösen sie sich langsam auf
   const cbCur=new Float32Array(16), cbT=new Float32Array(16);
   const cbInfo=[];
-  function storms(){ cbT.fill(0); cbInfo.length=0; let L=[]; try{ L=fachAmpel().filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,4); }catch(e){}
+  function storms(){ cbT.fill(0); cbInfo.length=0; let L=[]; try{ const FA=fachAmpel(); L=FA.filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg);
+      // v555: auch ein Fach mit einer einzelnen Schwachstelle (<75 %) bekommt eine Zelle – kleiner, weil der Fachschnitt noch ok ist
+      const wf=[...new Set(weakStages().map(o=>o.s.f))]; FA.filter(o=>o.col!=='red'&&wf.includes(o.f)).forEach(o=>{ const w=weakStages().filter(x=>x.s.f===o.f)[0]; L.push({...o,weak:w?w.score:null}); });
+      L=L.slice(0,4); }catch(e){}
     L.forEach((o,i)=>{ cbInfo[i]=o; });
-    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),.8+Math.min(.6,(REP_PASS-o.avg)/40),1,hs%50],i*4); });
+    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),(o.col==='red'?.8+Math.min(.6,(REP_PASS-o.avg)/40):.62+Math.min(.18,(REP_PASS-(o.weak??REP_PASS))/60)),1,hs%50],i*4); });
     kick(); }
   // Gewitterzelle antippen: Fach, Schnitt und schwächste Stages, direkt zur Repetition oder ins Training
   function cbRect(i){ const k=i*4; if(cbCur[k+2]<.3||!cbInfo[i]) return null; const W=innerWidth, Hh=innerHeight, as=Math.min(W/Hh,1.5), u=W/as;
@@ -10909,8 +10943,8 @@ void main(){
     const weak=ALL99.filter(s=>s.f===o.f&&isDone(s.id)).map(s=>({s,v:sc(s.id)})).filter(z=>z.v!=null).sort((a,b)=>a.v-b.v).slice(0,3);
     const p=document.createElement('div'); p.className='fx-cbpop sky-glass'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Gewitterzelle '+o.f);
     p.innerHTML=`<button class="fx-cbx" aria-label="Schliessen" onclick="FX.cbClose()">✕</button>
-      <div class="fx-cbh">⛈ Gewitterzelle · <b>${loEsc(o.f)}${(()=>{ const z=ALL99.find(q=>q.f===o.f); const n=z?String(z.t).replace(/\s*\d+.*$/,''):''; return n?' '+loEsc(n):''; })()}</b></div>
-      <div class="fx-cbs">Ø ${o.avg} % · Ziel ${REP_PASS} % · ${o.done}/${o.tot} Stages fertig</div>
+      <div class="fx-cbh">${o.col==='red'?'⛈ Gewitterzelle':'🌩 Kleine Gewitterzelle'} · <b>${loEsc(o.f)}${(()=>{ const z=ALL99.find(q=>q.f===o.f); const n=z?String(z.t).replace(/\s*\d+.*$/,''):''; return n?' '+loEsc(n):''; })()}</b></div>
+      <div class="fx-cbs">Ø ${o.avg} % · Ziel ${REP_PASS} % · ${o.done}/${o.tot} Stages fertig${o.col!=='red'&&o.weak!=null?` · Fach ok, aber eine Schwachstelle mit ${o.weak} %`:''}</div>
       <div class="fx-cbbar"><i style="width:${Math.max(3,Math.min(100,o.avg))}%"></i><b style="left:${REP_PASS}%"></b></div>
       ${weak.length?`<div class="fx-cbl">${weak.map(z=>`<div><span>#${z.s.id} ${loEsc(z.s.t)}</span><span class="${z.v<REP_PASS?'neg':''}">${z.v} %</span><button onclick="FX.cbClose();startExtraRep(${z.s.id},45,'atplq')" title="45 min ATPL_Q für diesen Stage">▶ Rep</button></div>`).join('')}</div>`:''}
       <div class="fx-cbf">Wiederholst du das Fach über ${REP_PASS} %, löst sich die Zelle auf.</div>
