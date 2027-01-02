@@ -1186,11 +1186,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v561</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v562</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v561</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v562</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3027,7 +3027,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=561;
+const APP_VERSION=562;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10953,7 +10953,7 @@ void main(){
       const wf=[...new Set(weakStages().map(o=>o.s.f))]; FA.filter(o=>o.col!=='red'&&wf.includes(o.f)).forEach(o=>{ const w=weakStages().filter(x=>x.s.f===o.f)[0]; L.push({...o,weak:w?w.score:null}); });
       L=L.slice(0,4); }catch(e){}
     L.forEach((o,i)=>{ cbInfo[i]=o; });
-    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([cbX(i,hs),(o.col==='red'?.8+Math.min(.6,(REP_PASS-o.avg)/40):.62+Math.min(.18,(REP_PASS-(o.weak??REP_PASS))/60)),1,hs%50],i*4); });
+    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),(o.col==='red'?.8+Math.min(.6,(REP_PASS-o.avg)/40):.62+Math.min(.18,(REP_PASS-(o.weak??REP_PASS))/60)),1,hs%50],i*4); });
     kick(); }
   // Gewitterzelle antippen: Fach, Schnitt und schwächste Stages, direkt zur Repetition oder ins Training
   function cbRect(i){ const k=i*4; if(cbCur[k+2]<.3||!cbInfo[i]) return null; const W=innerWidth, Hh=innerHeight, as=Math.min(W/Hh,1.5), u=W/as;
