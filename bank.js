@@ -17,11 +17,53 @@ async function dbPut(v){ const d=await idb(); return new Promise((res,rej)=>{ co
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const hasFig=q=>/\b(figure|annex\s*\d|picture|diagram|illustration|shown|refer to|see (the )?(chart|map|fig))/i.test(q);
 const host=()=>document.getElementById('sub');
-async function load(){ if(DB) return DB; const o=await dbGet(); if(o&&o.subjects) DB=o.subjects; return DB; }
+async function load(){ if(DB&&!load._chk) return DB; const o=await dbGet(); if(o&&o.subjects) DB=o.subjects;
+  const m=meta();
+  if(m&&m.id&&tok()&&(!o||!o.subjects||(o._at||0)<(m.at||0))){ const n=await download(); if(n) DB=n.subjects; }   // fehlt hier oder ist älter → holen
+  else if(o&&o.subjects&&tok()&&!m&&!load._up){ load._up=1; upload(o); }   // schon importiert, aber noch nie hochgeladen → einmal hochladen
+  return DB; }
+// v559: Fragenbank verschlüsselt über einen eigenen geheimen Gist auf alle Geräte. Schlüssel = aus dem GitHub-Token abgeleitet (PBKDF2 → AES-GCM),
+// der Token verlässt das Gerät dafür nicht; im Gist liegt nur unlesbarer Text. Im normalen Sync steht nur die ID dieses Gists (S.bankGist).
+const TE=new TextEncoder(), TD=new TextDecoder();
+const b64e=u=>{ let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(s); };
+const b64d=t=>{ const s=atob(t), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; };
+const tok=()=>(typeof GIST_TOKEN!=='undefined'&&GIST_TOKEN)||'';
+const H=()=>({'Authorization':'token '+tok(),'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'});
+async function key(){ const base=await crypto.subtle.importKey('raw',TE.encode(tok()),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:TE.encode('cpl-cockpit-bank-v1'),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }
+async function pack(o){ let b=TE.encode(JSON.stringify(o)), z=0;
+  if(window.CompressionStream){ try{ b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); z=1; }catch(e){} }
+  const iv=crypto.getRandomValues(new Uint8Array(12)), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(),b));
+  return JSON.stringify({v:1,z,iv:b64e(iv),d:b64e(c)}); }
+async function unpack(txt){ const o=JSON.parse(txt); let b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},await key(),b64d(o.d)));
+  if(o.z) b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return JSON.parse(TD.decode(b)); }
+let SYNC=''; const msg=t=>{ SYNC=t; const e=document.getElementById('bank-sync'); if(e) e.textContent=t; };
+const meta=()=>{ try{ return (typeof S!=='undefined'&&S&&S.bankGist&&typeof S.bankGist==='object')?S.bankGist:null; }catch(e){ return null; } };
+async function upload(o){ if(!tok()||!window.crypto||!crypto.subtle) return false;
+  msg('🔒 Fragenbank wird verschlüsselt hochgeladen …');
+  try{ const content=await pack(o), m=meta(), at=o._at||Date.now();
+    const body={description:'CPL Cockpit – verschlüsselte Daten',files:{'data.enc':{content}}};
+    let r, id=m&&m.id;
+    if(id){ r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:H(),body:JSON.stringify(body)}); if(r.status===404) id=null; }
+    if(!id){ body.public=false; r=await fetch('https://api.github.com/gists',{method:'POST',headers:H(),body:JSON.stringify(body)}); }
+    if(!r.ok) throw new Error('HTTP '+r.status); const js=await r.json();
+    S.bankGist={id:js.id,at}; if(typeof saveState==='function') saveState(); msg('🔒 Verschlüsselt synchronisiert – die anderen Geräte laden sie automatisch.'); return true;
+  }catch(e){ msg('⚠️ Hochladen fehlgeschlagen ('+e.message+') – die Fragen bleiben auf diesem Gerät.'); return false; } }
+let DL=null;
+async function download(){ const m=meta(); if(!m||!m.id||!tok()) return null; if(DL) return DL;
+  DL=(async()=>{ msg('🔒 Fragenbank wird von GitHub geladen und entschlüsselt …');
+    try{ const r=await fetch('https://api.github.com/gists/'+m.id,{headers:H(),cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status);
+      const g=await r.json(), f=g.files&&g.files['data.enc']; if(!f) throw new Error('keine Daten');
+      let txt=f.content; if(f.truncated||!txt){ const r2=await fetch(f.raw_url,{cache:'no-store'}); if(!r2.ok) throw new Error('HTTP '+r2.status); txt=await r2.text(); }
+      let o; try{ o=await unpack(txt); }catch(e){ throw new Error('Entschlüsseln ging nicht – wurde der Token geändert? Dann auf dem Laptop einmal neu importieren'); }
+      if(!o||!o.subjects) throw new Error('Format'); o._at=m.at||o._at||Date.now(); await dbPut(o); DB=o.subjects; msg('🔒 Fragenbank von deinen anderen Geräten übernommen.'); return o;
+    }catch(e){ msg('⚠️ '+e.message); return null; } finally{ DL=null; } })();
+  return DL; }
 window.bankImport=function(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=async()=>{ try{ const o=JSON.parse(r.result); if(!o.subjects) throw new Error('Format'); await dbPut(o); DB=o.subjects; bankHome(); }catch(e){ alert('Import fehlgeschlagen: '+e.message); } };
+  r.onload=async()=>{ try{ const o=JSON.parse(r.result); if(!o.subjects) throw new Error('Format'); o._at=Date.now(); await dbPut(o); DB=o.subjects; bankHome(); upload(o).then(()=>bankHome()); }catch(e){ alert('Import fehlgeschlagen: '+e.message); } };
   r.readAsText(f);
 };
 function stats(code){
@@ -31,9 +73,10 @@ function stats(code){
 }
 window.bankHome=async function(){
   const h=host(); if(!h) return;
+  if(!DB&&meta()&&tok()) h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3><div id="bank-sync" style="font-size:12.5px;color:var(--text2)">🔒 Fragenbank wird von GitHub geladen und entschlüsselt …</div></div>`;
   await load();
-  if(!DB){ h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3>
-    <p style="font-size:13px;color:var(--text2)">Importiere die Datei <b>horizon_bank.json</b> (liegt im SAP-Ordner unter <code>_claude_work</code>) einmal pro Gerät. Die Fragen bleiben nur lokal in diesem Browser und werden nicht ins öffentliche Repo hochgeladen.</p>
+  if(!DB){ h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3>${SYNC?`<div id="bank-sync" style="font-size:12px;color:var(--text2);margin-bottom:6px">${esc(SYNC)}</div>`:''}
+    <p style="font-size:13px;color:var(--text2)">Importiere die Datei <b>horizon_bank.json</b> (liegt im SAP-Ordner unter <code>_claude_work</code>) einmal pro Gerät. Die Fragen kommen nie ins öffentliche Repo. Mit eingerichtetem Sync werden sie verschlüsselt (Schlüssel = dein GitHub-Token) in einem eigenen geheimen Gist abgelegt – deine anderen Geräte laden sie dann automatisch, ohne Datei.</p>
     <input type="file" accept=".json,application/json" onchange="bankImport(this)"></div>`; return; }
   let tot=0,seen=0,wr=0,du=0;
   const rows=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const s=stats(c); tot+=s.n; seen+=s.seen; wr+=s.wrong; du+=s.due;
@@ -46,7 +89,7 @@ window.bankHome=async function(){
       <button onclick="bankStart('${c}','wrong')" style="font-size:11.5px" ${s.wrong?'':'disabled'}>Fehler</button>
       <button onclick="bankStart('${c}','mix')" style="font-size:11.5px">Mix</button></div>`; }).join('');
   h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 4px">🏦 Fragenbank</h3>
-    <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch · <b style="color:${du?'#FACC15':'inherit'}">${du} heute fällig</b>. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div>${rows}
+    <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch · <b style="color:${du?'#FACC15':'inherit'}">${du} heute fällig</b>. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div><div id="bank-sync" style="font-size:11.5px;color:var(--text3);margin-bottom:6px">${esc(SYNC||(meta()?'🔒 Verschlüsselt synchronisiert':(tok()?'':'Sync nicht eingerichtet – Fragen nur auf diesem Gerät')))}</div>${rows}
     ${du?`<div style="margin:4px 0 8px"><button onclick="bankStart('all','due')" style="font-size:14px;font-weight:700;padding:9px 18px;border-radius:12px;background:#FACC15;border-color:#FACC15;color:#1a1400">🔁 Fällige Wiederholungen (${du})</button> <span style="font-size:11.5px;color:var(--text3)">Falsche Fragen kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen.</span></div>`:''}
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="bankStart('all','wrong')" ${wr?'':'disabled'}>Alle offenen Fehler</button>
     <label style="font-size:12px;color:var(--text3)">Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div></div>`;
