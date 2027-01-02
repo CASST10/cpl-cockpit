@@ -733,6 +733,7 @@ html.fx-fids .fx-fa .sky-flap{color:#7ff0bd}
 .sky-row.st-ONTIME{--stc:#e8ecf6}
 .sky-row.st-CHECKIN{--stc:#6fd3ff}
 .sky-row.st-BOARDING{--stc:#5df28a}
+.sky-row.st-LASTCALL{--stc:#ff7ad9}
 .sky-row.st-DELAYED{--stc:#ffa63d}
 .sky-row.st-CONFLICT{--stc:#ff5f5f}
 .sky-row.st-AIRBORNE{--stc:#a9b8ff}
@@ -1185,11 +1186,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v559</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v560</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v559</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v560</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3026,7 +3027,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=559;
+const APP_VERSION=560;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11200,7 +11201,8 @@ void main(){
     S.boardT=B; try{ saveState(); }catch(e){} }
   // Status wie an der Abflugtafel: ON TIME (>60 min) · CHECK IN (≤60) · BOARDING (≤15) · DELAYED (später als ursprünglich geplant oder überfällig)
   function flightStatus(key,s,now,BT,late){ const b=BT[key]||(BT[key]={}); if(b.plan==null){ b.plan=Math.round(s); BT._dirty=1; }
-    if(late||s>b.plan+10) return 'DELAYED'; const dt=s-now; return dt<=15?'BOARDING':dt<=60?'CHECK IN':'ON TIME'; }
+    if(late||s>b.plan+10) return 'DELAYED'; return timeStatus(s,now); }
+  function timeStatus(s,now){ const dt=s-now; return dt<=5?'LASTCALL':dt<=15?'BOARDING':dt<=60?'CHECK IN':'ON TIME'; }   // v560: LAST CALL (≤5 min)
   // Landezeit: gemerkt; bei Lernblöcken das Ende des letzten heutigen Blocks dieses Stages; sonst Zeitpunkt des Abhakens (falls hier gesehen) bzw. letzte Änderung
   const orgBlocks=t=>(S.dayBlocks||[]).filter(x=>x.type==='org'&&x.ts&&t&&t.text&&(x.label||'').includes(t.text));
   function arrOf(t,BT,key,now){ const b=BT[key]||(BT[key]={}); if(b.arr!=null) return b.arr;
@@ -11233,7 +11235,7 @@ void main(){
         let e=null;
         if(landed){ e=arrOf(o.t,BT,key,now); const du=_pdDur(o.t); const dep=depOf(o.t,BT,key)??(e!=null&&du>0?e-du:null); s=dep!=null?dep:-1; }
         else if(status==='AIRBORNE'||status==='HOLDING') e=Math.max(now,s+(o.e-o.s));
-        items.push({key,t:o.t,st,s,e,status,fixed:!!o.fixed}); });
+        items.push({key,t:o.t,st,s,e,status,fixed:!!o.fixed,du:Math.max(0,(o.e||0)-(o.s||0))}); });
       plan.done.forEach(t=>{ const key='t'+t.id, e=arrOf(t,BT,key,now), du=_pdDur(t), dep=depOf(t,BT,key)??_hm2m(t.at)??(e!=null&&du>0?Math.max(0,e-du):null); items.push({key,t,st:stageOf(t),s:dep??-1,e,status:'LANDED'}); }); }
     saveBoardTimes(k,BT);
     // Rep des Tages: als eigener Abflug, wenn sie nicht schon eingeplant ist – vor der Arbeit, sonst danach, sonst gleich
@@ -11256,6 +11258,15 @@ void main(){
     // Überschneidung mit dem laufenden Flug: was vor dessen voraussichtlicher Landung abfliegen müsste, ist verspätet; feste Termine kollidieren
     { const air=items.filter(x=>(x.status==='AIRBORNE'||x.status==='HOLDING')&&x.e!=null), end=air.length?Math.max(...air.map(x=>x.e)):null;
       if(end!=null) items.forEach(x=>{ if(x.status==='LANDED'||x.status==='AIRBORNE'||x.status==='HOLDING') return; const fx=x.t&&_hm2m(x.t.at)!=null?_hm2m(x.t.at):null; if(fx!=null&&fx<end-1){ x.status='CONFLICT'; x.s=fx; } else if(x.s<end-1) x.status='DELAYED'; }); }
+    // v560: Verspätung schiebt die Kette: nur der nächste Abflug heisst DELAYED, alle folgenden rücken nach hinten (ohne Lücke) und zeigen ihren normalen Status
+    { const air=items.filter(x=>(x.status==='AIRBORNE'||x.status==='HOLDING')&&x.e!=null); let cur=Math.max(now,air.length?Math.max(...air.map(x=>x.e)):now), first=true;
+      items.filter(x=>x.status!=='LANDED'&&x.status!=='AIRBORNE'&&x.status!=='HOLDING').sort((a,b)=>a.s-b.s).forEach(x=>{
+        if(x.status==='CONFLICT'){ cur=Math.max(cur,x.s+(x.du||0)); first=false; return; }
+        const fx=x.fixed||(x.t&&_hm2m(x.t.at)!=null); let moved=false;
+        if(!fx&&x.s<cur-1){ x.s=Math.ceil(cur); moved=true; }
+        x.status=first&&(x.status==='DELAYED'||moved)?'DELAYED':timeStatus(x.s,now); first=false;
+        cur=Math.max(cur,x.s+(x.du||0)); });
+      items.sort((a,b)=>a.s-b.s); }
     let fb=null; if(!items.length){ const id=S.activeId&&!isDone(S.activeId)?S.activeId:0; fb=id?ALL99.find(x=>x.id===id):getNextStage(); }
     const blk=(S.dayBlocks||[]).filter(b=>b.type!=='org'), dayH=Math.round(blk.reduce((a,b)=>a+(b.hours||0),0)*10)/10;
     let cap=0; try{ cap=Math.min(getDayCap(todayStr(),new Date())||0,MAX_DAY_H); }catch(e){}
@@ -11349,7 +11360,7 @@ void main(){
       { const pp=typeof _pdPrioOf==='function'&&!x.rep?_pdPrioOf(x.t):''; r.b.dataset.prio=pp; r.b.title=pp?(_PD_PRIO[pp][2]):''; }
       if(r.f){ const v=fidsRow(x,i), d0=D.first?i*160:0; [['t',v.t,0,60],['a',v.a,40,60],['n',v.n,90,48],['d',v.d,170,30],['g',v.g,260,60]].forEach(([k,txt,dl,ms])=>{ if(r.fv[k]===txt) return; r.fv[k]=txt; const s2=txt.padEnd(r.f[k].length).slice(0,r.f[k].length); r.f[k].forEach((c,j)=>flip(c,s2[j],d0+dl+j*(k==='d'?22:45),FIDS,ms)); }); }
       if(r.st!==x.status){ const t=x.status.padEnd(8); r.c.forEach((c,k)=>flip(c,t[k],(D.first?i*160:0)+k*55,LETTERS,48)); r.st=x.status; r.b.className='sky-row st-'+x.status.replace(/\s/g,''); }
-      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',CONFLICT:'überschneidet sich mit dem laufenden Block',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
+      r.b.setAttribute('aria-label',`${r.b.children[0].textContent} ${x.t.text}, ${({LANDED:'erledigt',CONFLICT:'überschneidet sich mit dem laufenden Block',DELAYED:'verspätet',AIRBORNE:'läuft gerade',HOLDING:'pausiert','CHECK IN':'in unter einer Stunde',BOARDING:'gleich',LASTCALL:'in wenigen Minuten',['ON TIME']:'pünktlich'})[x.status]||'offen'}`);
       r.b.setAttribute('aria-pressed',it&&it.key===x.key); r.key=x.key; });
     requestAnimationFrame(alignHead);
     // FLIP: verschobene Zeilen gleiten an ihren Platz, neue blenden ein
@@ -11368,7 +11379,7 @@ void main(){
     swap($('sky-bigcap'),cap);
     fade($('sky-title'),it?(it.rep?it.t.text:st?`#${st.id} ${st.t}`:it.t.text):st?`#${st.id} ${st.t}`:'Kein offener Stage');
     const all=d.items.length&&d.items.every(x=>x.status==='LANDED');
-    fade($('sky-label'),all?'Butter. Alle gelandet, Captain.':it&&it.status==='LANDED'?'Gelandet':it&&it.status==='AIRBORNE'?'In der Luft':it&&it.status==='HOLDING'?'Warteschleife':it&&it.status==='DELAYED'?'Verspätet':it&&it.status==='BOARDING'?'Boarding':'Nächster Abflug');
+    fade($('sky-label'),all?'Butter. Alle gelandet, Captain.':it&&it.status==='LANDED'?'Gelandet':it&&it.status==='AIRBORNE'?'In der Luft':it&&it.status==='HOLDING'?'Warteschleife':it&&it.status==='DELAYED'?'Verspätet':it&&it.status==='BOARDING'?'Boarding':it&&it.status==='LASTCALL'?'Last Call':'Nächster Abflug');
     const landed=it?it.status==='LANDED':false; fade($('sky-done'),landed?'Wieder öffnen':'Erledigt'); $('sky-done').style.display=it&&it.live?'none':'';
     let act=false; try{ act=!!(P.run||(P.sess&&((P.block||0)>0||(P.workElapsed||0)>0||P.phase==='break'))); }catch(e){}
     fade($('sky-start'),act?'Zur Fokus-Ansicht':'Block starten');
@@ -12193,7 +12204,7 @@ void main(){
   try{ document.fonts&&document.fonts.ready.then(()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); }); }catch(e){}
   addEventListener('load',()=>{ STK.forEach(s=>{ if(s.box&&s.box.isConnected&&s.idx>=0) stkGo(s,...stkAt(s,s.idx),true); }); });
   // Test-/Diagnose-Haken (nur Darstellung)
-  const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}};
+  const _dbg={get mood(){return mood}, setSky:n=>setSky(n,true), frame:t=>{ tNow=t; draw(t); }, get prog(){return !!prog}, get D(){return D}, dashData:()=>dashData()};
   return {setHQ,setAurora,setMids,fTasks,cbClose,focusFrom,focusStage,setSndFlap,setBoard,replayBoard,showBrief,briefing,landing,setBrief,listAfter,setSharp,setLG,tabBefore,tabAfter,stickyAll,setAnim,toggleAnim,setClassic,forgetGeo,snap,play,wrapFlip,after,pomo,open,close,setSkyMode,setVib,setSnd,click,startBlock,done,leave,fSkip,fPlus,_dbg};
 })();
 // Hooks: nach jedem Render / Timer-Update Design nachziehen (Funktionen selbst unverändert)
