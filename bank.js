@@ -78,31 +78,63 @@ window.bankHome=async function(){
   if(!DB){ h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3>${SYNC?`<div id="bank-sync" style="font-size:12px;color:var(--text2);margin-bottom:6px">${esc(SYNC)}</div>`:''}
     <p style="font-size:13px;color:var(--text2)">Importiere die Datei <b>horizon_bank.json</b> (liegt im SAP-Ordner unter <code>_claude_work</code>) einmal pro Gerät. Die Fragen kommen nie ins öffentliche Repo. Mit eingerichtetem Sync werden sie verschlüsselt (Schlüssel = dein GitHub-Token) in einem eigenen geheimen Gist abgelegt – deine anderen Geräte laden sie dann automatisch, ohne Datei.</p>
     <input type="file" accept=".json,application/json" onchange="bankImport(this)"></div>`; return; }
-  let tot=0,seen=0,wr=0,du=0; const mk=Object.values(P()).filter(p=>p&&p.m).length;
-  const rows=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const s=stats(c); tot+=s.n; seen+=s.seen; wr+=s.wrong; du+=s.due;
-    const pct=Math.round(100*s.seen/s.n);
-    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
-      <div style="flex:1"><b>${c}</b> ${esc(SUBJ[c])}<div style="font-size:11px;color:var(--text3)">${s.n} Fragen · ${s.seen} gesehen · ${s.wrong} offen falsch</div>
-      <div style="height:4px;background:var(--bg3);border-radius:2px;margin-top:3px"><div style="height:4px;width:${pct}%;background:#16a34a;border-radius:2px"></div></div></div>
-      <button onclick="bankStart('${c}','due')" style="font-size:11.5px;${s.due?'background:#2a2410;border-color:#6b5a1f;color:#FACC15':''}" ${s.due?'':'disabled'}>🔁 Fällig${s.due?' '+s.due:''}</button>
-      <button onclick="bankStart('${c}','new')" style="font-size:11.5px">Neu</button>
-      <button onclick="bankStart('${c}','wrong')" style="font-size:11.5px" ${s.wrong?'':'disabled'}>Fehler</button>
-      <button onclick="bankStart('${c}','mix')" style="font-size:11.5px">Mix</button></div>`; }).join('');
-  h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 4px">🏦 Fragenbank</h3>
-    <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch · <b style="color:${du?'#FACC15':'inherit'}">${du} heute fällig</b>. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div><div id="bank-sync" style="font-size:11.5px;color:var(--text3);margin-bottom:6px">${esc(SYNC||(meta()?'🔒 Verschlüsselt synchronisiert':(tok()?'':'Sync nicht eingerichtet – Fragen nur auf diesem Gerät')))}</div>${rows}
-    ${du?`<div style="margin:4px 0 8px"><button onclick="bankStart('all','due')" style="font-size:14px;font-weight:700;padding:9px 18px;border-radius:12px;background:#FACC15;border-color:#FACC15;color:#1a1400">🔁 Fällige Wiederholungen (${du})</button> <span style="font-size:11.5px;color:var(--text3)">Falsche Fragen kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen.</span></div>`:''}
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="bankStart('all','wrong')" ${wr?'':'disabled'}>Alle offenen Fehler</button>${mk?`<button onclick="bankStart('all','marked')" style="color:#2dd4bf;border-color:#2dd4bf">🔖 Gemerkte (${mk})</button>`:''}
-    <label style="font-size:12px;color:var(--text3)">Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div></div>`;
+  // v566: einladendere Übersicht – Kopfkarte mit Fortschritt und einem grossen Start, darunter Fach-Kacheln
+  const M=P(); let tot=0,seen=0,wr=0,du=0,okN=0; const mk=Object.values(M).filter(p=>p&&p.m).length;
+  const subs=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const st=stats(c); let ok=0; (DB[c]||[]).forEach(q=>{ const p=M[q[0]]; if(p&&p.ok) ok++; }); st.ok=ok; tot+=st.n; seen+=st.seen; wr+=st.wrong; du+=st.due; okN+=ok; return [c,st]; });
+  const pc=(a,b)=>b?Math.round(100*a/b):0, col=c=>(typeof FC!=='undefined'&&FC[c])?FC[c][1]:'#93c5fd';
+  const ring=(v,c,sz=54)=>{ const r=sz/2-5, L=2*Math.PI*r; return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*v/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" font-size="${sz>60?16:12}" font-weight="700" fill="#fff">${v}%</text></svg>`; };
+  const goLbl=du?`🔁 ${du} fällige Wiederholungen`:wr?`❌ Fehler & Neues mischen`:seen?'▶ Weiterüben':'▶ Los geht’s';
+  const tiles=subs.map(([c,st])=>{ const k=col(c);
+    return `<div class="bk-tile" style="--k:${k}" onclick="bankStart('${c}','smart')" role="button" tabindex="0" title="20 Fragen: Fällige zuerst, dann Fehler und Neues">
+      <div style="display:flex;align-items:center;gap:10px">${ring(pc(st.seen,st.n),k)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:${k}">${c}</div><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SUBJ[c])}</div>
+        <div style="font-size:11px;color:var(--text3)">${st.seen}/${st.n} gesehen${st.seen?` · ${pc(st.ok,st.seen)} % richtig`:''}</div></div></div>
+      <div class="bk-chips">${st.due?`<button onclick="event.stopPropagation();bankStart('${c}','due')" class="bk-c due">🔁 ${st.due} fällig</button>`:''}${st.wrong?`<button onclick="event.stopPropagation();bankStart('${c}','wrong')" class="bk-c bad">❌ ${st.wrong} Fehler</button>`:''}<button onclick="event.stopPropagation();bankStart('${c}','new')" class="bk-c">✨ Neu</button><button onclick="event.stopPropagation();bankStart('${c}','mix')" class="bk-c">🔀 Mix</button></div></div>`; }).join('');
+  h.innerHTML=`<style>
+    .bk-hero{padding:18px 20px;border-color:rgba(147,197,253,.35)!important;background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(250,204,21,.07) 65%,transparent)!important}
+    .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+    .bk-tile{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--k);cursor:pointer;transition:transform .15s,background .15s}
+    .bk-tile:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+    .bk-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+    .bk-c{font-size:11px;padding:3px 9px;border-radius:999px}
+    .bk-c.due{background:#2a2410;border-color:#6b5a1f;color:#FACC15}
+    .bk-c.bad{background:rgba(220,38,38,.12);border-color:#7f1d1d;color:#fca5a5}
+    .bk-stat{display:flex;flex-direction:column;align-items:center;min-width:76px}
+    .bk-stat b{font-size:20px} .bk-stat span{font-size:11px;color:var(--text3)}
+  </style>
+  <div class="card bk-hero">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      ${ring(pc(seen,tot),'#93c5fd',78)}
+      <div style="flex:1;min-width:200px"><div style="font-size:20px;font-weight:700">🏦 Horizon-Fragenbank</div>
+        <div style="font-size:12.5px;color:var(--text2);margin-top:2px">${tot.toLocaleString('de-CH')} Fragen · ${seen} gesehen${seen?` · ${pc(okN,seen)} % richtig`:''}</div>
+        <div id="bank-sync" style="font-size:11.5px;color:var(--text3);margin-top:2px">${esc(SYNC||(meta()?'🔒 Verschlüsselt synchronisiert':(tok()?'':'Sync nicht eingerichtet – Fragen nur auf diesem Gerät')))}</div></div>
+      <div style="display:flex;gap:8px">
+        <div class="bk-stat"><b style="color:${du?'#FACC15':'inherit'}">${du}</b><span>fällig</span></div>
+        <div class="bk-stat"><b style="color:${wr?'#fca5a5':'inherit'}">${wr}</b><span>Fehler</span></div>
+        <div class="bk-stat"><b style="color:${mk?'#2dd4bf':'inherit'}">${mk}</b><span>gemerkt</span></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px">
+      <button onclick="bankStart('all','smart')" style="font-size:16px;font-weight:700;padding:11px 22px;border-radius:14px;background:#FACC15;border-color:#FACC15;color:#1a1400">${goLbl}</button>
+      ${wr?`<button onclick="bankStart('all','wrong')" style="padding:9px 14px;border-radius:12px">❌ Alle Fehler (${wr})</button>`:''}
+      ${mk?`<button onclick="bankStart('all','marked')" style="padding:9px 14px;border-radius:12px;color:#2dd4bf;border-color:#2dd4bf">🔖 Gemerkte (${mk})</button>`:''}
+      ${seen?`<button onclick="bankLoSync()" style="padding:9px 14px;border-radius:12px" title="Alle bisherigen Horizon-Antworten den ATPL-Lernzielen zuordnen (neue fliessen automatisch ein)">🎯 In Lernziele übernehmen</button>`:''}
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">Runden à 20 Fragen · Falsche kommen nach 1, 3 und 7 Tagen wieder · Fragen mit Abbildung werden übersprungen · Antworten zählen für die Lernziele (Statistik → 🎯 Lernziele)</div>
+  </div>
+  <div class="bk-grid">${tiles}</div>
+  <div style="margin-top:12px;font-size:11.5px;color:var(--text3)"><label>Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div>`;
 };
 window.bankStart=async function(code,mode){
   await load(); const codes=code==='all'?Object.keys(DB):[code]; let pool=[];
   codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(Object.assign(q.slice(),{_c:c})); }));
   const M=P(), st=q=>M[q[0]];
-  if(mode==='marked') pool=pool.filter(q=>st(q)&&st(q).m);
+  if(mode==='smart'){ const rnd=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+    const due=pool.filter(q=>isDue(st(q))), wrong=rnd(pool.filter(q=>st(q)&&st(q).w&&!st(q).ok&&!isDue(st(q)))), nw=rnd(pool.filter(q=>!st(q)));
+    const w2=wrong.slice(0,Math.max(0,8-due.length)); pool=due.concat(w2,nw,wrong.slice(w2.length)).slice(0,20); pool._keep=1; }   // Reihenfolge behalten
+  else if(mode==='marked') pool=pool.filter(q=>st(q)&&st(q).m);
   else if(mode==='due') pool=pool.filter(q=>isDue(st(q))).sort((a,b)=>st(a).d.localeCompare(st(b).d));
   else if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
   else pool=pool.sort((a,b)=>((st(a)?(st(a).ok?1:-1):0)-(st(b)?(st(b).ok?1:-1):0))+(Math.random()-.5));
-  if(mode!=='due') pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); pool=pool.slice(0,20);
+  if(mode!=='due'&&!pool._keep) pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); pool=pool.slice(0,20);
   if(!pool.length){ alert('Keine passenden Fragen.'); return; }
   Q={code,mode,i:0,ok:0,items:pool.map(q=>{ const idx=[0,1,2,3].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return {id:q[0],c:q._c,q:q[1],o:idx.map(k=>q[2][k]),ok:idx.indexOf(q[3]),pick:null}; })};
   bankShow();
@@ -123,7 +155,7 @@ window.bankShow=function(){
   const thBtn=th.length?`<button onclick="bankTheory()" title="${esc(window.THEORY.s[th[0]][1])}" style="font-size:11.5px;padding:4px 10px">📘 Theorie${it.peek?' (nachgeschlagen)':''}<span style="opacity:.7;font-weight:400"> · ${esc(String(window.THEORY.s[th[0]][1]).slice(0,48))}</span></button>`:(window.THEORY?'':'<span style="font-size:11px;color:var(--text3)">📘 Theorie lädt …</span>');
   h.innerHTML=`<div class="card" style="padding:14px 16px">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${col}22;color:${col};border:1px solid ${col}55">${esc(it.c||'')}</span>
-      <span style="font-size:13px;font-weight:600">🏦 Horizon · ${esc(SUBJ[it.c]||'')}</span><span style="flex:1"></span><span style="font-size:11px;color:var(--text3)">${Q.i+1}/${Q.items.length} · ID ${it.id}</span></div>
+      <span style="font-size:13px;font-weight:600">🏦 Horizon · ${esc(SUBJ[it.c]||'')}</span><span style="flex:1"></span><span style="font-size:11px;color:var(--text3)">${(()=>{ const lo=window.THEORY?bankLoOf(it):null; return lo?`🎯 LO ${esc(lo.k.replace(':','.'))} · `:''; })()}${Q.i+1}/${Q.items.length} · ID ${it.id}</span></div>
     <div style="height:3px;background:var(--bg3);border-radius:2px;margin:6px 0 12px"><div style="height:3px;width:${pct}%;background:${col};border-radius:2px;transition:width .3s"></div></div>
     <div style="font-size:14px;font-weight:600;line-height:1.45;margin-bottom:10px">${esc(it.q)}</div>
     ${p==null&&o?safe(()=>cardQFigHTML(o)):''}
@@ -145,6 +177,25 @@ function bankThIdx(it){ const T=window.THEORY; if(!T||!it||typeof _thTok!=='func
   const N=cand.length||1; const sc=cand.map(([s,i])=>{ const t=new Set(_thTok(s[1]+' '+s[4].join(' '))), tt=new Set(_thTok(s[1])); let v=0;
     Object.keys(W).forEach(w=>{ if(t.has(w)) v+=Math.log(1+N/(df[w]||1))*(tt.has(w)?1.6:1)*(/\d/.test(w)?1.3:1); }); return [v,i]; }).sort((a,b)=>b[0]-a[0]);
   it._th=sc.length&&sc[0][0]>2.5?sc.filter(x=>x[0]>=sc[0][0]*.8).slice(0,2).map(x=>x[1]):[]; return it._th; }
+// v565: Horizon-Frage → genaues Lernziel (ATPL-LO): erst der passende Theorie-Abschnitt, darin das LO mit den meisten gemeinsamen Fachbegriffen
+function bankLoOf(it){ if(it._lo!==undefined) return it._lo; it._lo=null; try{ const th=bankThIdx(it); if(!th.length||typeof STAGE_LOS==='undefined') return null;
+  const T=window.THEORY, pre=[].concat(...th.map(i=>T.s[i][3]||[T.s[i][2]])).filter(Boolean); const cand=[];
+  Object.entries(STAGE_LOS).forEach(([sid,d])=>(d.g||[]).forEach(g=>{ if(!pre.some(p=>g[0]===p||g[0].startsWith(p+'.'))) return; (g[2].length?g[2]:[[null,g[1]]]).forEach(l=>cand.push({sid:+sid,k:l[0]?g[0]+':'+l[0]:g[0],txt:g[1]+' '+l[1]})); }));
+  if(!cand.length) return null; const q=_thTok(it.q+' '+it.o[it.ok]); const W=new Set(q); const df={};
+  cand.forEach(c=>{ c.tk=new Set(_thTok(c.txt)); c.tk.forEach(w=>{ if(W.has(w)) df[w]=(df[w]||0)+1; }); });
+  const N=cand.length; cand.forEach(c=>{ let v=0; W.forEach(w=>{ if(c.tk.has(w)) v+=Math.log(1+N/(df[w]||1)); }); c.v=v; });
+  cand.sort((a,b)=>b.v-a.v); const b=cand[0];
+  if(b.v>=1.5&&(cand.length===1||b.v>=cand[1].v*1.15||b.v>=4)) it._lo={sid:(typeof loStageOf==='function'?loStageOf(b.sid,b.k):b.sid),k:b.k};
+  else if(cand.length<=3) it._lo={sid:cand[0].sid,k:cand[0].k};   // kleiner Abschnitt: passt praktisch sicher
+  }catch(e){} return it._lo; }
+function loPush(it,v){ try{ const lo=bankLoOf(it); if(!lo||typeof S==='undefined') return; if(!S.loConf) S.loConf={}; const d=dk(0);
+  S.loConf[lo.sid+'|'+lo.k]={v,date:d,t:Date.now(),src:'h'}; }catch(e){} }
+window.bankLoSync=async function(){ await load(); if(!DB){ alert('Fragenbank noch nicht geladen.'); return; } const M=P(); let n=0,skip=0;
+  const by={}; Object.values(DB).forEach(a=>a.forEach(q=>by[q[0]]=q)); const codeOf={}; Object.entries(DB).forEach(([c,a])=>a.forEach(q=>codeOf[q[0]]=c));
+  Object.entries(M).forEach(([id,p])=>{ const q=by[id]; if(!q||!p||!p.n) return; const it={id,c:codeOf[id],q:q[1],o:q[2],ok:q[3]}; const lo=bankLoOf(it); if(!lo){ skip++; return; }
+    const lk=lo.sid+'|'+lo.k, cur=(S.loConf||{})[lk]; if(cur&&(cur.t||0)>=(p.t||0)) return; if(!S.loConf) S.loConf={};
+    S.loConf[lk]={v:p.g?'shaky':p.ok?'sure':'no',date:dk(0),t:p.t||Date.now(),src:'h'}; n++; });
+  if(typeof saveState==='function') saveState(); alert(`🎯 ${n} Lernziele aus deinen Horizon-Antworten übernommen.${skip?`\n${skip} Fragen liessen sich keinem Lernziel sicher zuordnen.`:''}\n\nSie zählen jetzt in Statistik → 🎯 Lernziele und steuern die Mikro-Reps.`); bankHome(); };
 window.bankTheory=function(){ const it=Q&&Q.items[Q.i]; if(!it) return; const th=bankThIdx(it); if(!th.length) return; const T=window.THEORY, s=T.s[th[0]];
   if(it.pick==null){ it.peek=1; }
   window._cmTmp={id:s[0],c:[s[2],it.q,it.o[it.ok],it.o,it.ok],isNew:false}; showTheory('__cm'); if(it.pick==null) bankShow(); };
@@ -152,10 +203,10 @@ window.bankPick=function(i){ const it=Q.items[Q.i]; if(it.pick!=null) return; it
   const M=P(), p=Object.assign({n:0,w:0,ok:false},M[it.id]); p.n++; if(!ok) p.w++; p.ok=ok; p.t=Date.now();
   // Wiederholung mit Abständen: falsch → morgen wieder; richtig, wenn fällig → nach 3, dann 7 Tagen; danach sitzt sie
   if(!ok){ p.iv=1; p.d=dk(1); } else if(p.d&&p.d<=dk(0)){ const nx={1:3,3:7}[p.iv||1]; if(nx){ p.iv=nx; p.d=dk(nx); } else { delete p.iv; delete p.d; } }
-  M[it.id]=p; savePR(); bankShow(); };
+  M[it.id]=p; loPush(it,ok?'sure':'no'); savePR(); bankShow(); };
 window.Q_next=function(){ Q.i++; bankShow(); };
 window.bankSure=function(sure){ const it=Q&&Q.items[Q.i]; if(!it) return; const M=P(), p=M[it.id]; if(!p) return; p.t=Date.now();
-  if(!sure){ if(p.g) return; p.g=1; p.gp=[p.iv??null,p.d??null]; p.iv=1; p.d=dk(1); } else { if(!p.g) return; delete p.g; const g=p.gp||[]; delete p.gp; if(g[0]!=null) p.iv=g[0]; else delete p.iv; if(g[1]!=null) p.d=g[1]; else delete p.d; } savePR(); bankShow(); };   // geraten → morgen wieder
+  if(!sure){ if(p.g) return; p.g=1; p.gp=[p.iv??null,p.d??null]; p.iv=1; p.d=dk(1); } else { if(!p.g) return; delete p.g; const g=p.gp||[]; delete p.gp; if(g[0]!=null) p.iv=g[0]; else delete p.iv; if(g[1]!=null) p.d=g[1]; else delete p.d; } loPush(it,sure?'sure':'shaky'); savePR(); bankShow(); };   // geraten → morgen wieder
 window.bankMark=function(){ const it=Q&&Q.items[Q.i]; if(!it) return; const M=P(), p=Object.assign({n:0,w:0,ok:false},M[it.id]); if(p.m) delete p.m; else p.m=1; p.t=Date.now(); M[it.id]=p; savePR(); bankShow(); };
 window.bankFlag=function(){ const it=Q&&Q.items[Q.i]; if(!it||typeof _flagAdd!=='function') return; const ref='h'+it.id;
   if(_flagged(ref)){ if(!confirm('Markierung dieser Frage entfernen?')) return; _flagDel(f=>f.ref===ref); saveState(); bankShow(); return; }

@@ -1186,11 +1186,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v564</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v565</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v564</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v565</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3027,7 +3027,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=564;
+const APP_VERSION=565;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6399,6 +6399,7 @@ function renderStats(st){
     <button class="subbtn${S_stat==='cards'?' on':''}" onclick="S_stat='cards';document.getElementById('stat-sub').innerHTML=renderCardStats()">🃏 Karten</button>
     <button class="subbtn${S_stat==='analytics'?' on':''}" onclick="S_stat='analytics';document.getElementById('stat-sub').innerHTML=renderAnalytics()">🧠 Analyse</button>
     <button class="subbtn${S_stat==='log'?' on':''}" onclick="S_stat='log';document.getElementById('stat-sub').innerHTML=renderStatLog()">📓 Tagebuch</button>
+    <button class="subbtn${S_stat==='lo'?' on':''}" onclick="S_stat='lo';document.getElementById('stat-sub').innerHTML=renderStatLO()">🎯 Lernziele</button>
     <button class="subbtn${S_stat==='hz'?' on':''}" onclick="S_stat='hz';document.getElementById('stat-sub').innerHTML=renderStatHorizon()">📤 Horizon</button>
   </div><div id="stat-sub"></div>`;
   setTimeout(()=>{
@@ -6408,12 +6409,30 @@ function renderStats(st){
     else if(S_stat==='fach') el.innerHTML=renderStatFach();
     else if(S_stat==='cards') el.innerHTML=renderCardStats();
     else if(S_stat==='analytics') el.innerHTML=renderAnalytics();
+    else if(S_stat==='lo') el.innerHTML=renderStatLO();
     else if(S_stat==='hz') el.innerHTML=renderStatHorizon();
     else el.innerHTML=renderStatLog();
   },0);
   return subNav;
 }
 
+// v565: ATPL-Lernziele als Massstab: Karteikarten und Horizon-Fragen zusammen (S.loConf, neueste Bewertung pro Lernziel zählt)
+function renderStatLO(){
+  const C=S.loConf||{}, by={}; let all=0, rated=0;
+  ALL99.forEach(st=>{ const ks=loKeys(st.id); if(!ks.length) return; const f=st.f; const o=by[f]||(by[f]={f,tot:0,sure:0,shaky:0,no:0,h:0,c:0,weak:[]});
+    ks.forEach(k=>{ o.tot++; all++; const c=C[st.id+'|'+k]; if(!c) return; rated++; o[c.v==='sure'?'sure':c.v==='shaky'?'shaky':'no']++; if(c.src==='h') o.h++; else o.c++; if(c.v!=='sure') o.weak.push({id:st.id,k,v:c.v,t:c.t||0}); }); });
+  const L=Object.values(by).sort((a,b)=>a.f.localeCompare(b.f));
+  const bar=o=>{ const w=n=>(100*n/Math.max(1,o.tot)).toFixed(1)+'%'; return `<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg3)"><div style="width:${w(o.sure)};background:#16a34a"></div><div style="width:${w(o.shaky)};background:#ca8a04"></div><div style="width:${w(o.no)};background:#dc2626"></div></div>`; };
+  const name=f=>{ const z=ALL99.find(q=>q.f===f); return z?String(z.t).replace(/\s*\d+.*$/,''):''; };
+  const weakAll=L.flatMap(o=>o.weak).sort((a,b)=>(a.v==='no'?0:1)-(b.v==='no'?0:1)||b.t-a.t).slice(0,12);
+  return `<div class="card"><div class="card-title">🎯 Lernziele (ATPL-LOs) – Karteikarten & Horizon zusammen</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Für die ATPL-Prüfung zählen die Lernziele. Jede Antwort – ob Karteikarte oder Horizon-Frage – bewertet ihr Lernziel; die neueste Bewertung gilt. <b style="color:var(--text2)">${rated}</b> von ${all} Lernzielen bewertet.</div>
+    ${L.map(o=>{ const col=FC[o.f]?FC[o.f][1]:'#94a3b8'; return `<div style="padding:7px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:baseline;margin-bottom:4px"><b style="color:${col}">${o.f}</b><span style="flex:1;font-size:12.5px">${loEsc(name(o.f))}</span>
+      <span style="font-size:11px;color:var(--text3)">✅ ${o.sure} · 〰️ ${o.shaky} · ❌ ${o.no} · offen ${o.tot-o.sure-o.shaky-o.no} / ${o.tot}${o.h?` · 🏦 ${o.h} aus Horizon`:''}</span></div>${bar(o)}</div>`; }).join('')}
+    ${weakAll.length?`<div style="font-weight:700;margin:12px 0 6px">Schwächste Lernziele</div>${weakAll.map(w=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 8px;margin-bottom:4px;background:var(--bg3);border-radius:8px;font-size:12px">
+      <span>${w.v==='no'?'❌':'〰️'}</span><div style="flex:1"><div style="color:var(--text3);font-size:10.5px">#${w.id} · LO ${loEsc(w.k.replace(':','.'))}</div>${loEsc(loText(w.id,w.k))}</div>
+      <button style="font-size:11px;padding:3px 8px;white-space:nowrap" onclick="startMicroRep(${w.id})">⚡ Karten</button></div>`).join('')}`:''}</div>`;
+}
 function renderStatOverview(){
   const st=getStats();
   const dayH=r((S.dayBlocks||[]).filter(b=>b.type!=='org').reduce((a,b)=>a+b.hours,0));
