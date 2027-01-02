@@ -1186,11 +1186,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v560</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v561</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v560</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v561</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3027,7 +3027,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=560;
+const APP_VERSION=561;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -4651,7 +4651,7 @@ function addLog(txt){
 // Blöcke; die anderen zeigen nur an. Bedienst du den Timer woanders, übernimmt dieses Gerät.
 // ════════════════════════════════════════════════════════════════
 let _pomoSig=null, _pomoApplying=false, _pomoPubTimer=null, _pomoLocalAt=0, _pomoRemoteAt=0, _pomoPubInFlight=false, _pomoPubAgain=false;
-const _POMO_KEYS=['run','phase','secs','block','total','mode','pomoMode','flow','workElapsed','flowElapsed','satt','xrep','aq','sess','nlog','adj'];
+const _POMO_KEYS=['run','phase','secs','block','total','mode','pomoMode','flow','workElapsed','flowElapsed','satt','xrep','aq','sess','nlog','adj','pdIds'];
 function _pomoSigNow(){ return JSON.stringify([P.run,P.phase,P.block,P.total,P.mode,P.pomoMode,P.flow,P.satt&&P.satt.repId,P.xrep&&P.xrep.id,P.aq&&(P.aq.id+P.aq.scope),P.sess,P.nlog,P.adj]); }
 function pomoSyncCheck(){
   const sig=_pomoSigNow();
@@ -4846,6 +4846,7 @@ function tickP(){
     if(P.workElapsed>=workSecs()){
       P.block++;
       logPomoBlockNow(Math.round(workSecs()/60),{deferNote:true,blockNo:P.block}); // im Flow: keine Notiz-Unterbrechung
+      pdGroupTick();
       P.workElapsed=0;
       if(P.block>=P.total){ clearInterval(P.tim); P.tim=null; P.run=false; flushNotePrompt(); pdPomoSessionDone(); }
     }
@@ -4858,6 +4859,7 @@ function tickP(){
       const elapsedMin=Math.max(1,Math.round(P.workElapsed/60));
       const _goesFlow=P.flow&&P.block<P.total;
       logPomoBlockNow(elapsedMin,{deferNote:_goesFlow,blockNo:P.block}); // geht's im Flow weiter → Notiz erst am Ende
+      pdGroupTick();
       P.workElapsed=0;
       if(P.block>=P.total){ clearInterval(P.tim); P.tim=null; P.run=false; pdPomoSessionDone(); }
       else if(P.flow){
@@ -5003,7 +5005,7 @@ function pauseP(){
   P.run=false;
   updP();
 }
-function resetP(){
+function resetP(){ P.pdIds=null;
   if(P.pomoMode==='xrep'&&P.xrep){ finishXrep(true); return; }
   if(P.tim){ clearInterval(P.tim); P.tim=null; }
   if((P.pendNote||[]).length) flushNotePrompt();
@@ -9119,6 +9121,7 @@ function pdPlan(k){
     else out.push({t:{id:0,pseudo:1,live:1,text:P.pomoMode==='org'?'📋 '+(window._orgTask||'Organisatorisches')+' (läuft)':'🔁 Repetition (läuft)',min:Math.round(rem)},s:Math.min(st,now),e:now+rem,run:1});
     cur=Math.max(cur,now+rem); }
   for(const t of flex){
+    if(t.kind==='pomo'&&isToday&&runningUsed&&Array.isArray(P.pdIds)&&P.pdIds.includes(t.id)) continue;   // v561: läuft schon als Teil der laufenden Session
     if(t.kind==='pomo'){
       const segs=[]; let n=+t.n||1, s;
       if(isToday&&!runningUsed&&_pdRunning()){
@@ -9128,6 +9131,13 @@ function pdPlan(k){
           for(let i=(P.block||0)+1;i<n;i++){ const b=takeBrk(L.b); segs.push({w:0,s:c,e:c+b.len,tasks:b.got}); c+=b.len; segs.push({w:1,s:c,e:c+L.w}); c+=L.w; } }
         else { const b=takeBrk(Math.max(P.secs,0)/60); segs.push({w:0,s:c,e:c+b.len,tasks:b.got,cur:1}); c+=b.len;
           for(let i=(P.block||0);i<n;i++){ if(i>(P.block||0)){ const b2=takeBrk(L.b); segs.push({w:0,s:c,e:c+b2.len,tasks:b2.got}); c+=b2.len; } segs.push({w:1,s:c,e:c+L.w}); c+=L.w; } }
+        if(Array.isArray(P.pdIds)&&P.pdIds.length>1){   // v561: eine Session, im Plan/auf der Tafel weiter einzelne Einträge
+          const grp=P.pdIds.map(id=>(S.todos||[]).find(x=>x.id===id)).filter(x=>x&&!x.done); if(!grp.includes(t)) grp.unshift(t);
+          let gi=0, need=+grp[0].n||1, bucket=[], first=true; const flush=()=>{ if(!bucket.length) return; const gt=grp[Math.min(gi,grp.length-1)]; out.push({t:gt,s:first?bucket[0].s:(bucket.find(g=>g.w)||bucket[0]).s,e:bucket[bucket.length-1].e,segs:bucket,run:first?1:0}); first=false; bucket=[]; };
+          const doneInFirst=P.phase==='work'?0:0; void doneInFirst;
+          segs.forEach(g=>{ bucket.push(g); if(g.w){ need--; if(need<=0){ flush(); gi++; need=grp[gi]?(+grp[gi].n||1):1; } } });
+          if(bucket.length){ const L2=out[out.length-1]; if(L2&&!first){ L2.segs=L2.segs.concat(bucket); L2.e=bucket[bucket.length-1].e; } else flush(); }
+          cur=Math.max(cur,c); continue; }
         out.push({t,s:segs[0].s,e:c,segs,run:1}); cur=Math.max(cur,c); continue;
       }
       // Platz suchen (ohne Pausen-Verlängerung geschätzt, danach exakt)
@@ -9179,14 +9189,24 @@ function pdStartPomo(id){
   const t=(S.todos||[]).find(x=>x.id===id); if(!t) return;
   if(P.run||_pdRunning()){ showPW(); return; }
   if(t.stageId&&!isDone(t.stageId)) S.activeId=t.stageId;
-  P.pomoMode='stage'; P.mode=S.lastPomoMode||'bib'; P.total=Math.max(1,Math.min(8,+t.n||2));
+  const grp=pdGroupFor(t), tot=Math.max(1,Math.min(8,grp.reduce((a,x)=>a+(+x.n||1),0)));
+  P.pomoMode='stage'; P.mode=S.lastPomoMode||'bib'; P.total=tot;
   // nach vorne holen, damit der Plan ab jetzt mit diesem Block rechnet
   const L=pdTasksOn(t.day).filter(x=>!x.done); const others=L.filter(x=>x.id!==t.id&&_hm2m(x.at)==null);
   const mn=Math.min(...L.map(x=>x.ord??0))-1; t.ord=mn; delete t.at; _pdTouch(t);
-  saveState(); closePlanDay(); resetP(); P.total=Math.max(1,Math.min(8,+t.n||2)); startP(); showPW(); render();
+  saveState(); closePlanDay(); resetP(); P.total=tot; P.pdIds=grp.length>1?grp.map(x=>x.id):null; startP(); showPW(); render();
 }
 // Wird aufgerufen, wenn eine Pomodoro-Session alle Blöcke fertig hat
+// v561: aufeinanderfolgende Einzelblöcke desselben Stages laufen als EINE Pomodoro-Session (richtige Pausen: kurz, nach 4 Blöcken lang).
+// Im Tagesplan und auf der Tafel bleiben sie einzeln; jeder fertige Block hakt seinen Eintrag ab.
+function pdGroupFor(t){ const out=[t]; try{ const pl=pdPlan(t.day||_pdK(0)); const L=pl.items.filter(o=>o.t&&!o.t.pseudo&&!o.work).map(o=>o.t); let i=L.indexOf(t); if(i<0) return out;
+    let n=+t.n||1; for(let j=i+1;j<L.length;j++){ const x=L[j]; if(x.brk||(x.kind!=='pomo'&&(+x.min||0)>0&&(+x.min)<=15&&!x.stageId)) continue;   // kurze Pausen-Aufgaben unterbrechen nicht
+      if(x.kind!=='pomo'||x.done||_hm2m(x.at)!=null||(x.stageId||0)!==(t.stageId||0)) break; const m=+x.n||1; if(n+m>8) break; n+=m; out.push(x); } }catch(e){} return out; }
+function pdGroupTick(){ try{ if(!Array.isArray(P.pdIds)||!P.pdIds.length) return; let acc=0, ch=false;
+    P.pdIds.forEach(id=>{ const t=(S.todos||[]).find(x=>x.id===id); if(!t) return; acc+=+t.n||1; if(P.block>=acc&&!t.done&&P.block<P.total){ t.done=true; t.doneDay=_pdK(0); _pdTouch(t); ch=true; } });
+    if(ch) saveState(); }catch(e){} }
 function pdPomoSessionDone(){
+  if(Array.isArray(P.pdIds)&&P.pdIds.length){ try{ const k=_pdK(0); let n=0; P.pdIds.forEach(id=>{ const t=(S.todos||[]).find(x=>x.id===id); if(t&&!t.done){ t.done=true; t.doneDay=k; _pdTouch(t); n++; } }); P.pdIds=null; if(n) saveState(); if(n) loFlash('✅ Lernblöcke im Tagesplan abgehakt'); }catch(e){} return; }
   try{ const k=_pdK(0); const t=pdTasksOn(k).find(x=>!x.done&&x.kind==='pomo'&&_hm2m(x.at)==null);
     if(t){ t.done=true; t.doneDay=k; _pdTouch(t); saveState(); try{ loFlash('✅ Lernblock im Tagesplan abgehakt'); }catch(e){} } }catch(e){}
 }
