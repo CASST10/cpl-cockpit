@@ -1187,11 +1187,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v571</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v572</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v571</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v572</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3028,7 +3028,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=571;
+const APP_VERSION=572;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -6739,7 +6739,7 @@ function getRepStatus(stageId){
     let passed=entries.find(x=>x.score==null||x.score>=REP_PASS);
     if(!passed&&rd['done'+st.iv]&&!entries.length) passed={date:_dsToKey(rd['done'+st.iv]),score:null,legacy:true};
     if(passed&&!open){
-      out.push({iv:st.iv,kind,due:_fromKey(passed.date),status:'done',score:passed.score});
+      out.push({iv:st.iv,kind,due:_fromKey(passed.date),status:'done',score:passed.score,ok:passed.ok,of:passed.of});
       prev=_fromKey(passed.date); mult=(passed.score!=null&&passed.score>=90)?1.5:1; return;
     }
     let due=_addDays(base,Math.round(st.iv*mult));
@@ -6762,12 +6762,12 @@ function getRepStatus(stageId){
   });
   return out;
 }
-function recordRep(stageId,iv,score,mins,dk){
+function recordRep(stageId,iv,score,mins,dk,oo){
   if(!S.repLog) S.repLog={};
   if(!S.repLog[stageId]) S.repLog[stageId]=[];
   const rp=getRepStatus(stageId).find(x=>x.iv===iv)||{};
   const tk=(dk&&/^\d{4}-\d{2}-\d{2}$/.test(dk)&&dk<=_keyOf(new Date()))?dk:_keyOf(new Date());
-  S.repLog[stageId].push({date:tk,iv,score:(score==null||isNaN(score))?null:Math.max(0,Math.min(100,Math.round(score))),kind:rp.final?'final':rp.kind||'stage',t:Date.now()});
+  S.repLog[stageId].push({date:tk,iv,score:(score==null||isNaN(score))?null:Math.max(0,Math.min(100,Math.round(score))),kind:rp.final?'final':rp.kind||'stage',t:Date.now(),...(oo&&oo.of?{ok:oo.ok,of:oo.of}:{})});
   if(score==null||isNaN(score)||score>=REP_PASS){
     if(!S.repDates) S.repDates={};
     if(!S.repDates[stageId]) S.repDates[stageId]={};
@@ -6775,7 +6775,7 @@ function recordRep(stageId,iv,score,mins,dk){
   }
   if(mins>0){
     const st=ALL99.find(x=>x.id===stageId);
-    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.max(0,Math.min(100,Math.round(score)))+'%)':''}`,stageId,mins,'rep',_dsOf(_fromKey(tk)));
+    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.max(0,Math.min(100,Math.round(score)))+'%'+(oo&&oo.of?' · '+oo.ok+'/'+oo.of:'')+')':''}`,stageId,mins,'rep',_dsOf(_fromKey(tk)));
     return; // _addTypedBlock speichert & rendert
   }
   saveState(); render();
@@ -6808,6 +6808,7 @@ function showRepScore(stageId, iv, opts){
     <div style="font-size:11px;color:var(--text3);margin:2px 0 10px">… oder schon gemacht? Dann unten Score eintragen:</div>`}
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <span style="font-size:13px">ATPL_Q-Ergebnis</span>
+      ${_ooHTML('rs')}
       <input type="number" id="rs-score" min="0" max="100" step="1" placeholder="%" style="width:80px;padding:6px;font-size:16px;text-align:center"> <span>%</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px">
@@ -6842,13 +6843,16 @@ function showRepEdit(stageId){
   ov.innerHTML=`<div class="modal-box" style="max-width:460px;max-height:90vh;overflow:auto">
     <div class="modal-title">✎ Einträge korrigieren</div>
     <div style="font-size:13px;font-weight:600;margin-bottom:8px">#${st.id} ${loEsc(st.t)}</div>
-    ${h.length?h.map(x=>`<div class="re-row" data-t="${x.t}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:12px;min-width:74px">${_keyToDs(x.date)}</span>
-      <span style="font-size:12px;color:var(--text2);flex:1">${REP_KIND_LBL[x.kind]||'Rep'}${x.iv?' +'+x.iv:''}${x.ok&&x.of?` · ${x.ok}/${x.of}`:''}</span>
-      <input type="number" class="re-sc" min="0" max="100" value="${x.score!=null?x.score:''}" placeholder="–" style="width:64px;padding:5px;text-align:center"> %
-      <button class="re-del" onclick="this.closest('.re-row').classList.toggle('re-gone')" title="Eintrag löschen" style="padding:3px 8px">🗑</button>
+    ${h.length?h.map(x=>`<div class="re-row" data-t="${x.t}" style="padding:7px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:12px;min-width:74px">${_keyToDs(x.date)}</span>
+      <span style="font-size:12px;color:var(--text2);flex:1">${REP_KIND_LBL[x.kind]||'Rep'}${x.iv?' +'+x.iv:''}</span>
+      <button class="re-del" onclick="this.closest('.re-row').classList.toggle('re-gone')" title="Eintrag löschen" style="padding:3px 8px">🗑</button></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap">
+      <input type="number" class="re-ok" min="0" value="${x.ok!=null?x.ok:''}" placeholder="richtig" oninput="reCalc(this)" style="width:66px;padding:5px;text-align:center"> von
+      <input type="number" class="re-of" min="1" value="${x.of!=null?x.of:x.kind==='hz'&&x.n?x.n:''}" placeholder="Fragen" oninput="reCalc(this)" style="width:66px;padding:5px;text-align:center"> =
+      <input type="number" class="re-sc" min="0" max="100" value="${x.score!=null?x.score:''}" placeholder="–" style="width:60px;padding:5px;text-align:center"> %</div>
     </div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Keine Einträge.</div>'}
-    <div style="font-size:11px;color:var(--text3);margin:8px 0 12px">Score ändern oder 🗑 antippen (nochmal antippen = behalten). Leer = ohne Score. Gebuchte Lernzeit bleibt, nur die %-Angabe im Block wird angepasst.</div>
+    <div style="font-size:11px;color:var(--text3);margin:8px 0 12px">Richtig / Fragen eintragen (% rechnet sich selbst) oder nur %. 🗑 = löschen (nochmal antippen = behalten). Gebuchte Lernzeit bleibt, nur die %-Angabe im Block wird angepasst.</div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button onclick="document.getElementById('rep-edit-modal').remove()">Abbrechen</button>
       <button class="primary" onclick="saveRepEdit(${stageId})">✓ Speichern</button>
@@ -6856,29 +6860,37 @@ function showRepEdit(stageId){
   document.body.appendChild(ov);
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
 }
-function _repFixBlockLabels(stageId,date,oldSc,newSc){
-  const re=/\((\d+)%\)|(🎯 ATPL Q )(\d+)%/;
+function reCalc(el){ const r=el.closest('.re-row'); const ok=parseFloat(r.querySelector('.re-ok').value), of=parseFloat(r.querySelector('.re-of').value); if(ok>=0&&of>0) r.querySelector('.re-sc').value=Math.round(ok/of*100); }
+function _okOfTxt(ok,of){ return ok!=null&&of?`${ok}/${of}`:''; }
+function _repFixBlockLabels(stageId,date,oldSc,newSc,oo){
+  const re=/\((\d+)%(?: · \d+\/\d+)?\)|(🎯 ATPL Q )(\d+)%/;
   const all=[]; (S.archive||[]).forEach(a=>(a.blocks||[]).forEach(b=>all.push([b,b.date||a.date]))); (S.dayBlocks||[]).forEach(b=>all.push([b,b.date||S.dayDate]));
   all.forEach(([b,d])=>{
     if(!b||b.stageId!==stageId||_dsToKey(d)!==date) return;
     ['label','topic'].forEach(f=>{ const v=b[f]; if(typeof v!=='string') return; const m=re.exec(v); if(!m) return;
       const n=+(m[1]||m[3]); if(!(n===oldSc||n>100)) return;
-      const okOf=/ \((\d+)\/(\d+)\)/.exec(v); if(okOf&&(newSc==null||Math.round(okOf[1]/okOf[2]*100)!==newSc)) b[f]=v.replace(okOf[0],''); const w=b[f];
-      b[f]=m[1]!=null?w.replace(m[0],newSc==null?'':`(${newSc}%)`).replace(/\s+$/,''):w.replace(m[0],newSc==null?'🎯 ATPL Q':`🎯 ATPL Q ${newSc}%`); });
+      const w=v.replace(/ \((\d+)\/(\d+)\)/,'').replace(/ · \d+\/\d+\)/,')'); const m2=re.exec(w); if(!m2) return;
+      b[f]=m2[1]!=null?w.replace(m2[0],newSc==null?'':`(${newSc}%${oo?' · '+oo:''})`).replace(/\s+$/,''):w.replace(m2[0],newSc==null?'🎯 ATPL Q':`🎯 ATPL Q ${newSc}%${oo?` (${oo})`:''}`); });
   });
 }
 function saveRepEdit(stageId){
   const rows=[...document.querySelectorAll('#rep-edit-modal .re-row')];
   const L=S.repLog&&S.repLog[stageId]; if(!L){ document.getElementById('rep-edit-modal')?.remove(); return; }
-  for(const r of rows){ const v=r.querySelector('.re-sc').value; if(v!==''&&(isNaN(+v)||+v<0||+v>100)&&!r.classList.contains('re-gone')){ r.querySelector('.re-sc').style.borderColor='var(--red)'; r.querySelector('.re-sc').focus(); return; } }
+  const rd_=r=>{ const g=c=>{ const v=r.querySelector(c).value; return v===''?null:+v; }; return {ok:g('.re-ok'),of:g('.re-of'),sc:g('.re-sc')}; };
+  for(const r of rows){ if(r.classList.contains('re-gone')) continue; const o=rd_(r); const bad=c=>{ const e=r.querySelector(c); e.style.borderColor='var(--red)'; e.focus(); };
+    if(o.ok!=null&&o.of!=null&&(o.ok<0||o.of<1||o.ok>o.of)){ bad('.re-ok'); loFlash('Richtig muss zwischen 0 und der Anzahl Fragen liegen'); return; }
+    if(o.sc!=null&&(isNaN(o.sc)||o.sc<0||o.sc>100)){ bad('.re-sc'); return; } }
   let n=0; const now=Date.now();
   rows.forEach((r,i)=>{
     const t=+r.dataset.t, x=L.find(e=>e.t===t); if(!x) return;
-    const gone=r.classList.contains('re-gone'); const v=r.querySelector('.re-sc').value; const sc=v===''?null:Math.round(+v);
-    if(!gone&&sc===x.score) return;
+    const gone=r.classList.contains('re-gone'); const o=rd_(r);
+    let sc=o.sc==null?null:Math.round(o.sc); const hasOO=o.ok!=null&&o.of;
+    if(hasOO) sc=Math.round(o.ok/o.of*100);
+    const ok=hasOO?Math.round(o.ok):null, of=hasOO?Math.round(o.of):null;
+    const chg=gone||sc!==x.score||(hasOO?(ok!==x.ok||of!==x.of):(x.ok!=null&&o.ok==null)); if(!chg) return;
     const k=L.indexOf(x); L.splice(k,1); _tomb(t); n++;
-    _repFixBlockLabels(stageId,x.date,x.score,gone?null:sc);
-    if(!gone){ const y=Object.assign({},x,{score:sc,t:now+i,ed:now}); if(y.ok&&y.of&&Math.round(y.ok/y.of*100)!==sc){ delete y.ok; delete y.of; } L.splice(k,0,y); }
+    _repFixBlockLabels(stageId,x.date,x.score,gone?null:sc,gone?'':_okOfTxt(ok,of));
+    if(!gone){ const y=Object.assign({},x,{score:sc,t:now+i,ed:now}); if(hasOO||o.ok==null){ delete y.ok; delete y.of; } if(hasOO){ y.ok=ok; y.of=of; if(y.kind==='hz') y.n=of; } L.splice(k,0,y); }
   });
   // REP-Stufe nur noch als erledigt markieren, wenn ein Eintrag sie wirklich besteht
   const rd=(S.repDates||{})[stageId];
@@ -6893,16 +6905,33 @@ function repStartTimer(id,iv,mins){
   document.getElementById('rep-score-modal')?.remove();
   startExtraRep(id,mins,'atplq',{sched:true,iv});
 }
+// v572: richtig / von zusätzlich zum % (Umfang sichtbar: 1/2 ≠ 20/40)
+function _ooHTML(px){ return `<input type="number" id="${px}-ok" min="0" placeholder="richtig" oninput="_ooCalc('${px}')" style="width:70px;padding:6px;text-align:center"> von <input type="number" id="${px}-of" min="1" placeholder="Fragen" oninput="_ooCalc('${px}')" style="width:70px;padding:6px;text-align:center"> =`; }
+function _ooCalc(px){ const ok=parseFloat(document.getElementById(px+'-ok').value), of=parseFloat(document.getElementById(px+'-of').value); if(ok>=0&&of>0) document.getElementById(px+'-score').value=Math.round(ok/of*100); }
+function _ooRead(px){ const g=k=>{ const v=document.getElementById(px+'-'+k)?.value; return v===''||v==null?null:Math.round(+v); }; const ok=g('ok'), of=g('of');
+  if(ok==null||!of) return {ok:null,of:null}; if(ok<0||ok>of){ const e=document.getElementById(px+'-ok'); if(e){ e.style.borderColor='var(--red)'; e.focus(); } loFlash('Richtig muss zwischen 0 und der Anzahl Fragen liegen'); return null; } return {ok,of}; }
 function saveRepScore(stageId,iv,noScore){
+  const oo=noScore?{ok:null,of:null}:_ooRead('rs'); if(!oo) return;
   const sc=noScore?null:parseFloat(document.getElementById('rs-score')?.value);
   if(!noScore&&(sc==null||isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('rs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const mins=document.getElementById('rs-book')?.checked?(parseInt(document.getElementById('rs-mins')?.value)||0):0;
   const dk=document.getElementById('rs-date')?.value||null;
   document.getElementById('rep-score-modal')?.remove();
-  recordRep(stageId,iv,sc,mins,dk);
+  recordRep(stageId,iv,sc,mins,dk,oo);
 }
+// v572: Schwäche eines Stages aus ATPL-Q-/Rep-Ergebnissen – zählt nicht nur %, sondern auch die Anzahl falscher Fragen.
+// 1/2 richtig (50 %) wiegt wenig, 20/40 (50 %) viel. Ohne Anzahl wird mit 20 Fragen gerechnet.
+// Ergebnisse der letzten 21 Tage werden zusammengezählt (sonst nur das letzte). 0 = stark … ~100 = sehr schwach.
+function repWeakInfo(id){
+  const h=repHistory(id).filter(x=>x.score!=null); if(!h.length) return null;
+  const lim=_keyOf(_addDays(new Date(),-21)); let use=h.filter(x=>x.date>=lim); if(!use.length) use=[h[h.length-1]];
+  let n=0,wrong=0; use.forEach(x=>{ const q=x.of||(x.kind==='hz'&&x.n)||20; const w=x.of&&x.ok!=null?x.of-x.ok:Math.round((100-x.score)/100*q); n+=q; wrong+=w; });
+  const rate=(wrong+2)/(n+10);   // geglättet: wenige Fragen → nahe 20 %
+  return {n,wrong,rate,w:Math.min(100,Math.round(rate*100+Math.min(wrong,30)*0.8))};
+}
+function repWeak(id){ const i=repWeakInfo(id); return i?i.w:null; }
 function weakStages(){
-  return ALL99.filter(x=>isDone(x.id)).map(x=>({s:x,score:lastRepScore(x.id)})).filter(o=>o.score!=null&&o.score<REP_PASS).sort((a,b)=>a.score-b.score);
+  return ALL99.filter(x=>isDone(x.id)).map(x=>({s:x,score:lastRepScore(x.id),wk:repWeak(x.id)||0})).filter(o=>o.score!=null&&o.score<REP_PASS).sort((a,b)=>b.wk-a.wk||a.score-b.score);
 }
 function repBadges(stageId){
   return getRepStatus(stageId).map(rp=>{
@@ -6910,7 +6939,7 @@ function repBadges(stageId){
     const _rod=repOfTheDay(); const _isRod=_rod&&_rod.s.id===stageId&&rp.status!=='done';
     const cls=_isRod?'rep-today':{today:'rep-soon',due:'rep-soon',soon:'rep-soon',done:'rep-done'}[rp.status];
     const L=repKindLabel(rp)+(rp.retry?' Wdh.':'');
-    const lbl=_isRod?`🎯 ${L} heute`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}`}[rp.status];
+    const lbl=_isRod?`🎯 ${L} heute`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}${rp.of?` · ${rp.ok}/${rp.of}`:''}`}[rp.status];
     const click=rp.status!=='done'?`onclick="markRepDone(${stageId},${rp.iv},event)" style="cursor:pointer"`:`onclick="event.stopPropagation();showRepEdit(${stageId})" style="cursor:pointer" title="Einträge korrigieren"`;
     return `<span class="rep-badge ${cls}" ${click}>${lbl}</span>`;
   }).join('');
@@ -7333,10 +7362,11 @@ function _pickCards(onlyId,n){
     // 1) Stage mit fälligen Wiederholungen (dringendste zuerst); 2) sonst neue Karten der schwächsten/ältesten Stage
     const sc={}; pool.forEach(o=>{ if(!o.isNew&&o.over>=0) sc[o.id]=(sc[o.id]||0)+1+prio(o); });
     let best;
+    Object.keys(sc).forEach(id=>{ sc[id]+=(repWeak(+id)||0)/20; });   // v572: schwache Stages (viele falsche ATPL-Q-Fragen) zuerst
     if(Object.keys(sc).length) best=+Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
     else { const ids=[...new Set(pool.filter(o=>o.isNew&&o.over>=0).map(o=>o.id))];
       if(!ids.length) ids.push(...new Set(pool.map(o=>o.id)));
-      const w=id=>{ const s2=lastRepScore(id); const b=repBaseDate(id); return (s2==null?60:s2)+(b?-(Date.now()-b)/864e5*0.2:0); };
+      const w=id=>{ const s2=repWeak(id); const b=repBaseDate(id); return (s2==null?40:100-s2)+(b?-(Date.now()-b)/864e5*0.2:0); };
       best=ids.sort((a,b)=>w(a)-w(b))[0]; }
     pool=pool.filter(o=>o.id===best);
   }
@@ -7344,7 +7374,7 @@ function _pickCards(onlyId,n){
   if(!onlyId){ const all=_cardPool(0).filter(o=>!o.isNew&&o.over>=0); const main=pool[0]?pool[0].id:0;
     const mainDue=all.filter(o=>o.id===main);
     if(mainDue.length<n&&all.length>mainDue.length){ const subj=_abSubj(main);
-      const rest=all.filter(o=>o.id!==main).sort((a,b)=>((_abSubj(b.id)===subj)-(_abSubj(a.id)===subj))||(prio(b)-prio(a)));
+      const rest=all.filter(o=>o.id!==main).sort((a,b)=>((_abSubj(b.id)===subj)-(_abSubj(a.id)===subj))||(prio(b)+(repWeak(b.id)||0)/50-prio(a)-(repWeak(a.id)||0)/50));
       return mainDue.sort((a,b)=>prio(b)-prio(a)).concat(rest).slice(0,n); } }
   const due=pool.filter(o=>o.over>=0).sort((a,b)=>prio(b)-prio(a));
   const picked=[]; let newN=0;
@@ -7370,7 +7400,7 @@ function startMicroRep(stageId,n){
   }
   let id=stageId;
   if(!id){
-    const cand=ALL99.filter(x=>isDone(x.id)&&loKeys(x.id).length).map(x=>{ const sc=lastRepScore(x.id); const conf=Object.entries(S.loConf||{}).filter(([k])=>k.startsWith(x.id+'|'));
+    const cand=ALL99.filter(x=>isDone(x.id)&&loKeys(x.id).length).map(x=>{ const sc=(w=>w==null?null:100-w)(repWeak(x.id)); const conf=Object.entries(S.loConf||{}).filter(([k])=>k.startsWith(x.id+'|'));
       const shaky=conf.filter(([k,v])=>v.v!=='sure').length; return {x,p:(sc==null?20:Math.max(0,90-sc))+shaky*5+((window.STAGE_CARDS||{})[x.id]?40:0)+Math.random()*10}; }).sort((a,b)=>b.p-a.p);
     if(!cand.length){ alert('Noch keine abgeschlossenen Stages mit Lernzielen.'); return; }
     id=cand[0].x.id;
@@ -7716,14 +7746,15 @@ function aqCalc(){ const ok=parseFloat(document.getElementById('aq-ok').value), 
 function saveAQScore(id,scope,afterBlock,blockId){
   const v=document.getElementById('aq-pct')?.value; const sc=(v===''||v==null)?null:parseFloat(v);
   if(sc!=null&&(isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('aq-pct'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } loFlash('Score muss zwischen 0 und 100 % liegen (richtig ≤ Fragen)'); return; }
-  const ok=parseInt(document.getElementById('aq-ok')?.value)||null, of=parseInt(document.getElementById('aq-of')?.value)||null;
+  const _o=parseInt(document.getElementById('aq-ok')?.value), _f=parseInt(document.getElementById('aq-of')?.value); const ok=isNaN(_o)?null:_o, of=_f>0?_f:null;
+  if(ok!=null&&of&&ok>of){ const e=document.getElementById('aq-ok'); e.style.borderColor='var(--red)'; e.focus(); loFlash('Richtig muss zwischen 0 und der Anzahl Fragen liegen'); return; }
   const note=(document.getElementById('aq-note')?.value||'').trim();
   const again=!!document.getElementById('aq-again')?.checked;
   const mins=afterBlock?0:(document.getElementById('aq-book')?.checked?(parseInt(document.getElementById('aq-mins')?.value)||0):0);
   if(!S.repLog) S.repLog={}; if(!S.repLog[id]) S.repLog[id]=[];
   const score=sc==null||isNaN(sc)?null:Math.max(0,Math.min(100,Math.round(sc)));
   S.repLog[id].push({date:_keyOf(new Date()),iv:0,score,kind:'inline',scope,ok,of,t:Date.now()});
-  if(blockId){ const b=(S.dayBlocks||[]).find(x=>x.id===blockId); if(b&&score!=null) b.topic=`🎯 ATPL Q ${score}%${ok&&of?` (${ok}/${of})`:''}`; }
+  if(blockId){ const b=(S.dayBlocks||[]).find(x=>x.id===blockId); if(b&&score!=null) b.topic=`🎯 ATPL Q ${score}%${ok!=null&&of?` (${ok}/${of})`:''}`; }
   if(note){ if(!S.log)S.log=[]; S.log.unshift({ts:new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}),dt:todayStr(),sid:id,mode:'rep',txt:`🎯 ATPL Q${score!=null?' '+score+'%':''}: `+note,pb:1}); }
   if(!again&&afterBlock) P.aq=null;
   document.getElementById('rep-score-modal')?.remove();
@@ -7807,7 +7838,7 @@ function showExtraScore(id,defMins,afterTimer,how){
   ov.innerHTML=`<div class="modal-box" style="max-width:420px">
     <div class="modal-title">🧠 Festigen geschafft${afterTimer?'':''}</div>
     <div style="font-size:13px;font-weight:600;margin-bottom:8px">#${st.id} ${st.t}</div>
-    ${how==='free'?'':`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:13px">ATPL_Q-Score</span><input type="number" id="xs-score" min="0" max="100" placeholder="%" style="width:80px;padding:6px;font-size:16px;text-align:center"> % <span style="font-size:11px;color:var(--text3)">(optional)</span></div>`}
+    ${how==='free'?'':`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:13px">ATPL_Q</span>${_ooHTML('xs')}<input type="number" id="xs-score" min="0" max="100" placeholder="%" style="width:80px;padding:6px;font-size:16px;text-align:center"> % <span style="font-size:11px;color:var(--text3)">(optional)</span></div>`}
     ${afterTimer?'':`<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xs-book" ${defMins>0?'checked':''}> Lernzeit buchen</label><input type="number" id="xs-mins" value="${defMins||25}" min="5" max="180" step="5" style="width:60px;padding:4px"> min</div>`}
     <textarea class="modal-ta" id="xs-note" placeholder="Was sitzt noch nicht? (optional)" style="min-height:50px"></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
@@ -7818,7 +7849,7 @@ function showExtraScore(id,defMins,afterTimer,how){
   setTimeout(()=>(document.getElementById('xs-score')||document.getElementById('xs-note'))?.focus(),50);
 }
 function saveExtraScore(id,afterTimer){
-  const v=document.getElementById('xs-score')?.value; const sc=(v===''||v==null)?null:parseFloat(v);
+  const oo=_ooRead('xs'); if(!oo) return; const v=document.getElementById('xs-score')?.value; const sc=(v===''||v==null)?null:parseFloat(v);
   if(sc!=null&&(isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('xs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const note=(document.getElementById('xs-note')?.value||'').trim();
   const mins=afterTimer?0:(document.getElementById('xs-book')?.checked?(parseInt(document.getElementById('xs-mins')?.value)||0):0);
@@ -7826,11 +7857,11 @@ function saveExtraScore(id,afterTimer){
   // v54: unter 75 % zählt auch ein Extra-Rep als durchgefallen → die nächste offene Rep (REP+1/+7/+30) wird als Wiederholung in 2 Tagen fällig
   let _failIv=0;
   if(sc!=null&&!isNaN(sc)&&Math.round(sc)<REP_PASS){ const _nx=getRepStatus(id).find(r=>r.status!=='done'); if(_nx) _failIv=_nx.iv; }
-  S.repLog[id].push({date:_keyOf(new Date()),iv:_failIv,score:sc==null||isNaN(sc)?null:Math.max(0,Math.min(100,Math.round(sc))),kind:'extra',t:Date.now()});
+  S.repLog[id].push({date:_keyOf(new Date()),iv:_failIv,score:sc==null||isNaN(sc)?null:Math.max(0,Math.min(100,Math.round(sc))),kind:'extra',t:Date.now(),...(oo.of?{ok:oo.ok,of:oo.of}:{})});
   if(_failIv&&typeof loFlash==='function') loFlash(`${Math.round(sc)}% < ${REP_PASS}% → Wiederholung in 2 Tagen eingeplant`);
   if(note){ if(!S.log)S.log=[]; S.log.unshift({ts:new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}),dt:todayStr(),sid:id,mode:'rep',txt:'🧠 Festigen: '+note,pb:1}); }
   document.getElementById('rep-score-modal')?.remove();
-  if(mins>0){ const st=ALL99.find(x=>x.id===id); _addTypedBlock(`🧠 Festigen: ${st?st.t:''}${sc!=null&&!isNaN(sc)?' ('+Math.round(sc)+'%)':''}`,id,mins,'rep'); return; }
+  if(mins>0){ const st=ALL99.find(x=>x.id===id); _addTypedBlock(`🧠 Festigen: ${st?st.t:''}${sc!=null&&!isNaN(sc)?' ('+Math.round(sc)+'%'+(oo.of?' · '+oo.ok+'/'+oo.of:'')+')':''}`,id,mins,'rep'); return; }
   saveState(); render();
 }
 
@@ -10508,7 +10539,7 @@ function renderRep(){
       if(rp.status==='pending'){const _c=rp===_nextOpen; h+=`<span class="rep-badge" ${_c?`onclick="markRepDone(${s.id},${rp.iv},event)" title="Schon gemacht? Score nachtragen"`:''} style="background:var(--bg3);color:var(--text3);border:1px solid ${_c?'#1f5a4f':'var(--border)'};${_c?'cursor:pointer':''}">${L} (${rp.due.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'})})${_c?' ✎':''}</span>`;return;}
       const _rod=repOfTheDay(); const _isRod=_rod&&_rod.s.id===s.id&&rp.status!=='done';
       const cls=_isRod?'rep-today':{today:'rep-soon',due:'rep-soon',soon:'rep-soon',done:'rep-done'}[rp.status];
-      const lbl=_isRod?`🎯 ${L} — Rep des Tages`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}`}[rp.status];
+      const lbl=_isRod?`🎯 ${L} — Rep des Tages`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}${rp.of?` · ${rp.ok}/${rp.of}`:''}`}[rp.status];
       const click=rp.status!=='done'?`onclick="markRepDone(${s.id},${rp.iv},event)" style="cursor:pointer"`:'';
       h+=`<span class="rep-badge ${cls}" ${click}>${lbl}</span>`;
     });
