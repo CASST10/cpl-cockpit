@@ -3,7 +3,14 @@
 const SUBJ={'010':'Air Law','021':'Airframe, Systems & Powerplant','022':'Instrumentation','031':'Mass & Balance','032':'Performance','033':'Flight Planning','040':'Human Performance','050':'Meteorology','061':'General Navigation','062':'Radio Navigation','071':'Operational Procedures','081':'Principles of Flight','090':'Communications'};
 let DB=null, PR={}, Q=null; // DB: {subj:[[id,q,opts,ok],...]}
 try{ PR=JSON.parse(localStorage.getItem('cpl_bank_pr')||'{}'); }catch(e){}
-const savePR=()=>{ try{ localStorage.setItem('cpl_bank_pr',JSON.stringify(PR)); }catch(e){} };
+// v558: Fortschritt (nur Frage-IDs, Zähler, Fälligkeit – keine Fragetexte) liegt in S.bankPr und wird über den Gist synchronisiert
+const P=()=>{ try{ if(typeof S!=='undefined'&&S){ if(!S.bankPr||typeof S.bankPr!=='object') S.bankPr={};
+  if(!P._mig){ P._mig=1; let ch=0; Object.entries(PR).forEach(([k,v])=>{ const o=S.bankPr[k]; if(v&&(!o||(v.t||0)>(o.t||0))){ S.bankPr[k]=v; ch=1; } }); if(ch&&typeof saveState==='function') setTimeout(()=>{ try{ saveState(); }catch(e){} },0); }
+  return S.bankPr; } }catch(e){} return PR; };
+const savePR=()=>{ const m=P(); PR=m; try{ localStorage.setItem('cpl_bank_pr',JSON.stringify(m)); }catch(e){} try{ if(typeof saveState==='function') saveState(); }catch(e){} };
+const dk=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const isDue=p=>!!(p&&p.d&&p.d<=dk(0));
+window.bankDueCount=()=>Object.values(P()).filter(isDue).length;
 const idb=()=>new Promise((res,rej)=>{ const r=indexedDB.open('cplbank',1); r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 async function dbGet(){ try{ const d=await idb(); return await new Promise(res=>{ const q=d.transaction('d').objectStore('d').get('bank'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
 async function dbPut(v){ const d=await idb(); return new Promise((res,rej)=>{ const t=d.transaction('d','readwrite'); t.objectStore('d').put(v,'bank'); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
@@ -19,8 +26,8 @@ window.bankImport=function(inp){
 };
 function stats(code){
   const a=DB[code]||[]; let seen=0,wrong=0,fig=0;
-  a.forEach(q=>{ const p=PR[q[0]]; if(p){ seen++; if(p.w&&!p.ok) wrong++; } if(hasFig(q[1])) fig++; });
-  return {n:a.length,seen,wrong,fig};
+  let due=0; const M=P(); a.forEach(q=>{ const p=M[q[0]]; if(p){ seen++; if(p.w&&!p.ok) wrong++; if(isDue(p)&&!hasFig(q[1])) due++; } if(hasFig(q[1])) fig++; });
+  return {n:a.length,seen,wrong,fig,due};
 }
 window.bankHome=async function(){
   const h=host(); if(!h) return;
@@ -28,27 +35,30 @@ window.bankHome=async function(){
   if(!DB){ h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3>
     <p style="font-size:13px;color:var(--text2)">Importiere die Datei <b>horizon_bank.json</b> (liegt im SAP-Ordner unter <code>_claude_work</code>) einmal pro Gerät. Die Fragen bleiben nur lokal in diesem Browser und werden nicht ins öffentliche Repo hochgeladen.</p>
     <input type="file" accept=".json,application/json" onchange="bankImport(this)"></div>`; return; }
-  let tot=0,seen=0,wr=0;
-  const rows=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const s=stats(c); tot+=s.n; seen+=s.seen; wr+=s.wrong;
+  let tot=0,seen=0,wr=0,du=0;
+  const rows=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const s=stats(c); tot+=s.n; seen+=s.seen; wr+=s.wrong; du+=s.due;
     const pct=Math.round(100*s.seen/s.n);
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
       <div style="flex:1"><b>${c}</b> ${esc(SUBJ[c])}<div style="font-size:11px;color:var(--text3)">${s.n} Fragen · ${s.seen} gesehen · ${s.wrong} offen falsch</div>
       <div style="height:4px;background:var(--bg3);border-radius:2px;margin-top:3px"><div style="height:4px;width:${pct}%;background:#16a34a;border-radius:2px"></div></div></div>
+      <button onclick="bankStart('${c}','due')" style="font-size:11.5px;${s.due?'background:#2a2410;border-color:#6b5a1f;color:#FACC15':''}" ${s.due?'':'disabled'}>🔁 Fällig${s.due?' '+s.due:''}</button>
       <button onclick="bankStart('${c}','new')" style="font-size:11.5px">Neu</button>
       <button onclick="bankStart('${c}','wrong')" style="font-size:11.5px" ${s.wrong?'':'disabled'}>Fehler</button>
       <button onclick="bankStart('${c}','mix')" style="font-size:11.5px">Mix</button></div>`; }).join('');
   h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 4px">🏦 Fragenbank</h3>
-    <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div>${rows}
+    <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch · <b style="color:${du?'#FACC15':'inherit'}">${du} heute fällig</b>. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div>${rows}
+    ${du?`<div style="margin:4px 0 8px"><button onclick="bankStart('all','due')" style="font-size:14px;font-weight:700;padding:9px 18px;border-radius:12px;background:#FACC15;border-color:#FACC15;color:#1a1400">🔁 Fällige Wiederholungen (${du})</button> <span style="font-size:11.5px;color:var(--text3)">Falsche Fragen kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen.</span></div>`:''}
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="bankStart('all','wrong')" ${wr?'':'disabled'}>Alle offenen Fehler</button>
     <label style="font-size:12px;color:var(--text3)">Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div></div>`;
 };
 window.bankStart=async function(code,mode){
   await load(); const codes=code==='all'?Object.keys(DB):[code]; let pool=[];
   codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(Object.assign(q.slice(),{_c:c})); }));
-  const st=q=>PR[q[0]];
-  if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
+  const M=P(), st=q=>M[q[0]];
+  if(mode==='due') pool=pool.filter(q=>isDue(st(q))).sort((a,b)=>st(a).d.localeCompare(st(b).d));
+  else if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
   else pool=pool.sort((a,b)=>((st(a)?(st(a).ok?1:-1):0)-(st(b)?(st(b).ok?1:-1):0))+(Math.random()-.5));
-  pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,20);
+  if(mode!=='due') pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); pool=pool.slice(0,20);
   if(!pool.length){ alert('Keine passenden Fragen.'); return; }
   Q={code,mode,i:0,ok:0,items:pool.map(q=>{ const idx=[0,1,2,3].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return {id:q[0],c:q._c,q:q[1],o:idx.map(k=>q[2][k]),ok:idx.indexOf(q[3]),pick:null}; })};
   bankShow();
@@ -87,6 +97,9 @@ window.bankTheory=function(){ const it=Q&&Q.items[Q.i]; if(!it) return; const th
   if(it.pick==null){ it.peek=1; }
   window._cmTmp={id:s[0],c:[s[2],it.q,it.o[it.ok],it.o,it.ok],isNew:false}; showTheory('__cm'); if(it.pick==null) bankShow(); };
 window.bankPick=function(i){ const it=Q.items[Q.i]; if(it.pick!=null) return; it.pick=i; const ok=i===it.ok; if(ok) Q.ok++;
-  const p=PR[it.id]||{n:0,w:0,ok:false}; p.n++; if(!ok) p.w++; p.ok=ok; p.t=Date.now(); PR[it.id]=p; savePR(); bankShow(); };
+  const M=P(), p=Object.assign({n:0,w:0,ok:false},M[it.id]); p.n++; if(!ok) p.w++; p.ok=ok; p.t=Date.now();
+  // Wiederholung mit Abständen: falsch → morgen wieder; richtig, wenn fällig → nach 3, dann 7 Tagen; danach sitzt sie
+  if(!ok){ p.iv=1; p.d=dk(1); } else if(p.d&&p.d<=dk(0)){ const nx={1:3,3:7}[p.iv||1]; if(nx){ p.iv=nx; p.d=dk(nx); } else { delete p.iv; delete p.d; } }
+  M[it.id]=p; savePR(); bankShow(); };
 window.Q_next=function(){ Q.i++; bankShow(); };
 })();
