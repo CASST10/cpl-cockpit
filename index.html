@@ -1062,11 +1062,14 @@ html.fx-on #content :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-gla
 .sky-alt-col i.m{line-height:7px;padding-left:8px}
 .sky-alt-win{position:absolute;left:3px;right:3px;top:50%;transform:translateY(-50%);height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(8,12,36,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.4);font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;letter-spacing:.04em;overflow:hidden}
 .sky-alt-sub{letter-spacing:.06em;font-size:9.5px}
+.sky-alt-foot{display:flex;align-items:baseline;gap:6px;align-self:stretch;justify-content:center}
+.sky-vs-set{color:#3ea8ff;font-size:10px;letter-spacing:0;font-weight:700;text-shadow:0 0 6px rgba(62,168,255,.5)}
+#sky-vssel,#sky-vsired{transition:transform 1.2s cubic-bezier(.3,.1,.2,1),y 1.2s,height 1.2s;transform-box:view-box}
 .sky-pfd{display:flex;align-items:stretch}
 .sky-pfd .sky-alt-tape{border-radius:14px 0 0 14px}
-.sky-vs{position:relative;width:26px;height:120px;border-radius:0 12px 12px 0;background:rgba(4,8,30,.28);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18);overflow:visible}
+.sky-vs{position:relative;width:31px;height:120px;border-radius:0 12px 12px 0;background:rgba(4,8,30,.28);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18);overflow:visible}
 .sky-vs svg{display:block;overflow:hidden;border-radius:0 12px 12px 0}
-.sky-vs text.l{font:600 7px ui-monospace,Menlo,monospace;fill:rgba(255,255,255,.8)}
+.sky-vs text.l{font:600 7.5px ui-monospace,Menlo,monospace;fill:rgba(255,255,255,.8)}
 .sky-vs text.u{font-size:5px;fill:rgba(255,255,255,.55)}
 .sky-vs text.neg{fill:#ff9a9a}
 .sky-vs-d.neg{color:#ff7b7b}
@@ -1188,11 +1191,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v573</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v574</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v573</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v574</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3029,7 +3032,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=573;
+const APP_VERSION=574;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -11433,7 +11436,7 @@ void main(){
         <p class="sky-label" id="sky-label">Nächster Abflug</p>
         <div class="sky-bigrow"><div class="sky-flaps-big" id="sky-big" aria-hidden="true"></div><span class="sky-bigcap" id="sky-bigcap"></span></div>
         <p class="sky-title" id="sky-title" aria-live="polite"></p></div>
-        <div class="sky-instr"><div class="sky-alt" id="sky-alt" role="img"><span class="sky-alt-cap">FL</span><div class="sky-pfd"><div class="sky-alt-tape"><div class="sky-alt-col" id="sky-altcol"></div><div class="sky-alt-win" id="sky-altv">000</div></div><div class="sky-vs" id="sky-vsi" role="img"><span class="sky-vs-d" id="sky-vsiv"></span><svg viewBox="0 0 26 120" width="26" height="120" aria-hidden="true"><g id="sky-vsiticks"></g><path id="sky-vsibug" d="M1 0l5 -3.5v7z" fill="#4ade80" opacity="0"/><line id="sky-vsin" x1="40" y1="60" x2="3" y2="60" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div></div><span class="sky-alt-sub">von 990</span></div>
+        <div class="sky-instr"><div class="sky-alt" id="sky-alt" role="img"><span class="sky-alt-cap">FL</span><div class="sky-pfd"><div class="sky-alt-tape"><div class="sky-alt-col" id="sky-altcol"></div><div class="sky-alt-win" id="sky-altv">000</div></div><div class="sky-vs" id="sky-vsi" role="img"><span class="sky-vs-d" id="sky-vsiv"></span><svg viewBox="0 0 31 120" width="31" height="120" aria-hidden="true"><rect id="sky-vsired" x="0" width="31" fill="rgba(255,70,70,.22)"/><g id="sky-vsiticks"></g><path id="sky-vssel" d="M31 0l-6 -4v8z" fill="#3ea8ff" opacity="0"/><path id="sky-vsibug" d="M1 0l5 -3.5v7z" fill="#4ade80" opacity="0"/><line id="sky-vsin" x1="40" y1="60" x2="3" y2="60" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div></div><div class="sky-alt-foot"><span class="sky-alt-sub">von 990</span><span class="sky-vs-set" id="sky-vsset" title="Soll-Steigrate (blau): nötige Stages pro Tag, 1000 ft/min = 1 Stage/Tag"></span></div></div>
         <div id="sky-ringbox"><svg class="sky-ring" width="100%" height="100%" viewBox="-66 -66 132 132" role="img" aria-label="Tagesfortschritt">
           <circle r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
           <defs><linearGradient id="sky-ovg" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#ffc24d"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient>
@@ -11454,26 +11457,31 @@ void main(){
   // V/S wie im PFD: schmaler Streifen rechts am Höhenband, Zeiger von rechts aussen, nicht linear (1 · 2 · 4 · 8).
   // 0 = nötiges Tempo bis zur Deadline. Ausschlag = aktuelles Lerntempo (Schnitt der letzten 3 Tage, h/Tag) minus nötiges Tempo:
   // oben = schneller als nötig (Steigflug), unten (rot) = zu langsam.
-  const VSY=v=>{ const a=Math.abs(v), P=[[0,0],[1,16],[2,28],[4,40],[8,52]]; let y=55; for(let i=1;i<P.length;i++) if(a<=P[i][0]){ const [a0,b0]=P[i-1],[a1,b1]=P[i]; y=b0+(b1-b0)*(a-a0)/(a1-a0); break; } return 60-(v<0?-y:y); };
+  // v574: Skala absolut in Stages/Tag (1 Stage/Tag = 1000 ft/min), 0 unten
+  const VSY=v=>{ const a=Math.max(0,v), P=[[0,112],[.5,90],[1,69],[1.5,55],[2,44],[3,28],[4,15]]; if(a>=4) return 13; for(let i=1;i<P.length;i++) if(a<=P[i][0]){ const [a0,b0]=P[i-1],[a1,b1]=P[i]; return b0+(b1-b0)*(a-a0)/(a1-a0); } return 8; };
   function vsi(){ const n=$('sky-vsin'), tv=$('sky-vsiv'), box=$('sky-vsi'); if(!n) return;
-    const tk=$('sky-vsiticks'); if(tk&&!tk.childElementCount){ let h=`<rect x="0" y="60" width="26" height="60" fill="rgba(255,70,70,.16)"/><line x1="0" y1="60" x2="26" y2="60" stroke="rgba(255,90,90,.5)" stroke-width=".6"/>`;
-      [-8,-4,-2,-1,0,1,2,4,8].forEach(v=>{ const y=VSY(v).toFixed(1), big=v===0||[2,4,8].includes(Math.abs(v));
-        h+=`<line x1="${v===0?4:8}" y1="${y}" x2="${big?15:12}" y2="${y}" stroke="${v<0?'#ff8a8a':'#fff'}" stroke-opacity="${v===0?.95:big?.8:.5}" stroke-width="${v===0?1.6:1}"/>`;
-        if(big&&v!==0) h+=`<text x="21.5" y="${(+y+2.6).toFixed(1)}" text-anchor="middle" class="l${v<0?' neg':''}">${Math.abs(v)}</text>`; });
-      h+=`<text x="13" y="${(VSY(0)+9).toFixed(1)}" text-anchor="middle" class="l u">REQ</text>`;
-      tk.innerHTML=h; }
-    // v573: IVSI – die Nadel reagiert sofort: heute gelernt (inkl. laufendem Block) gegenüber dem Soll bis jetzt.
-    // Soll bis jetzt = nötige h/Tag × Anteil des Lerntags (08–20 Uhr), der schon vorbei ist. Die grüne Marke zeigt den Trend der letzten 3 ganzen Tage.
-    let need=null; try{ const pi=paceInfo(); if(pi&&pi.remaining) need=pi.need/7*STAGE_TARGET_H; }catch(e){}
+    const tk=$('sky-vsiticks'); if(tk&&tk.dataset.v!=='2'){ tk.dataset.v='2'; let h='';
+      [[0,'0'],[.25],[.5,'.5'],[.75],[1,'1'],[1.5],[2,'2'],[3],[4,'4']].forEach(([v,l])=>{ const y=VSY(v).toFixed(1);
+        h+=`<line x1="${l?2:5}" y1="${y}" x2="${l?12:9}" y2="${y}" stroke="#fff" stroke-opacity="${l?.8:.45}" stroke-width="${v===0?1.4:1}"/>`;
+        if(l) h+=`<text x="18.5" y="${(+y+2.6).toFixed(1)}" text-anchor="middle" class="l">${l}</text>`; });
+      h+=`<text x="13" y="6.5" text-anchor="middle" class="l u">×1000 ft</text>`; tk.innerHTML=h; }
+    // IVSI: Steigrate = heutiges Tempo als Stages/Tag hochgerechnet (Lerntag 08–20 Uhr); früh am Tag zählt der Trend der letzten Tage mit, damit die Nadel nicht springt.
+    // Blau = Soll (nötige Stages/Tag bis zur Deadline). Grüne Marke = Schnitt der letzten 3 ganzen Tage.
+    let need=null; try{ const pi=paceInfo(); if(pi&&pi.remaining) need=pi.need/7; }catch(e){}
     let h3=0; try{ for(let i=1;i<=3;i++) h3+=dayAchievements(_keyOf(_addDays(new Date(),-i))).learnH||0; }catch(e){}
-    const hpd=h3/3, nowD=new Date(), mm=nowD.getHours()*60+nowD.getMinutes(), frac=Math.max(0,Math.min(1,(mm-480)/720));
-    let today=0; try{ today=ringBase?ringLiveH():(dayAchievements(_keyOf(nowD)).learnH||0); }catch(e){}
-    const soll=need!=null?need*frac:0, dv=need!=null?today-soll:today, neg=dv<-.05, tr=need!=null?hpd-need:hpd;
-    { const y=VSY(dv), L=Math.hypot(37,60-y); n.setAttribute('x2',(40-L).toFixed(1)); n.style.transform=`rotate(${(Math.atan2(60-y,37)*180/Math.PI).toFixed(2)}deg)`; n.setAttribute('stroke',neg?'#ff6b6b':'#fff'); }
+    const hpd=h3/3, nowD=new Date(), mm=nowD.getHours()*60+nowD.getMinutes(), frac=Math.max(0,Math.min(1,(mm-480)/720)), W=.25;
+    let today=0; try{ today=(S.dayBlocks||[]).filter(b=>b.type!=='org').reduce((a,b)=>a+(+b.hours||(+b.mins||0)/60),0); if(P.phase==='work'&&(P.pomoMode||'stage')!=='org'&&(P.workElapsed||0)>0) today+=(P.workElapsed||0)/3600; }catch(e){}
+    const rateH=(today+hpd*W)/(frac+W), vs=rateH/STAGE_TARGET_H, tr=hpd/STAGE_TARGET_H;
+    const low=need!=null&&vs<need*.95;
+    { const y=VSY(vs), L=Math.hypot(37,60-y); n.setAttribute('x2',(40-L).toFixed(1)); n.style.transform=`rotate(${(Math.atan2(60-y,37)*180/Math.PI).toFixed(2)}deg)`; n.setAttribute('stroke',low?'#ff6b6b':'#fff'); }
     const bug=$('sky-vsibug'); if(bug){ bug.setAttribute('opacity',h3>0?.9:0); bug.style.transform=`translateY(${VSY(tr).toFixed(1)}px)`; }
-    const f1=v=>(Math.round(Math.abs(v)*10)/10).toString().replace('.',',');
-    const t=Math.abs(dv)>=.05?(dv>0?'+':'−')+f1(dv)+'h':'0'; if(tv.textContent!==t) tv.textContent=t; tv.classList.toggle('neg',neg);
-    const txt=`IVSI: ${dv>=0?'+':'−'}${f1(dv)} h gegenüber dem Soll bis jetzt. Heute gelernt ${f1(today)} h${need!=null?`, Soll bis jetzt ${f1(soll)} h (nötig ${f1(need)} h/Tag, Lerntag 08–20 Uhr)`:''}. Grüne Marke = Schnitt der letzten 3 ganzen Tage (${f1(hpd)} h/Tag${need!=null?`, ${tr>=0?'+':'−'}${f1(tr)} h zum Soll`:''}). Unter 0 (rot) = hinter dem Soll.`;
+    const sel=$('sky-vssel'), red=$('sky-vsired'), set=$('sky-vsset'), fpm=v=>Math.round(v*100)*10;
+    if(sel){ sel.setAttribute('opacity',need!=null?1:0); if(need!=null) sel.style.transform=`translateY(${VSY(need).toFixed(1)}px)`; }
+    if(red){ const y0=need!=null?VSY(need):112; red.setAttribute('y',y0.toFixed(1)); red.setAttribute('height',(112-y0).toFixed(1)); }
+    if(set){ const t=need!=null?String(fpm(need)):''; if(set.textContent!==t) set.textContent=t; }
+    const t=String(fpm(vs)); if(tv.textContent!==t) tv.textContent=t; tv.classList.toggle('neg',low);
+    const f1=v=>(Math.round(Math.abs(v)*10)/10).toString().replace('.',','), f2=v=>(Math.round(v*100)/100).toString().replace('.',',');
+    const txt=`IVSI: ${fpm(vs)} ft/min = ${f2(vs)} Stages/Tag bei deinem heutigen Tempo (heute ${f1(today)} h gelernt). Blau = Soll ${need!=null?fpm(need)+' ft/min = '+f2(need)+' Stages/Tag bis zur Deadline':'–'}. Grüne Marke = Schnitt der letzten 3 ganzen Tage (${fpm(tr)} ft/min). 1000 ft/min = 1 Stage (${STAGE_TARGET_H} h) pro Tag. Rot = unter dem Soll.`;
     box.setAttribute('aria-label',txt); box.title=txt; }
   setInterval(()=>{ try{ if(!document.hidden&&S.tab==='dash'&&P.run&&D&&D.el.isConnected) vsi(); }catch(e){} },5000);   // IVSI: bei laufendem Block alle 5 s
   function altimeter(){ const col=$('sky-altcol'), v=$('sky-altv'), box=$('sky-alt'); if(!col) return;
