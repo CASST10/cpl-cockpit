@@ -87,7 +87,7 @@ window.bankHome=async function(){
   const tiles=subs.map(([c,st])=>{ const k=col(c);
     return `<div class="bk-tile" style="--k:${k}" onclick="bankStart('${c}','smart')" role="button" tabindex="0" title="20 Fragen: Fällige zuerst, dann Fehler und Neues">
       <div style="display:flex;align-items:center;gap:10px">${ring(pc(st.seen,st.n),k)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:${k}">${c}</div><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SUBJ[c])}</div>
-        <div style="font-size:11px;color:var(--text3)">${st.seen}/${st.n} gesehen${st.seen?` · ${pc(st.ok,st.seen)} % richtig`:''}</div></div></div>
+        <div style="font-size:11px;color:var(--text3)">${st.seen}/${st.n} gesehen${st.seen?` · ${pc(st.ok,st.seen)} % richtig`:''}</div><div style="font-size:11px;color:#86efac" id="bk-l-${c}"></div></div></div>
       <div class="bk-chips">${st.due?`<button onclick="event.stopPropagation();bankStart('${c}','due')" class="bk-c due">🔁 ${st.due} fällig</button>`:''}${st.wrong?`<button onclick="event.stopPropagation();bankStart('${c}','wrong')" class="bk-c bad">❌ ${st.wrong} Fehler</button>`:''}<button onclick="event.stopPropagation();bankStart('${c}','new')" class="bk-c">✨ Neu</button><button onclick="event.stopPropagation();bankStart('${c}','mix')" class="bk-c">🔀 Mix</button></div></div>`; }).join('');
   h.innerHTML=`<style>
     .bk-hero{padding:18px 20px;border-color:rgba(147,197,253,.35)!important;background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(250,204,21,.07) 65%,transparent)!important}
@@ -114,6 +114,7 @@ window.bankHome=async function(){
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px">
       <button onclick="bankStart('all','smart')" style="font-size:16px;font-weight:700;padding:11px 22px;border-radius:14px;background:#FACC15;border-color:#FACC15;color:#1a1400">${goLbl}</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer" title="Nur Fragen zu Theorie aus Stages, die du schon abgeschlossen hast (plus das aktive Stage)"><input type="checkbox" ${onlyL()?'checked':''} onchange="bankOnly(this.checked)"> 📚 Nur Gelerntes <span id="bk-lt" style="color:var(--text3)"></span></label>
       ${wr?`<button onclick="bankStart('all','wrong')" style="padding:9px 14px;border-radius:12px">❌ Alle Fehler (${wr})</button>`:''}
       ${mk?`<button onclick="bankStart('all','marked')" style="padding:9px 14px;border-radius:12px;color:#2dd4bf;border-color:#2dd4bf">🔖 Gemerkte (${mk})</button>`:''}
       ${seen?`<button onclick="bankLoSync()" style="padding:9px 14px;border-radius:12px" title="Alle bisherigen Horizon-Antworten den ATPL-Lernzielen zuordnen (neue fliessen automatisch ein)">🎯 In Lernziele übernehmen</button>`:''}
@@ -122,10 +123,18 @@ window.bankHome=async function(){
   </div>
   <div class="bk-grid">${tiles}</div>
   <div style="margin-top:12px;font-size:11.5px;color:var(--text3)"><label>Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div>`;
-};
+  // Anzahl gelernter Fragen pro Fach im Hintergrund zählen (in kleinen Portionen, die Seite bleibt bedienbar)
+  const run=bankHome._run=(bankHome._run||0)+1; thReady().then(()=>{ const codes=subs.map(x=>x[0]); let ci=0, qi=0, n=0, all=0;
+    const step=()=>{ if(run!==bankHome._run) return; const t0=performance.now();
+      while(ci<codes.length&&performance.now()-t0<12){ const c=codes[ci], a=DB[c]||[]; const q=a[qi++]; if(q){ if(!hasFig(q[1])&&learned(q,c)) n++; }
+        if(qi>=a.length){ const e=document.getElementById('bk-l-'+c); if(e) e.textContent=n?`📚 ${n} zu deinen fertigen Stages`:'📚 noch nichts davon gelernt'; all+=n; n=0; qi=0; ci++; } }
+      const lt=document.getElementById('bk-lt'); if(lt) lt.textContent=ci<codes.length?'· zählt …':`· ${all.toLocaleString('de-CH')} Fragen`;
+      if(ci<codes.length) setTimeout(step,0); };
+    step(); }); };
 window.bankStart=async function(code,mode){
   await load(); const codes=code==='all'?Object.keys(DB):[code]; let pool=[];
-  codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(Object.assign(q.slice(),{_c:c})); }));
+  const only=onlyL(); if(only) await thReady();
+  codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])&&(!only||learned(q,c))) pool.push(Object.assign(q.slice(),{_c:c})); }));
   const M=P(), st=q=>M[q[0]];
   if(mode==='smart'){ const rnd=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
     const due=pool.filter(q=>isDue(st(q))), wrong=rnd(pool.filter(q=>st(q)&&st(q).w&&!st(q).ok&&!isDue(st(q)))), nw=rnd(pool.filter(q=>!st(q)));
@@ -135,7 +144,7 @@ window.bankStart=async function(code,mode){
   else if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
   else pool=pool.sort((a,b)=>((st(a)?(st(a).ok?1:-1):0)-(st(b)?(st(b).ok?1:-1):0))+(Math.random()-.5));
   if(mode!=='due'&&!pool._keep) pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); pool=pool.slice(0,20);
-  if(!pool.length){ alert('Keine passenden Fragen.'); return; }
+  if(!pool.length){ alert(onlyL()?'Keine passenden Fragen zu deinen fertigen Stages.\n\nTipp: „Nur Gelerntes“ ausschalten, um alle Fragen zu üben.':'Keine passenden Fragen.'); return; }
   Q={code,mode,i:0,ok:0,items:pool.map(q=>{ const idx=[0,1,2,3].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return {id:q[0],c:q._c,q:q[1],o:idx.map(k=>q[2][k]),ok:idx.indexOf(q[3]),pick:null}; })};
   bankShow();
 };
@@ -170,13 +179,24 @@ window.bankShow=function(){
       ${p!=null?`<button onclick="Q_next()" style="font-size:12px;padding:5px 12px;background:#1e3a8a;border-color:#3b82f6;color:#dbeafe">⬇ Nächste Frage</button>`:''}</div></div>`;
 };
 // v557: passende Theorie zur Horizon-Frage: Abschnitte desselben Fachs mit den meisten gemeinsamen Fachbegriffen (Frage + richtige Antwort)
-function bankThIdx(it){ const T=window.THEORY; if(!T||!it||typeof _thTok!=='function') return []; if(it._th) return it._th;
-  const qt=_thTok(it.q+' '+it.o[it.ok]+' '+it.q), W={}; qt.forEach(w=>W[w]=(W[w]||0)+1);
-  const cand=T.s.map((s,i)=>[s,i]).filter(([s])=>String(s[2]||'').startsWith(it.c||'~')&&s[4]&&s[4].length);
-  const df={}; cand.forEach(([s])=>new Set(_thTok(s[1]+' '+s[4].join(' '))).forEach(w=>{ if(W[w]) df[w]=(df[w]||0)+1; }));
-  const N=cand.length||1; const sc=cand.map(([s,i])=>{ const t=new Set(_thTok(s[1]+' '+s[4].join(' '))), tt=new Set(_thTok(s[1])); let v=0;
-    Object.keys(W).forEach(w=>{ if(t.has(w)) v+=Math.log(1+N/(df[w]||1))*(tt.has(w)?1.6:1)*(/\d/.test(w)?1.3:1); }); return [v,i]; }).sort((a,b)=>b[0]-a[0]);
-  it._th=sc.length&&sc[0][0]>2.5?sc.filter(x=>x[0]>=sc[0][0]*.8).slice(0,2).map(x=>x[1]):[]; return it._th; }
+function secIdx(c){ const T=window.THEORY; if(!T) return null; secIdx.C=secIdx.C||{}; if(secIdx.C[c]) return secIdx.C[c];
+  const cand=[], df={}; T.s.forEach((s,i)=>{ if(!String(s[2]||'').startsWith(c||'~')||!s[4]||!s[4].length) return; const t=new Set(_thTok(s[1]+' '+s[4].join(' '))), tt=new Set(_thTok(s[1])); t.forEach(w=>df[w]=(df[w]||0)+1); cand.push([i,t,tt]); });
+  return secIdx.C[c]={cand,df,N:cand.length||1}; }
+function thFor(c,q,ans){ const X=secIdx(c); if(!X||!X.cand.length) return []; const W={}; _thTok(q+' '+ans+' '+q).forEach(w=>W[w]=(W[w]||0)+1); const ws=Object.keys(W);
+  const sc=X.cand.map(([i,t,tt])=>{ let v=0; for(const w of ws){ if(t.has(w)) v+=Math.log(1+X.N/(X.df[w]||1))*(tt.has(w)?1.6:1)*(/\d/.test(w)?1.3:1); } return [v,i]; }).sort((a,b)=>b[0]-a[0]);
+  return sc.length&&sc[0][0]>2.5?sc.filter(x=>x[0]>=sc[0][0]*.8).slice(0,2).map(x=>x[1]):[]; }
+// Zuordnung Frage → Theorie-Abschnitt einmal rechnen und merken (pro Gerät, nur IDs/Nummern)
+let MAP=null; const mapKey=()=>'cpl_bank_map_'+((window.THEORY&&window.THEORY.s.length)||0);
+function mapGet(){ if(MAP) return MAP; try{ MAP=JSON.parse(localStorage.getItem(mapKey())||'{}'); }catch(e){ MAP={}; } return MAP; }
+let mapT=0; function mapSave(){ clearTimeout(mapT); mapT=setTimeout(()=>{ try{ localStorage.setItem(mapKey(),JSON.stringify(MAP)); }catch(e){} },800); }
+function thOfQ(q,c){ const M=mapGet(); if(M[q[0]]) return M[q[0]]; const r=thFor(c,q[1],q[2][q[3]]); M[q[0]]=r; mapSave(); return r; }
+function bankThIdx(it){ if(!window.THEORY||!it||typeof _thTok!=='function') return []; if(it._th) return it._th; const M=mapGet();
+  it._th=M[it.id]||thFor(it.c,it.q,it.o[it.ok]); if(!M[it.id]){ M[it.id]=it._th; mapSave(); } return it._th; }
+// v566: „Nur Gelerntes“ – nur Fragen, deren Theorie zu einem fertigen (oder dem gerade aktiven) Stage gehört
+const onlyL=()=>{ try{ return localStorage.getItem('cpl_bank_only')!=='0'; }catch(e){ return true; } };
+window.bankOnly=function(v){ try{ localStorage.setItem('cpl_bank_only',v?'1':'0'); }catch(e){} bankHome(); };
+function learned(q,c){ const th=thOfQ(q,c); if(!th.length) return false; const T=window.THEORY; return th.some(i=>{ const sid=T.s[i][0]; return (typeof isDone==='function'&&isDone(sid))||(typeof S!=='undefined'&&S.activeId===sid); }); }
+const thReady=()=>new Promise(r=>{ if(window.THEORY||typeof _theoryLoad!=='function') return r(); _theoryLoad(r); });
 // v565: Horizon-Frage → genaues Lernziel (ATPL-LO): erst der passende Theorie-Abschnitt, darin das LO mit den meisten gemeinsamen Fachbegriffen
 function bankLoOf(it){ if(it._lo!==undefined) return it._lo; it._lo=null; try{ const th=bankThIdx(it); if(!th.length||typeof STAGE_LOS==='undefined') return null;
   const T=window.THEORY, pre=[].concat(...th.map(i=>T.s[i][3]||[T.s[i][2]])).filter(Boolean); const cand=[];
