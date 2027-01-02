@@ -125,7 +125,7 @@ window.bankShow=function(){
     <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${btn}</div>
     ${p!=null?`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===it.ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===it.ok?(it.peek?'✅ Richtig (nachgeschlagen)':'✅ Richtig'):'❌ Falsch – richtig ist '+L[it.ok]}</b><div style="margin-top:4px">${esc(it.o[it.ok])}</div></div>`:''}
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">${thBtn}</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><button onclick="bankHome()" style="font-size:11px;padding:4px 10px">Abbrechen</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="display:flex;gap:6px"><button onclick="bankHome()" style="font-size:11px;padding:4px 10px">Abbrechen</button>${(Q.i+(p!=null?1:0))?`<button onclick="bankFinish()" style="font-size:11px;padding:4px 10px" title="Runde jetzt beenden – Auswertung der beantworteten Fragen">✓ Früher beenden (${Q.i+(p!=null?1:0)})</button>`:''}</span>
       ${p!=null?`<button onclick="Q_next()" style="font-size:12px;padding:5px 12px;background:#1e3a8a;border-color:#3b82f6;color:#dbeafe">⬇ Nächste Frage</button>`:''}</div></div>`;
 };
 // v557: passende Theorie zur Horizon-Frage: Abschnitte desselben Fachs mit den meisten gemeinsamen Fachbegriffen (Frage + richtige Antwort)
@@ -145,4 +145,5 @@ window.bankPick=function(i){ const it=Q.items[Q.i]; if(it.pick!=null) return; it
   if(!ok){ p.iv=1; p.d=dk(1); } else if(p.d&&p.d<=dk(0)){ const nx={1:3,3:7}[p.iv||1]; if(nx){ p.iv=nx; p.d=dk(nx); } else { delete p.iv; delete p.d; } }
   M[it.id]=p; savePR(); bankShow(); };
 window.Q_next=function(){ Q.i++; bankShow(); };
+window.bankFinish=function(){ if(!Q) return; const it=Q.items[Q.i], n=Q.i+(it&&it.pick!=null?1:0); if(!n){ bankHome(); return; } Q.items=Q.items.slice(0,n); Q.i=n; bankShow(); };   // v563: Runde früher beenden
 })();
