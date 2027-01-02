@@ -44,27 +44,48 @@ window.bankHome=async function(){
 };
 window.bankStart=async function(code,mode){
   await load(); const codes=code==='all'?Object.keys(DB):[code]; let pool=[];
-  codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(q); }));
+  codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(Object.assign(q.slice(),{_c:c})); }));
   const st=q=>PR[q[0]];
   if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
   else pool=pool.sort((a,b)=>((st(a)?(st(a).ok?1:-1):0)-(st(b)?(st(b).ok?1:-1):0))+(Math.random()-.5));
   pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,20);
   if(!pool.length){ alert('Keine passenden Fragen.'); return; }
-  Q={code,mode,i:0,ok:0,items:pool.map(q=>{ const idx=[0,1,2,3].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return {id:q[0],q:q[1],o:idx.map(k=>q[2][k]),ok:idx.indexOf(q[3]),pick:null}; })};
+  Q={code,mode,i:0,ok:0,items:pool.map(q=>{ const idx=[0,1,2,3].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return {id:q[0],c:q._c,q:q[1],o:idx.map(k=>q[2][k]),ok:idx.indexOf(q[3]),pick:null}; })};
   bankShow();
 };
 window.bankShow=function(){
   const h=host(); if(!h||!Q) return; const it=Q.items[Q.i], L='ABCD';
   if(!it){ h.innerHTML=`<div class="card" style="padding:14px"><h3>Fertig: ${Q.ok}/${Q.items.length} richtig</h3><button onclick="bankHome()">Zurück</button> <button onclick="bankStart('${Q.code}','${Q.mode}')">Nochmal</button></div>`; return; }
-  const p=it.pick;
-  const btn=it.o.map((t,i)=>{ let s='text-align:left;font-size:13px;padding:8px 10px;width:100%;display:flex;gap:8px;';
+  if(!window.THEORY&&!window._thPre&&typeof _theoryLoad==='function'){ window._thPre=1; _theoryLoad(()=>{ if(Q&&Q.items[Q.i]===it) bankShow(); }); }
+  const p=it.pick, col=(typeof FC!=='undefined'&&FC[it.c])?FC[it.c][1]:'#93c5fd', th=bankThIdx(it);
+  // v557: gleiches Bild wie die Karteikarten (Mikro-Rep): Kopfzeile mit Fach, Antwortknöpfe, Ergebnis-Kasten, Theorie-Knopf, „Nächste Frage“
+  const btn=it.o.map((t,i)=>{ let s='text-align:left;font-size:12.5px;padding:7px 10px;width:100%;display:flex;gap:8px;align-items:flex-start;';
     if(p!=null){ if(i===it.ok) s+='background:rgba(22,163,74,.18);border-color:#16a34a;color:#86efac;'; else if(i===p) s+='background:rgba(220,38,38,.18);border-color:#dc2626;color:#fca5a5;'; else s+='opacity:.55;'; }
     return `<button ${p!=null?'disabled':''} onclick="bankPick(${i})" style="${s}"><b>${L[i]}</b><span>${esc(t)}</span></button>`; }).join('');
-  h.innerHTML=`<div class="card" style="padding:14px"><div style="font-size:11px;color:var(--text3);margin-bottom:6px">${Q.i+1}/${Q.items.length} · ID ${it.id}</div>
-    <div style="font-size:14px;margin-bottom:10px">${esc(it.q)}</div><div style="display:flex;flex-direction:column;gap:6px">${btn}</div>
-    ${p!=null?`<div style="margin-top:10px;font-size:13px"><b>${p===it.ok?'✅ Richtig':'❌ Falsch – richtig ist '+L[it.ok]}</b></div><button style="margin-top:8px" onclick="Q_next()">Weiter</button>`:''}
-    <div style="margin-top:8px"><button onclick="bankHome()" style="font-size:11px">Abbrechen</button></div></div>`;
+  const pct=Math.round(100*Q.i/Q.items.length);
+  const thBtn=th.length?`<button onclick="bankTheory()" title="${esc(window.THEORY.s[th[0]][1])}" style="font-size:11.5px;padding:4px 10px">📘 Theorie${it.peek?' (nachgeschlagen)':''}<span style="opacity:.7;font-weight:400"> · ${esc(String(window.THEORY.s[th[0]][1]).slice(0,48))}</span></button>`:(window.THEORY?'':'<span style="font-size:11px;color:var(--text3)">📘 Theorie lädt …</span>');
+  h.innerHTML=`<div class="card" style="padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${col}22;color:${col};border:1px solid ${col}55">${esc(it.c||'')}</span>
+      <span style="font-size:13px;font-weight:600">🏦 Horizon · ${esc(SUBJ[it.c]||'')}</span><span style="flex:1"></span><span style="font-size:11px;color:var(--text3)">${Q.i+1}/${Q.items.length} · ID ${it.id}</span></div>
+    <div style="height:3px;background:var(--bg3);border-radius:2px;margin:6px 0 12px"><div style="height:3px;width:${pct}%;background:${col};border-radius:2px;transition:width .3s"></div></div>
+    <div style="font-size:14px;font-weight:600;line-height:1.45;margin-bottom:10px">${esc(it.q)}</div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${btn}</div>
+    ${p!=null?`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===it.ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===it.ok?(it.peek?'✅ Richtig (nachgeschlagen)':'✅ Richtig'):'❌ Falsch – richtig ist '+L[it.ok]}</b><div style="margin-top:4px">${esc(it.o[it.ok])}</div></div>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">${thBtn}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><button onclick="bankHome()" style="font-size:11px;padding:4px 10px">Abbrechen</button>
+      ${p!=null?`<button onclick="Q_next()" style="font-size:12px;padding:5px 12px;background:#1e3a8a;border-color:#3b82f6;color:#dbeafe">⬇ Nächste Frage</button>`:''}</div></div>`;
 };
+// v557: passende Theorie zur Horizon-Frage: Abschnitte desselben Fachs mit den meisten gemeinsamen Fachbegriffen (Frage + richtige Antwort)
+function bankThIdx(it){ const T=window.THEORY; if(!T||!it||typeof _thTok!=='function') return []; if(it._th) return it._th;
+  const qt=_thTok(it.q+' '+it.o[it.ok]+' '+it.q), W={}; qt.forEach(w=>W[w]=(W[w]||0)+1);
+  const cand=T.s.map((s,i)=>[s,i]).filter(([s])=>String(s[2]||'').startsWith(it.c||'~')&&s[4]&&s[4].length);
+  const df={}; cand.forEach(([s])=>new Set(_thTok(s[1]+' '+s[4].join(' '))).forEach(w=>{ if(W[w]) df[w]=(df[w]||0)+1; }));
+  const N=cand.length||1; const sc=cand.map(([s,i])=>{ const t=new Set(_thTok(s[1]+' '+s[4].join(' '))), tt=new Set(_thTok(s[1])); let v=0;
+    Object.keys(W).forEach(w=>{ if(t.has(w)) v+=Math.log(1+N/(df[w]||1))*(tt.has(w)?1.6:1)*(/\d/.test(w)?1.3:1); }); return [v,i]; }).sort((a,b)=>b[0]-a[0]);
+  it._th=sc.length&&sc[0][0]>2.5?sc.filter(x=>x[0]>=sc[0][0]*.8).slice(0,2).map(x=>x[1]):[]; return it._th; }
+window.bankTheory=function(){ const it=Q&&Q.items[Q.i]; if(!it) return; const th=bankThIdx(it); if(!th.length) return; const T=window.THEORY, s=T.s[th[0]];
+  if(it.pick==null){ it.peek=1; }
+  window._cmTmp={id:s[0],c:[s[2],it.q,it.o[it.ok],it.o,it.ok],isNew:false}; showTheory('__cm'); if(it.pick==null) bankShow(); };
 window.bankPick=function(i){ const it=Q.items[Q.i]; if(it.pick!=null) return; it.pick=i; const ok=i===it.ok; if(ok) Q.ok++;
   const p=PR[it.id]||{n:0,w:0,ok:false}; p.n++; if(!ok) p.w++; p.ok=ok; p.t=Date.now(); PR[it.id]=p; savePR(); bankShow(); };
 window.Q_next=function(){ Q.i++; bankShow(); };
