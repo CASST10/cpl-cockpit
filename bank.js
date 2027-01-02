@@ -78,7 +78,7 @@ window.bankHome=async function(){
   if(!DB){ h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 8px">🏦 Fragenbank</h3>${SYNC?`<div id="bank-sync" style="font-size:12px;color:var(--text2);margin-bottom:6px">${esc(SYNC)}</div>`:''}
     <p style="font-size:13px;color:var(--text2)">Importiere die Datei <b>horizon_bank.json</b> (liegt im SAP-Ordner unter <code>_claude_work</code>) einmal pro Gerät. Die Fragen kommen nie ins öffentliche Repo. Mit eingerichtetem Sync werden sie verschlüsselt (Schlüssel = dein GitHub-Token) in einem eigenen geheimen Gist abgelegt – deine anderen Geräte laden sie dann automatisch, ohne Datei.</p>
     <input type="file" accept=".json,application/json" onchange="bankImport(this)"></div>`; return; }
-  let tot=0,seen=0,wr=0,du=0;
+  let tot=0,seen=0,wr=0,du=0; const mk=Object.values(P()).filter(p=>p&&p.m).length;
   const rows=Object.keys(SUBJ).filter(c=>DB[c]).map(c=>{ const s=stats(c); tot+=s.n; seen+=s.seen; wr+=s.wrong; du+=s.due;
     const pct=Math.round(100*s.seen/s.n);
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
@@ -91,14 +91,15 @@ window.bankHome=async function(){
   h.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin:0 0 4px">🏦 Fragenbank</h3>
     <div style="font-size:12px;color:var(--text3);margin-bottom:6px">${tot} Fragen · ${seen} gesehen · ${wr} offen falsch · <b style="color:${du?'#FACC15':'inherit'}">${du} heute fällig</b>. Fragen mit Abbildung (Figure/Annex) werden übersprungen. Sessions à 20 Fragen.</div><div id="bank-sync" style="font-size:11.5px;color:var(--text3);margin-bottom:6px">${esc(SYNC||(meta()?'🔒 Verschlüsselt synchronisiert':(tok()?'':'Sync nicht eingerichtet – Fragen nur auf diesem Gerät')))}</div>${rows}
     ${du?`<div style="margin:4px 0 8px"><button onclick="bankStart('all','due')" style="font-size:14px;font-weight:700;padding:9px 18px;border-radius:12px;background:#FACC15;border-color:#FACC15;color:#1a1400">🔁 Fällige Wiederholungen (${du})</button> <span style="font-size:11.5px;color:var(--text3)">Falsche Fragen kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen.</span></div>`:''}
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="bankStart('all','wrong')" ${wr?'':'disabled'}>Alle offenen Fehler</button>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="bankStart('all','wrong')" ${wr?'':'disabled'}>Alle offenen Fehler</button>${mk?`<button onclick="bankStart('all','marked')" style="color:#2dd4bf;border-color:#2dd4bf">🔖 Gemerkte (${mk})</button>`:''}
     <label style="font-size:12px;color:var(--text3)">Neu importieren: <input type="file" accept=".json" onchange="bankImport(this)"></label></div></div>`;
 };
 window.bankStart=async function(code,mode){
   await load(); const codes=code==='all'?Object.keys(DB):[code]; let pool=[];
   codes.forEach(c=>(DB[c]||[]).forEach(q=>{ if(!hasFig(q[1])) pool.push(Object.assign(q.slice(),{_c:c})); }));
   const M=P(), st=q=>M[q[0]];
-  if(mode==='due') pool=pool.filter(q=>isDue(st(q))).sort((a,b)=>st(a).d.localeCompare(st(b).d));
+  if(mode==='marked') pool=pool.filter(q=>st(q)&&st(q).m);
+  else if(mode==='due') pool=pool.filter(q=>isDue(st(q))).sort((a,b)=>st(a).d.localeCompare(st(b).d));
   else if(mode==='new') pool=pool.filter(q=>!st(q)); else if(mode==='wrong') pool=pool.filter(q=>st(q)&&st(q).w&&!st(q).ok);
   else pool=pool.sort((a,b)=>((st(a)?(st(a).ok?1:-1):0)-(st(b)?(st(b).ok?1:-1):0))+(Math.random()-.5));
   if(mode!=='due') pool=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); pool=pool.slice(0,20);
@@ -111,6 +112,9 @@ window.bankShow=function(){
   if(!it){ h.innerHTML=`<div class="card" style="padding:14px"><h3>Fertig: ${Q.ok}/${Q.items.length} richtig</h3><button onclick="bankHome()">Zurück</button> <button onclick="bankStart('${Q.code}','${Q.mode}')">Nochmal</button></div>`; return; }
   if(!window.THEORY&&!window._thPre&&typeof _theoryLoad==='function'){ window._thPre=1; _theoryLoad(()=>{ if(Q&&Q.items[Q.i]===it) bankShow(); }); }
   const p=it.pick, col=(typeof FC!=='undefined'&&FC[it.c])?FC[it.c][1]:'#93c5fd', th=bankThIdx(it);
+  // v564: gleiche Helfer wie bei den Karteikarten (Grafik-Hilfe, Grafiken, Lernziel, Abkürzungen) über den passenden Theorie-Abschnitt
+  const sec=th.length?window.THEORY.s[th[0]]:null, o=sec?{id:sec[0],c:[sec[2],it.q,it.o[it.ok],it.o,it.ok],isNew:false}:null, pr=P()[it.id]||{};
+  const safe=f=>{ try{ return f()||''; }catch(e){ return ''; } };
   // v557: gleiches Bild wie die Karteikarten (Mikro-Rep): Kopfzeile mit Fach, Antwortknöpfe, Ergebnis-Kasten, Theorie-Knopf, „Nächste Frage“
   const btn=it.o.map((t,i)=>{ let s='text-align:left;font-size:12.5px;padding:7px 10px;width:100%;display:flex;gap:8px;align-items:flex-start;';
     if(p!=null){ if(i===it.ok) s+='background:rgba(22,163,74,.18);border-color:#16a34a;color:#86efac;'; else if(i===p) s+='background:rgba(220,38,38,.18);border-color:#dc2626;color:#fca5a5;'; else s+='opacity:.55;'; }
@@ -122,9 +126,14 @@ window.bankShow=function(){
       <span style="font-size:13px;font-weight:600">🏦 Horizon · ${esc(SUBJ[it.c]||'')}</span><span style="flex:1"></span><span style="font-size:11px;color:var(--text3)">${Q.i+1}/${Q.items.length} · ID ${it.id}</span></div>
     <div style="height:3px;background:var(--bg3);border-radius:2px;margin:6px 0 12px"><div style="height:3px;width:${pct}%;background:${col};border-radius:2px;transition:width .3s"></div></div>
     <div style="font-size:14px;font-weight:600;line-height:1.45;margin-bottom:10px">${esc(it.q)}</div>
+    ${p==null&&o?safe(()=>cardQFigHTML(o)):''}
     <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${btn}</div>
-    ${p!=null?`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===it.ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===it.ok?(it.peek?'✅ Richtig (nachgeschlagen)':'✅ Richtig'):'❌ Falsch – richtig ist '+L[it.ok]}</b><div style="margin-top:4px">${esc(it.o[it.ok])}</div></div>`:''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">${thBtn}</div>
+    ${p!=null?`<div style="font-size:12.5px;background:var(--bg3);border-left:3px solid ${p===it.ok?'#16a34a':'#dc2626'};border-radius:6px;padding:8px 10px;margin-bottom:8px"><b>${p===it.ok?(it.peek?'✅ Richtig (nachgeschlagen)':'✅ Richtig'):'❌ Falsch – richtig ist '+L[it.ok]}</b><div style="margin-top:4px">${safe(()=>cardAnsHTML(it.o[it.ok]))||esc(it.o[it.ok])}</div></div>
+    ${p===it.ok?`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">Gewusst?</span><button onclick="bankSure(1)" style="font-size:11px;padding:3px 9px;${!pr.g?'background:#16a34a;color:#fff;border-color:#16a34a':''}">✅ sicher gewusst</button><button onclick="bankSure(0)" style="font-size:11px;padding:3px 9px;${pr.g?'background:#ca8a04;color:#fff;border-color:#ca8a04':''}" title="Geraten → kommt morgen wieder">〰️ geraten</button></div>`:''}
+    ${o?safe(()=>cardThFigsHTML(o))+safe(()=>cardLoHTML(o.id,o.c[0],p!==it.ok))+safe(()=>cardAbbrHTML(it.q+' '+it.o.join(' '),it.o[it.ok],o.id)):''}`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">${thBtn}
+      <button onclick="bankMark()" title="Theorie dahinter sitzt noch nicht – merken und später gezielt üben" style="font-size:11.5px;padding:4px 10px;${pr.m?'color:#2dd4bf;border-color:#2dd4bf;background:rgba(45,212,191,.12)':''}">🔖 ${pr.m?'Gemerkt':'Merken'}</button>
+      <button onclick="bankFlag()" title="Frage oder Lösung scheint falsch? Zum Prüfen markieren (nur die ID wird gespeichert)" style="font-size:11.5px;padding:4px 10px;${safe(()=>_flagged('h'+it.id)?'1':'')?'color:#facc15;border-color:#facc15':''}">⚑ ${safe(()=>_flagged('h'+it.id)?'1':'')?'Markiert':'Prüfen'}</button></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="display:flex;gap:6px"><button onclick="bankHome()" style="font-size:11px;padding:4px 10px">Abbrechen</button>${(Q.i+(p!=null?1:0))?`<button onclick="bankFinish()" style="font-size:11px;padding:4px 10px" title="Runde jetzt beenden – Auswertung der beantworteten Fragen">✓ Früher beenden (${Q.i+(p!=null?1:0)})</button>`:''}</span>
       ${p!=null?`<button onclick="Q_next()" style="font-size:12px;padding:5px 12px;background:#1e3a8a;border-color:#3b82f6;color:#dbeafe">⬇ Nächste Frage</button>`:''}</div></div>`;
 };
@@ -145,5 +154,12 @@ window.bankPick=function(i){ const it=Q.items[Q.i]; if(it.pick!=null) return; it
   if(!ok){ p.iv=1; p.d=dk(1); } else if(p.d&&p.d<=dk(0)){ const nx={1:3,3:7}[p.iv||1]; if(nx){ p.iv=nx; p.d=dk(nx); } else { delete p.iv; delete p.d; } }
   M[it.id]=p; savePR(); bankShow(); };
 window.Q_next=function(){ Q.i++; bankShow(); };
+window.bankSure=function(sure){ const it=Q&&Q.items[Q.i]; if(!it) return; const M=P(), p=M[it.id]; if(!p) return; p.t=Date.now();
+  if(!sure){ if(p.g) return; p.g=1; p.gp=[p.iv??null,p.d??null]; p.iv=1; p.d=dk(1); } else { if(!p.g) return; delete p.g; const g=p.gp||[]; delete p.gp; if(g[0]!=null) p.iv=g[0]; else delete p.iv; if(g[1]!=null) p.d=g[1]; else delete p.d; } savePR(); bankShow(); };   // geraten → morgen wieder
+window.bankMark=function(){ const it=Q&&Q.items[Q.i]; if(!it) return; const M=P(), p=Object.assign({n:0,w:0,ok:false},M[it.id]); if(p.m) delete p.m; else p.m=1; p.t=Date.now(); M[it.id]=p; savePR(); bankShow(); };
+window.bankFlag=function(){ const it=Q&&Q.items[Q.i]; if(!it||typeof _flagAdd!=='function') return; const ref='h'+it.id;
+  if(_flagged(ref)){ if(!confirm('Markierung dieser Frage entfernen?')) return; _flagDel(f=>f.ref===ref); saveState(); bankShow(); return; }
+  const th=bankThIdx(it), sec=th.length?window.THEORY.s[th[0]]:null;
+  if(_flagAdd({ref,kind:'Horizon',sid:sec?sec[0]:0,lo:it.c,text:'Horizon-Frage ID '+it.id})) bankShow(); };   // nur die ID, kein Fragetext im Sync
 window.bankFinish=function(){ if(!Q) return; const it=Q.items[Q.i], n=Q.i+(it&&it.pick!=null?1:0); if(!n){ bankHome(); return; } Q.items=Q.items.slice(0,n); Q.i=n; bankShow(); };   // v563: Runde früher beenden
 })();
