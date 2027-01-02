@@ -168,6 +168,7 @@
   .sync-dot.loading { background: var(--amber); animation: blink 1s infinite; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
 
+  .re-gone{opacity:.4} .re-gone .re-sc{text-decoration:line-through}
   .rep-badge { font-size:10px; padding:2px 7px; border-radius:10px; white-space:nowrap; font-weight:600; margin-right:2px; }
   .rep-today { background:#1B3A6B; color:#60A5FA; border:1px solid #1e4a8a; }
   .rep-due   { background:#3D1F1F; color:#F87171; border:1px solid #5a2020; }
@@ -1186,11 +1187,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v569</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v570</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v569</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v570</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3027,7 +3028,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=569;
+const APP_VERSION=570;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3267,7 +3268,7 @@ function mergeStates(local, remote){
   [sec.repDates||{},prim.repDates||{}].forEach(o=>Object.entries(o).forEach(([id,x])=>{ rd[id]=Object.assign({},rd[id]||{},x); }));
   M.repDates=rd;
   const rl={};
-  [sec.repLog||{},prim.repLog||{}].forEach(o=>Object.entries(o).forEach(([id,arr])=>{ const m=new Map((rl[id]||[]).map(x=>[x.date+'|'+x.iv+'|'+(x.t||''),x])); (arr||[]).forEach(x=>{ const k=x.date+'|'+x.iv+'|'+(x.t||''); if(!m.has(k)) m.set(k,x); }); rl[id]=[...m.values()].sort((a,b)=>(a.t||0)-(b.t||0)); }));
+  [sec.repLog||{},prim.repLog||{}].forEach(o=>Object.entries(o).forEach(([id,arr])=>{ const m=new Map((rl[id]||[]).map(x=>[x.date+'|'+x.iv+'|'+(x.t||''),x])); (arr||[]).forEach(x=>{ if(x.t!=null&&del.has(x.t)) return; const k=x.date+'|'+x.iv+'|'+(x.t||''); if(!m.has(k)) m.set(k,x); }); rl[id]=[...m.values()].sort((a,b)=>(a.t||0)-(b.t||0)); }));
   M.repLog=rl;
   M.repBase=Object.assign({},sec.repBase||{},prim.repBase||{});
   M.hzAreas=Object.assign({},sec.hzAreas||{},prim.hzAreas||{});
@@ -6774,7 +6775,7 @@ function recordRep(stageId,iv,score,mins,dk){
   }
   if(mins>0){
     const st=ALL99.find(x=>x.id===stageId);
-    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.round(score)+'%)':''}`,stageId,mins,'rep',_dsOf(_fromKey(tk)));
+    _addTypedBlock(`ATPL_Q ${repKindLabel(rp)}: ${st?st.t:''}${score!=null&&!isNaN(score)?' ('+Math.max(0,Math.min(100,Math.round(score)))+'%)':''}`,stageId,mins,'rep',_dsOf(_fromKey(tk)));
     return; // _addTypedBlock speichert & rendert
   }
   saveState(); render();
@@ -6820,6 +6821,7 @@ function showRepScore(stageId, iv, opts){
     </div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Unter ${REP_PASS}% → in 2 Tagen nochmal & auf die Schwachstellen-Liste · ab 90% wird das nächste Intervall länger.</div>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      ${repHistory(stageId).length?`<button onclick="showRepEdit(${stageId})" style="margin-right:auto" title="Falsch eingetragen? Hier korrigieren oder löschen">✎ Einträge</button>`:''}
       <button onclick="document.getElementById('rep-score-modal').remove()">Abbrechen</button>
       <button onclick="saveRepScore(${stageId},${iv},true)">Ohne Score abhaken</button>
       <button class="primary" onclick="saveRepScore(${stageId},${iv},false)">✓ Speichern</button>
@@ -6829,13 +6831,71 @@ function showRepScore(stageId, iv, opts){
   setTimeout(()=>document.getElementById('rs-score')?.focus(),50);
   ov.addEventListener('keydown',e=>{ if(e.key==='Enter') saveRepScore(stageId,iv,false); });
 }
+// v570: ATPL-Q-/Rep-Einträge korrigieren oder löschen (Tippfehler wie 150 %)
+const REP_KIND_LBL={stage:'Rep',fach:'Fach-Rep 🔀',final:'Final-Rep',inline:'🎯 ATPL Q',extra:'🧠 Festigen',hz:'🟦 Horizon',satt:'Rep (Wechsel)'};
+function showRepEdit(stageId){
+  document.getElementById('rep-score-modal')?.remove(); document.getElementById('rep-edit-modal')?.remove();
+  const st=ALL99.find(x=>x.id===stageId); if(!st) return;
+  const h=repHistory(stageId).slice().reverse();
+  const bad=h.some(x=>x.score!=null&&x.score>=100);
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='rep-edit-modal'; ov.style.zIndex='10003';
+  ov.innerHTML=`<div class="modal-box" style="max-width:460px;max-height:90vh;overflow:auto">
+    <div class="modal-title">✎ Einträge korrigieren</div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">#${st.id} ${loEsc(st.t)}</div>
+    ${h.length?h.map(x=>`<div class="re-row" data-t="${x.t}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:12px;min-width:74px">${_keyToDs(x.date)}</span>
+      <span style="font-size:12px;color:var(--text2);flex:1">${REP_KIND_LBL[x.kind]||'Rep'}${x.iv?' +'+x.iv:''}${x.ok&&x.of?` · ${x.ok}/${x.of}`:''}</span>
+      <input type="number" class="re-sc" min="0" max="100" value="${x.score!=null?x.score:''}" placeholder="–" style="width:64px;padding:5px;text-align:center"> %
+      <button class="re-del" onclick="this.closest('.re-row').classList.toggle('re-gone')" title="Eintrag löschen" style="padding:3px 8px">🗑</button>
+    </div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Keine Einträge.</div>'}
+    <div style="font-size:11px;color:var(--text3);margin:8px 0 12px">Score ändern oder 🗑 antippen (nochmal antippen = behalten). Leer = ohne Score. Gebuchte Lernzeit bleibt, nur die %-Angabe im Block wird angepasst.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="document.getElementById('rep-edit-modal').remove()">Abbrechen</button>
+      <button class="primary" onclick="saveRepEdit(${stageId})">✓ Speichern</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+}
+function _repFixBlockLabels(stageId,date,oldSc,newSc){
+  const re=/\((\d+)%\)|(🎯 ATPL Q )(\d+)%/;
+  const all=[]; (S.archive||[]).forEach(a=>(a.blocks||[]).forEach(b=>all.push([b,b.date||a.date]))); (S.dayBlocks||[]).forEach(b=>all.push([b,b.date||S.dayDate]));
+  all.forEach(([b,d])=>{
+    if(!b||b.stageId!==stageId||_dsToKey(d)!==date) return;
+    ['label','topic'].forEach(f=>{ const v=b[f]; if(typeof v!=='string') return; const m=re.exec(v); if(!m) return;
+      const n=+(m[1]||m[3]); if(!(n===oldSc||n>100)) return;
+      const okOf=/ \((\d+)\/(\d+)\)/.exec(v); if(okOf&&(newSc==null||Math.round(okOf[1]/okOf[2]*100)!==newSc)) b[f]=v.replace(okOf[0],''); const w=b[f];
+      b[f]=m[1]!=null?w.replace(m[0],newSc==null?'':`(${newSc}%)`).replace(/\s+$/,''):w.replace(m[0],newSc==null?'🎯 ATPL Q':`🎯 ATPL Q ${newSc}%`); });
+  });
+}
+function saveRepEdit(stageId){
+  const rows=[...document.querySelectorAll('#rep-edit-modal .re-row')];
+  const L=S.repLog&&S.repLog[stageId]; if(!L){ document.getElementById('rep-edit-modal')?.remove(); return; }
+  for(const r of rows){ const v=r.querySelector('.re-sc').value; if(v!==''&&(isNaN(+v)||+v<0||+v>100)&&!r.classList.contains('re-gone')){ r.querySelector('.re-sc').style.borderColor='var(--red)'; r.querySelector('.re-sc').focus(); return; } }
+  let n=0; const now=Date.now();
+  rows.forEach((r,i)=>{
+    const t=+r.dataset.t, x=L.find(e=>e.t===t); if(!x) return;
+    const gone=r.classList.contains('re-gone'); const v=r.querySelector('.re-sc').value; const sc=v===''?null:Math.round(+v);
+    if(!gone&&sc===x.score) return;
+    const k=L.indexOf(x); L.splice(k,1); _tomb(t); n++;
+    _repFixBlockLabels(stageId,x.date,x.score,gone?null:sc);
+    if(!gone){ const y=Object.assign({},x,{score:sc,t:now+i,ed:now}); if(y.ok&&y.of&&Math.round(y.ok/y.of*100)!==sc){ delete y.ok; delete y.of; } L.splice(k,0,y); }
+  });
+  // REP-Stufe nur noch als erledigt markieren, wenn ein Eintrag sie wirklich besteht
+  const rd=(S.repDates||{})[stageId];
+  if(rd&&n) REP_STEPS.forEach(s=>{ const e=L.filter(x=>x.iv===s.iv&&x.kind!=='extra'&&x.kind!=='inline'&&x.kind!=='hz');
+    const ok=e.filter(x=>x.score==null||x.score>=REP_PASS);
+    if(!ok.length&&e.length) delete rd['done'+s.iv];
+    else if(ok.length&&!rd['done'+s.iv]) rd['done'+s.iv]=ok[0].date; });
+  document.getElementById('rep-edit-modal')?.remove();
+  if(n){ saveState(); render(); loFlash(`✓ ${n} Eintrag${n>1?'e':''} korrigiert`); }
+}
 function repStartTimer(id,iv,mins){
   document.getElementById('rep-score-modal')?.remove();
   startExtraRep(id,mins,'atplq',{sched:true,iv});
 }
 function saveRepScore(stageId,iv,noScore){
   const sc=noScore?null:parseFloat(document.getElementById('rs-score')?.value);
-  if(!noScore&&(sc==null||isNaN(sc))){ const el=document.getElementById('rs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
+  if(!noScore&&(sc==null||isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('rs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const mins=document.getElementById('rs-book')?.checked?(parseInt(document.getElementById('rs-mins')?.value)||0):0;
   const dk=document.getElementById('rs-date')?.value||null;
   document.getElementById('rep-score-modal')?.remove();
@@ -6851,7 +6911,7 @@ function repBadges(stageId){
     const cls=_isRod?'rep-today':{today:'rep-soon',due:'rep-soon',soon:'rep-soon',done:'rep-done'}[rp.status];
     const L=repKindLabel(rp)+(rp.retry?' Wdh.':'');
     const lbl=_isRod?`🎯 ${L} heute`:{today:`${L} fällig`,due:`${L} fällig`,soon:`${L} in ${Math.round((rp.due-new Date())/86400000)}d`,done:`${L} ✓${rp.score!=null?' '+rp.score+'%':''}`}[rp.status];
-    const click=rp.status!=='done'?`onclick="markRepDone(${stageId},${rp.iv},event)" style="cursor:pointer"`:'';
+    const click=rp.status!=='done'?`onclick="markRepDone(${stageId},${rp.iv},event)" style="cursor:pointer"`:`onclick="event.stopPropagation();showRepEdit(${stageId})" style="cursor:pointer" title="Einträge korrigieren"`;
     return `<span class="rep-badge ${cls}" ${click}>${lbl}</span>`;
   }).join('');
 }
@@ -7644,6 +7704,7 @@ function showAQScore(id,scope,mins,afterBlock,blockId){
     <textarea class="modal-ta" id="aq-note" placeholder="Was sitzt noch nicht? (optional, kommt ins Lerntagebuch)" style="min-height:50px"></textarea>
     ${afterBlock?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text2);margin-top:6px"><input type="checkbox" id="aq-again"> Nächster Block auch ATPL Q</label>`:''}
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      ${repHistory(id).length?`<button onclick="showRepEdit(${id})" style="margin-right:auto" title="Falsch eingetragen? Hier korrigieren oder löschen">✎ Einträge</button>`:''}
       <button onclick="document.getElementById('rep-score-modal').remove()">Ohne Score</button>
       <button class="primary" onclick="saveAQScore(${id},'${scope}',${afterBlock?'true':'false'},${blockId||0})">✓ Speichern</button>
     </div></div>`;
@@ -7653,6 +7714,7 @@ function showAQScore(id,scope,mins,afterBlock,blockId){
 function aqCalc(){ const ok=parseFloat(document.getElementById('aq-ok').value), of=parseFloat(document.getElementById('aq-of').value); if(ok>=0&&of>0) document.getElementById('aq-pct').value=Math.round(ok/of*100); }
 function saveAQScore(id,scope,afterBlock,blockId){
   const v=document.getElementById('aq-pct')?.value; const sc=(v===''||v==null)?null:parseFloat(v);
+  if(sc!=null&&(isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('aq-pct'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } loFlash('Score muss zwischen 0 und 100 % liegen (richtig ≤ Fragen)'); return; }
   const ok=parseInt(document.getElementById('aq-ok')?.value)||null, of=parseInt(document.getElementById('aq-of')?.value)||null;
   const note=(document.getElementById('aq-note')?.value||'').trim();
   const again=!!document.getElementById('aq-again')?.checked;
@@ -7756,6 +7818,7 @@ function showExtraScore(id,defMins,afterTimer,how){
 }
 function saveExtraScore(id,afterTimer){
   const v=document.getElementById('xs-score')?.value; const sc=(v===''||v==null)?null:parseFloat(v);
+  if(sc!=null&&(isNaN(sc)||sc<0||sc>100)){ const el=document.getElementById('xs-score'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const note=(document.getElementById('xs-note')?.value||'').trim();
   const mins=afterTimer?0:(document.getElementById('xs-book')?.checked?(parseInt(document.getElementById('xs-mins')?.value)||0):0);
   if(!S.repLog) S.repLog={}; if(!S.repLog[id]) S.repLog[id]=[];
@@ -7825,7 +7888,7 @@ function showHzScore(id,afterTimer){
 function hzCalc(){ const ok=parseFloat(document.getElementById('hz-ok').value), of=parseFloat(document.getElementById('hz-of').value); if(!isNaN(ok)&&of>0) document.getElementById('hz-pct').value=Math.round(ok/of*100); }
 function saveHzScore(id,afterTimer){
   const v=parseFloat(document.getElementById('hz-pct')?.value);
-  if(isNaN(v)){ const el=document.getElementById('hz-ok'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
+  if(isNaN(v)||v<0||v>100){ const el=document.getElementById(isNaN(v)?'hz-ok':'hz-pct'); if(el){ el.style.borderColor='var(--red)'; el.focus(); } return; }
   const n=parseInt(document.getElementById('hz-of')?.value)||HZ_QN;
   const mins=afterTimer?0:(document.getElementById('hz-book')?.checked?(parseInt(document.getElementById('hz-mins')?.value)||0):0);
   if(!S.repLog) S.repLog={}; if(!S.repLog[id]) S.repLog[id]=[];
