@@ -1040,7 +1040,7 @@ html.fx-sharp :is(.sky-glass,#content:not(.fx-train) :is(.card,.raised,.sc,.rep-
 html.fx-sharp .topbar::after{-webkit-backdrop-filter:brightness(var(--g-tbr,.6)) saturate(160%)!important;backdrop-filter:brightness(var(--g-tbr,.6)) saturate(160%)!important}
 /* Tabwechsel: Seite gleitet über den Bildschirmrand; während der halben Sekunde kein Weichzeichnen (spart viel GPU, Bewegung bleibt flüssig) */
 html.fx-on,html.fx-on body{overflow-x:clip}
-html.fx-sliding #content,html.fx-sliding .sky-tabghost>div{will-change:transform}
+/* v556: kein will-change mehr – das erzwang beim Start und Ende jedes Wechsels ein Neuzeichnen der ganzen Seite (auf dem AMD-Laptop gemessen: Ruckler 4–5× kürzer ohne) */
 html.fx-sliding #content :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-glass,[data-lens],.cal-cell){-webkit-backdrop-filter:blur(0px) brightness(var(--g-br,.48)) saturate(var(--g-sat,125%))!important;backdrop-filter:blur(0px) brightness(var(--g-br,.48)) saturate(var(--g-sat,125%))!important;transition:none!important}
 /* Nach dem Gleiten blendet die Unschärfe in 0,45 s weich ein (kein Umspringen) */
 html.fx-on #content :is(.card,.raised,.sc,.rep-card,.wday,.pomo-capture,.sky-glass,[data-lens],.cal-cell){transition:-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
@@ -1185,11 +1185,11 @@ html.fx-noanim *,html.fx-noanim *::before,html.fx-noanim *::after{animation:none
 <body>
 <div class="app">
   <div class="topbar">
-    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v555</span></button>
+    <button class="mob-menu-btn" onclick="toggleMobMenu(event)" aria-label="Menü: Sync, Gerät verbinden, Session, Export">☰<span class="sync-dot loading" id="mob-sync-dot"></span><span style="font-size:10px;color:var(--text3)">v556</span></button>
     <div class="logo">✈️ <i class="lt" style="font-style:normal">CPL</i><span>Cockpit</span></div>
     <div class="tabs" id="tabs"></div>
     <div class="topbar-right">
-      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v555</span>
+      <span class="ver-badge" title="Installierte Cockpit-Version" style="font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:2px 8px">v556</span>
       <div class="sync-indicator" onclick="syncDiag()" title="Sync prüfen" style="display:flex;align-items:center;gap:5px;padding:0 4px;cursor:pointer">
         <div class="sync-dot loading"></div>
         <span class="sync-txt" style="font-size:11px;color:var(--text2)">–</span>
@@ -3026,7 +3026,7 @@ async function saveSyncSetup(){
 }
 
 // v45: Versionsanzeige & Update-Hinweis
-const APP_VERSION=555;
+const APP_VERSION=556;
 function _verNum(t){ const m=String(t||'').match(/cpl-cockpit-v(\d+)/); return m?+m[1]:0; }
 async function checkForUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -10920,12 +10920,18 @@ void main(){
   // Schwache Fächer (unter der Rep-Grenze) stehen als Gewitterzellen am Horizont; wiederholt man sie, lösen sie sich langsam auf
   const cbCur=new Float32Array(16), cbT=new Float32Array(16);
   const cbInfo=[];
+  // v556: Zellen möglichst in die freien Ränder neben dem Inhalt setzen – sonst liegen sie hinter den Kacheln und lassen sich nicht antippen
+  function cbX(i,hs){ const u=(hs*.6180339)%1, side=i%2?1:(hs%2); const W=innerWidth; let l=0,r=W;
+    try{ const c=document.querySelector('#content .card,#content .sky-hero,#content .sky-board'); const box=c&&c.getBoundingClientRect(); if(box&&box.width) { l=box.left; r=box.right; } }catch(e){}
+    const ml=l/W, mr=1-r/W;
+    if(i<2&&(side?mr:ml)>.07){ return side?1-mr+.03+(mr-.07)*u*.5:.025+(ml-.07)*u*.5; }
+    return side?.7+.24*u:.06+.24*u; }
   function storms(){ cbT.fill(0); cbInfo.length=0; let L=[]; try{ const FA=fachAmpel(); L=FA.filter(o=>o.col==='red'&&o.avg!=null).sort((a,b)=>a.avg-b.avg);
       // v555: auch ein Fach mit einer einzelnen Schwachstelle (<75 %) bekommt eine Zelle – kleiner, weil der Fachschnitt noch ok ist
       const wf=[...new Set(weakStages().map(o=>o.s.f))]; FA.filter(o=>o.col!=='red'&&wf.includes(o.f)).forEach(o=>{ const w=weakStages().filter(x=>x.s.f===o.f)[0]; L.push({...o,weak:w?w.score:null}); });
       L=L.slice(0,4); }catch(e){}
     L.forEach((o,i)=>{ cbInfo[i]=o; });
-    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([(()=>{ const u=(hs*.6180339)%1, side=(i+hs)%2?1:0; return side?.7+.24*u:.06+.24*u; })(),(o.col==='red'?.8+Math.min(.6,(REP_PASS-o.avg)/40):.62+Math.min(.18,(REP_PASS-(o.weak??REP_PASS))/60)),1,hs%50],i*4); });
+    L.forEach((o,i)=>{ let hs=0; for(const ch of String(o.f)) hs=(hs*31+ch.charCodeAt(0))%997; cbT.set([cbX(i,hs),(o.col==='red'?.8+Math.min(.6,(REP_PASS-o.avg)/40):.62+Math.min(.18,(REP_PASS-(o.weak??REP_PASS))/60)),1,hs%50],i*4); });
     kick(); }
   // Gewitterzelle antippen: Fach, Schnitt und schwächste Stages, direkt zur Repetition oder ins Training
   function cbRect(i){ const k=i*4; if(cbCur[k+2]<.3||!cbInfo[i]) return null; const W=innerWidth, Hh=innerHeight, as=Math.min(W/Hh,1.5), u=W/as;
@@ -10986,7 +10992,7 @@ void main(){
   function settle(){ SK=target.slice(); cbCur.set(cbT); flare=0; boost=0; if(on()) draw(tNow); }
   function kick(){ if(moving()){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } } else if(!raf) settle(); }
   document.addEventListener('visibilitychange',kick);
-  addEventListener('resize',()=>{ size(); });
+  addEventListener('resize',()=>{ size(); clearTimeout(window._stT); window._stT=setTimeout(storms,300); });
   // Stimmung: automatisch nach Sonnenauf-/-untergang (Bern als Standard; Wetter folgt in einer späteren Etappe)
   let lat=46.95, lon=7.45;
   function sunTimes(d){ const rad=Math.PI/180, N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5), g=2*Math.PI/365*(N-1);
